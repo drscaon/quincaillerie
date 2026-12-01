@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `sim-test --screwing` drove the nut on a bolt (ISO 4014), whose plain shank is where the nut starts, since bolts joined the catalogue: the nut never turned and the check stopped with an error. It now takes a screw threaded to the head (ISO 4017): 7/7, the advance per turn within 0.5 % of the pitch.
+
+### Changed
+
+- `docs/physics.md`: the results of the whole catalogue (55 assets) with 0.7.0b1, MuJoCo 4.0 and Blender 5.3, including the checks by hand in Blender (38/72), and why they fail (QUI-14).
+
 ## [0.7.0b1] - 2026-12-01 (beta)
 
 ### Added
