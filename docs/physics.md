@@ -52,17 +52,25 @@ and the crushed threads are checked by the jam test.
 ### Results
 
 `quincaillerie generate all --nominal` then the checks of the whole
-catalogue (41 assets), one CPU core; measured with MuJoCo 3.17, before 4.0 (CI
-runs every check on MuJoCo 4), and Blender 5.2 (`bpy`):
+catalogue (55 assets: 45 screws, bolts, cap screws, nuts, washers and cells,
+and 10 holders), one CPU core, Quincaillerie 0.7.0b1 with MuJoCo 4.0 and
+Blender 5.3 (`bpy`), on 1 December 2026:
 
 | Check | MuJoCo | Blender (add-on) | Blender, rigid bodies added by hand |
 |---|---|---|---|
-| drop (31 parts) | 31/31 | 31/31 | 31/31 |
+| drop (45 parts) | 45/45 | 45/45 | 38/45: five round cells still roll and the M8 and M12 cap screws still move (above 1 mm/s) when the check ends |
 | nut on screw (M3–M12) | 7/7, the nut settles 0.10–0.13 mm (its flank clearance) | 7/7 | 0/7: the nut's convex hull fills the hole and is ejected |
 | empty holder (10) | 10/10 | 10/10 | 0/10: base and plate fall apart |
 | cell seated in its holder (10) | 10/10 | 10/10 | 0/10 |
 | insertion (10 formats, both ways) | 20/20 | | |
-| screwing (M3–M12) | 7/7: 0.501, 0.70, 0.80, 0.99–1.005, 1.25, 1.50, 1.75 mm per turn | | |
+| screwing (M3–M12, `--screwing`) | 7/7: 0.497–0.501, 0.699–0.701, 0.799–0.802, 1.000–1.003, 1.248–1.249, 1.498–1.500, 1.745–1.756 mm per turn, tightening and loosening | | |
+
+The last column is what happens without the add-on: each part made a rigid
+body by hand, so Blender wraps it in one convex hull. That is the reason the
+add-on exists, not a failure of the files; CI runs the add-on's checks, and
+`blender-test --mode naive` shows the difference. The MuJoCo
+checks of the catalogue take about three minutes, Blender's about four with
+the add-on and one by hand; screwing, about a minute per size.
 
 A varied batch, `quincaillerie generate all --count 5 --defect-rate 0.2
 --seed 11` (205 instances, 33 of them with a defect: 9 crushed threads, 11
@@ -86,8 +94,7 @@ Insertion: every cradle spring compressed to its design within 0.03 mm, with
 its design force within 1 % (AA: 4.98/5.0 mm, 3.48 N for 3.5 N); the 9 V
 seats when it is the right way round and is stopped by the terminal slots
 when reversed; the coin clips press with 2.81 N (CR2032, 3.0 N designed)
-and 1.82 N (LR44, 2.0 N). The checks of the whole catalogue take about four
-minutes in MuJoCo and two in Blender; screwing, 1–2 minutes per size.
+and 1.82 N (LR44, 2.0 N); in the 1 December run, 2.76 N for the CR2032.
 
 ## Simple colliders
 

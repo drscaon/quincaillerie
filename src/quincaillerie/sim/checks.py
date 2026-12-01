@@ -648,6 +648,9 @@ def sim_test(set_dir, insertions=True, screw=False, verbose=True, only=None, def
     if screw:
         for size in METRIC:
             sc, nu = _threaded(of("screw", size, sound=True)), _threaded(of("nut", size, sound=True))
+            # the nut starts 4 pitches under the head: a screw threaded to the head (ISO 4017), not a
+            # bolt or cap screw whose plain shank is there
+            sc = sorted(sc, key=lambda item: not item[0].startswith("ISO4017"))
             if sc and nu and (not only or only in f"screwing_{size}"):
                 t0 = time.time()
                 res = screwing(sc[0][1]["file"], nu[0][1]["file"], size)
