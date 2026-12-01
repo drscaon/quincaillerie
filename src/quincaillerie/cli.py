@@ -5,8 +5,9 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from pathlib import Path
 
-from primvaria_contract import usdz
+from primvaria_contract import simready, usdz
 
 from . import __version__
 from .catalog import (
@@ -27,6 +28,18 @@ from .contract import ENGINES, engine_list
 from .fasteners import COLLIDERS
 from .materials import FINISHES
 from .variation import ASPECTS, THREAD_PLAY
+
+# SimReady (PRV-66): what each kind is, for the export's metadata (Wikidata, checked by
+# hand). A bolt is a threaded fastener used with a nut; the forward direction is the axis.
+SIMREADY = {
+    "screw": ("screw", "Q11022", (0.0, 0.0, 1.0)),
+    "cap_screw": ("screw", "Q11022", (0.0, 0.0, 1.0)),
+    "bolt": ("threaded fastener", "Q7797167", (0.0, 0.0, 1.0)),
+    "nut": ("nut", "Q190977", (0.0, 0.0, 1.0)),
+    "washer": ("washer", "Q637321", (0.0, 0.0, 1.0)),
+    "cell": ("battery", "Q267298", (0.0, 0.0, 1.0)),
+    "holder": ("battery holder", "Q4869892", (1.0, 0.0, 0.0)),
+}
 
 
 def _aspects(names):
@@ -79,6 +92,7 @@ def cmd_list(args):
 
 
 def cmd_generate(args):
+    simready.check_arguments(args)
     from .generator import catalog_parts, generate, resolve
 
     t0 = time.time()
@@ -129,6 +143,11 @@ def cmd_generate(args):
     if args.usdz:
         for package in usdz.package_pack(res.out_dir):
             print(f"package {package}")
+    if args.simready:
+        files = simready.export_pack(
+            res.out_dir, author=args.author, license=args.license, describe=simready.by_class(SIMREADY)
+        )
+        print(f"simready: {len(files)} assets in {Path(res.out_dir) / 'simready'}")
     return 0
 
 
@@ -231,6 +250,7 @@ def build_parser():
         action="store_true",
         help="also write the pack's file as one .usdz package, with what it depends on and its engine layers",
     )
+    simready.add_arguments(g)
     g.set_defaults(func=cmd_generate)
     s = sub.add_parser("sim-test", help="MuJoCo checks of a generated set")
     s.add_argument("dir")
