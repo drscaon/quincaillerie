@@ -1,5 +1,5 @@
 """Metric fasteners as OpenUSD assets: hex head screws (ISO 4017), hex nuts (ISO 4032), plain washers
-(ISO 7089), M3 to M12, coarse pitch, with modelled threads.
+(ISO 7089), M3 to M12, M16 and M20, coarse pitch, with modelled threads.
 
 Visual: one mesh per part with the real thread profile and a "finish" variant set (six finishes from
 the material library, plus the instance's own worn look when it has one). Physics: one rigid body,

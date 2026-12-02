@@ -134,6 +134,8 @@ def test_drawn_fasteners_stay_within_their_standard(size):
         if kind != "washer":
             flats = m["s"] + np.array([r["across_flats_dmm"] for r in rows])
             lo, hi = _range(f"METRIC.{size}.s")
+            if kind == "nut" and f"TOLERANCES.{size}.nut_s_min" in BY_PATH:  # the nut's own table (M20)
+                lo = BY_PATH[f"TOLERANCES.{size}.nut_s_min"].value
             assert lo - 1e-9 <= flats.min() and flats.max() <= hi + 1e-9, (kind, size)
         if kind == "screw":  # the default length's tolerance, from the table of the standard
             longest = min(n for n, _ in LENGTH_TOLERANCE if n >= DEFAULT_LENGTH[size])

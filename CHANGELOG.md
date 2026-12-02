@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- M16 and M20 in every threaded kind: hex head screws (ISO 4017), bolts (ISO 4014), socket head cap screws (ISO 4762), nuts (ISO 4032) and washers (ISO 7089), with their product grade A tolerances and 6g/6H (5g6g) thread play, from the same public tables as M3–M12 (docs/sources.md); M16 is the largest nut of NIST assembly task boards 1 and 5 and Factory's nut and bolt. The catalogue grows to 65 assets. Default lengths keep M12's proportions: M16×55 and M20×65 screws and cap screws, M16×90 and M20×120 bolts. Cap screws stop at 150 mm, the longest the length tolerance table covers. A nut's across flats has its own lower limit where its table differs from the screw head's (M20: 29.16 mm).
+
 ### Fixed
 
 - `sim-test --screwing` drove the nut on a bolt (ISO 4014), whose plain shank is where the nut starts, since bolts joined the catalogue: the nut never turned and the check stopped with an error. It now takes a screw threaded to the head (ISO 4017): 7/7, the advance per turn within 0.5 % of the pitch.

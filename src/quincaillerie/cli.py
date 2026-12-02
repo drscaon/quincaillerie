@@ -195,7 +195,8 @@ def build_parser():
     g.add_argument(
         "key",
         nargs="?",
-        help="size (M3..M12) for screw/bolt/cap_screw/nut/washer, format (AA, 18650, CR2032...) for cell/holder",
+        help="size (M3..M12, M16, M20) for screw/bolt/cap_screw/nut/washer, "
+        "format (AA, 18650, CR2032...) for cell/holder",
     )
     g.add_argument("--length", type=float, help="screw, bolt or cap screw length in mm (default: per size)")
     g.add_argument(

@@ -117,6 +117,35 @@ The table is written from `quincaillerie/sources.py`
 | `TOLERANCES.M12.m_min` | 10.37 | mm |  | [iso4032](#iso4032) |
 | `TOLERANCES.M12.washer_h.min` | 2.3 | mm |  | [iso7089](#iso7089) |
 | `TOLERANCES.M12.washer_h.max` | 2.7 | mm |  | [iso7089](#iso7089) |
+| `METRIC.M16.d` | 16 | mm |  | [iso4017](#iso4017) |
+| `METRIC.M16.P` | 2 | mm |  | [iso4017](#iso4017) |
+| `METRIC.M16.s` | 24 | mm | 23.67 to 24 | [iso4017](#iso4017) |
+| `METRIC.M16.k` | 10 | mm | 9.82 to 10.18 | [iso4017](#iso4017) |
+| `METRIC.M16.m` | 14.8 | mm | 14.1 to 14.8 | [iso4032](#iso4032) |
+| `METRIC.M16.washer.d1` | 17 | mm |  | [iso7089](#iso7089) |
+| `METRIC.M16.washer.d2` | 30 | mm |  | [iso7089](#iso7089) |
+| `METRIC.M16.washer.h` | 3 | mm | 2.7 to 3.3 | [iso7089](#iso7089) |
+| `TOLERANCES.M16.s_min` | 23.67 | mm |  | [iso4017](#iso4017) |
+| `TOLERANCES.M16.k_min` | 9.82 | mm |  | [iso4017](#iso4017) |
+| `TOLERANCES.M16.k_max` | 10.18 | mm |  | [iso4017](#iso4017) |
+| `TOLERANCES.M16.m_min` | 14.1 | mm |  | [iso4032](#iso4032) |
+| `TOLERANCES.M16.washer_h.min` | 2.7 | mm |  | [iso7089](#iso7089) |
+| `TOLERANCES.M16.washer_h.max` | 3.3 | mm |  | [iso7089](#iso7089) |
+| `METRIC.M20.d` | 20 | mm |  | [iso4017](#iso4017) |
+| `METRIC.M20.P` | 2.5 | mm |  | [iso4017](#iso4017) |
+| `METRIC.M20.s` | 30 | mm | 29.67 to 30 | [iso4017](#iso4017) |
+| `METRIC.M20.k` | 12.5 | mm | 12.285 to 12.715 | [iso4017](#iso4017) |
+| `METRIC.M20.m` | 18 | mm | 16.9 to 18 | [iso4032](#iso4032) |
+| `METRIC.M20.washer.d1` | 21 | mm |  | [iso7089](#iso7089) |
+| `METRIC.M20.washer.d2` | 37 | mm |  | [iso7089](#iso7089) |
+| `METRIC.M20.washer.h` | 3 | mm | 2.7 to 3.3 | [iso7089](#iso7089) |
+| `TOLERANCES.M20.s_min` | 29.67 | mm |  | [iso4017](#iso4017) |
+| `TOLERANCES.M20.k_min` | 12.285 | mm |  | [iso4017](#iso4017) |
+| `TOLERANCES.M20.k_max` | 12.715 | mm |  | [iso4017](#iso4017) |
+| `TOLERANCES.M20.m_min` | 16.9 | mm |  | [iso4032](#iso4032) |
+| `TOLERANCES.M20.washer_h.min` | 2.7 | mm |  | [iso7089](#iso7089) |
+| `TOLERANCES.M20.washer_h.max` | 3.3 | mm |  | [iso7089](#iso7089) |
+| `TOLERANCES.M20.nut_s_min` | 29.16 | mm |  | [iso4032](#iso4032) |
 | `UNDER_HEAD.M3.dw_min` | 4.57 | mm |  | [jisb1180](#jisb1180) |
 | `UNDER_HEAD.M3.c.min` | 0.15 | mm |  | [jisb1180](#jisb1180) |
 | `UNDER_HEAD.M3.c.max` | 0.4 | mm |  | [jisb1180](#jisb1180) |
@@ -152,6 +181,16 @@ The table is written from `quincaillerie/sources.py`
 | `UNDER_HEAD.M12.c.max` | 0.6 | mm |  | [jisb1180](#jisb1180) |
 | `UNDER_HEAD.M12.r_min` | 0.6 | mm |  | [jisb1180](#jisb1180) |
 | `UNDER_HEAD.M12.da_max` | 13.7 | mm |  | [iso4014_westfield](#iso4014_westfield) |
+| `UNDER_HEAD.M16.dw_min` | 22.49 | mm |  | [jisb1180](#jisb1180) |
+| `UNDER_HEAD.M16.c.min` | 0.2 | mm |  | [jisb1180](#jisb1180) |
+| `UNDER_HEAD.M16.c.max` | 0.8 | mm |  | [jisb1180](#jisb1180) |
+| `UNDER_HEAD.M16.r_min` | 0.6 | mm |  | [jisb1180](#jisb1180) |
+| `UNDER_HEAD.M16.da_max` | 17.7 | mm |  | [iso4014_westfield](#iso4014_westfield) |
+| `UNDER_HEAD.M20.dw_min` | 28.19 | mm |  | [jisb1180](#jisb1180) |
+| `UNDER_HEAD.M20.c.min` | 0.2 | mm |  | [jisb1180](#jisb1180) |
+| `UNDER_HEAD.M20.c.max` | 0.8 | mm |  | [jisb1180](#jisb1180) |
+| `UNDER_HEAD.M20.r_min` | 0.8 | mm |  | [jisb1180](#jisb1180) |
+| `UNDER_HEAD.M20.da_max` | 22.4 | mm |  | [iso4014_westfield](#iso4014_westfield) |
 | `CAP_SCREW.M3.socket` | 2.5 | mm |  to 2.52 | [jisb1176](#jisb1176) |
 | `CAP_SCREW.M3.b` | 18 | mm |  | [jisb1176](#jisb1176) |
 | `CAP_SCREW.M3.dk.min` | 5.32 | mm |  | [jisb1176](#jisb1176) |
@@ -344,6 +383,71 @@ The table is written from `quincaillerie/sources.py`
 | `CAP_SCREW.M12.lengths.100` | 100 | mm |  | [jisb1176](#jisb1176) |
 | `CAP_SCREW.M12.lengths.110` | 110 | mm |  | [jisb1176](#jisb1176) |
 | `CAP_SCREW.M12.lengths.120` | 120 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.socket` | 14 | mm |  to 14.032 | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.b` | 44 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.dk.min` | 23.67 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.dk.max` | 24 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.k.min` | 15.57 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.k.max` | 16 | mm |  to 16 | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.s.min` | 14.032 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.s.max_8.8_10.9` | 14.212 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.s.max_12.9` | 14.142 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.t_min` | 8 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.w_min` | 6.8 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.v_max` | 1.6 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.dw_min` | 23.17 | mm |  to 23.67 | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.ds_min` | 15.73 | mm |  to 16 | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.full_to` | 60 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.25` | 25 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.30` | 30 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.35` | 35 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.40` | 40 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.45` | 45 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.50` | 50 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.55` | 55 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.60` | 60 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.65` | 65 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.70` | 70 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.80` | 80 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.90` | 90 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.100` | 100 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.110` | 110 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.120` | 120 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.130` | 130 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.140` | 140 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M16.lengths.150` | 150 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.socket` | 17 | mm |  to 17.05 | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.b` | 52 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.dk.min` | 29.67 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.dk.max` | 30 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.k.min` | 19.48 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.k.max` | 20 | mm |  to 20 | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.s.min` | 17.05 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.s.max_8.8_10.9` | 17.23 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.s.max_12.9` | 17.23 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.t_min` | 10 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.w_min` | 8.6 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.v_max` | 2 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.dw_min` | 28.87 | mm |  to 29.67 | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.ds_min` | 19.67 | mm |  to 20 | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.full_to` | 70 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.30` | 30 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.35` | 35 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.40` | 40 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.45` | 45 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.50` | 50 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.55` | 55 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.60` | 60 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.65` | 65 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.70` | 70 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.80` | 80 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.90` | 90 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.100` | 100 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.110` | 110 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.120` | 120 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.130` | 130 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.140` | 140 | mm |  | [jisb1176](#jisb1176) |
+| `CAP_SCREW.M20.lengths.150` | 150 | mm |  | [jisb1176](#jisb1176) |
 | `BOLT.M3.b` | 12 | mm |  | [jisb1180](#jisb1180) |
 | `BOLT.M3.ds_min` | 2.86 | mm |  to 3 | [jisb1180](#jisb1180) |
 | `BOLT.M3.lengths.20` | 20 | mm |  | [jisb1180](#jisb1180) |
@@ -405,6 +509,22 @@ The table is written from `quincaillerie/sources.py`
 | `BOLT.M12.lengths.100` | 100 | mm |  | [jisb1180](#jisb1180) |
 | `BOLT.M12.lengths.110` | 110 | mm |  | [jisb1180](#jisb1180) |
 | `BOLT.M12.lengths.120` | 120 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M16.b` | 38 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M16.ds_min` | 15.73 | mm |  to 16 | [jisb1180](#jisb1180) |
+| `BOLT.M16.lengths.65` | 65 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M16.lengths.70` | 70 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M16.lengths.80` | 80 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M16.lengths.90` | 90 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M16.lengths.100` | 100 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M16.lengths.110` | 110 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M16.lengths.120` | 120 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M20.b` | 46 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M20.ds_min` | 19.67 | mm |  to 20 | [jisb1180](#jisb1180) |
+| `BOLT.M20.lengths.80` | 80 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M20.lengths.90` | 90 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M20.lengths.100` | 100 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M20.lengths.110` | 110 | mm |  | [jisb1180](#jisb1180) |
+| `BOLT.M20.lengths.120` | 120 | mm |  | [jisb1180](#jisb1180) |
 | `LENGTHS.6` | 6 | mm |  | [iso4017](#iso4017) |
 | `LENGTHS.8` | 8 | mm |  | [iso4017](#iso4017) |
 | `LENGTHS.10` | 10 | mm |  | [iso4017](#iso4017) |
@@ -550,7 +670,7 @@ The table is written from `quincaillerie/sources.py`
 
 - <a id="iso4017"></a>**iso4017** (standard table): Westfield Fasteners, ISO 4017 hex head set screw specification: table 1 (pitch, s, k, product grade A) and table 3 (length tolerances). <https://westfieldfasteners.co.uk/Standards/ScrewBolt-HexHd4017-M-THRfull.pdf>
 - <a id="jisb1180"></a>**jisb1180** (standard table): Miki Pulley, hexagon bolts, excerpt from JIS B 1180 (part grade A, the ISO 4014 and ISO 4017 heads): b (reference, l up to 125 mm), ds, dw, c, r, and the nominal lengths with ls min and lg max; lg max = l - b, ls min = lg max - 5 P. <https://mikipulley.co.jp/EN/Services/Tech_data/tech09.html>
-- <a id="jisb1176"></a>**jisb1176** (standard table): Misumi, hexagon socket head cap screws, excerpts from JIS B 1176 (which corresponds to ISO 4762:2004): b, dk, k, s (8.8 and 10.9; 12.9), t, w, v, dw, ds, and the nominal lengths with ls min and lg max (lg max = l - b, ls min = lg max - 5 P; shorter lengths threaded to the head); lengths per size checked against Engineers Edge's ISO 4762 table. The length tolerance is the product grade A one, as for ISO 4017. <https://hu.misumi-ec.com/pdf/fa/2014/P2_1891-1892_F80_EN.pdf>, <https://engineersedge.com/iso_socket_head_screw.htm>
+- <a id="jisb1176"></a>**jisb1176** (standard table): Misumi, hexagon socket head cap screws, excerpts from JIS B 1176 (which corresponds to ISO 4762:2004): b, dk, k, s (8.8 and 10.9; 12.9), t, w, v, dw, ds, and the nominal lengths with ls min and lg max (lg max = l - b, ls min = lg max - 5 P; shorter lengths threaded to the head); lengths per size checked against Engineers Edge's ISO 4762 table. The length tolerance is the product grade A one, as for ISO 4017; for M16 and M20 the lengths stop at 150 mm, the longest that tolerance table covers (the tables go on to 160 and 200 mm). <https://hu.misumi-ec.com/pdf/fa/2014/P2_1891-1892_F80_EN.pdf>, <https://engineersedge.com/iso_socket_head_screw.htm>
 - <a id="iso965_grade5"></a>**iso965_grade5** (handbook): Machinery's Handbook, 31st edition, pitch-diameter tolerances of external metric threads, Td2 by grade (ISO 965-1): grade 5 is 0.8 of grade 6 in every row (e.g. 0.200 / 0.250, 0.224 / 0.280 mm); 5g6g is a grade 5 pitch diameter in position g, the class ISO 4762 asks for property class 12.9. <https://online.flippingbook.com/view/954046886/656>, <https://amesweb.info/Fasteners/Screws/Metric-Hexagon-Socket-Head-Cap-Screw-Dimensions.aspx>
 - <a id="iso4014_westfield"></a>**iso4014_westfield** (standard table): Westfield Fasteners, ISO 4014 partly threaded hex bolts: table 1 (b, c, da, dw, r). <https://www.westfieldfasteners.co.uk/Standards/ScrewBolt-HexHd4014-M-THRpart.pdf>
 - <a id="tip_chamfer"></a>**tip_chamfer** (estimate): the chamfer at the tip of a screw or bolt. Estimate: the standard for the ends of threaded parts (ISO 4753) is not public, and the tables used here give no size for the chamfer; Quincaillerie cuts it from the thread's minor to its major diameter over one pitch
@@ -581,7 +701,7 @@ The table is written from `quincaillerie/sources.py`
 
 ### Numbers that are not physical values
 
-- `DEFAULT_LENGTH, DEFAULT_BOLT_LENGTH`: the length generated when none is asked for: a choice, among the standard lengths.
+- `DEFAULT_LENGTH, DEFAULT_BOLT_LENGTH`: the length generated when none is asked for: a choice, among the standard lengths; M16 and M20 keep M12's proportions (a screw 3.3 times the diameter, a bolt 5.8 times), rounded to a standard length.
 - `fasteners.under_head`: a part built without a sampler takes the middle of each range the tables give (bearing face, fillet, plain shank): the standards give limits only.
 - `batteries.FLOOR_T`: the thickness of the holders' floor: Quincaillerie's own holder design.
 - `batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET`: the distance at which contacts are generated: a simulation setting.
