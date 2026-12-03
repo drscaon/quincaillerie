@@ -358,6 +358,9 @@ TAU = 0.002  # N.m for an M8 (scaled with d^3): turns a sound nut, not a crushed
 REV = {"cradle": (0, 0, 0, 1.0), "nine_volt": (0, 1.0, 0, 0), "coin": (0, 1.0, 0, 0)}  # 180 deg about z, x, x
 
 
+SETTLE_WINDOW = 0.2  # s: an inserted cell must have stayed (mean speed below 1 mm/s) over the last 0.2 s
+
+
 def insertion(cell_file, holder_file, fmt, reverse=False, record=False):
     """A mocap 'hand' welded to the cell carries it along the scripted keys, then lets go.
 
@@ -406,12 +409,35 @@ def insertion(cell_file, holder_file, fmt, reverse=False, record=False):
     cell = m.body("cell").id
     hand = m.body_mocapid[m.body("hand").id]
     qa = m.jnt_qposadr[m.body_jntadr[cell]]
-    va = m.jnt_dofadr[m.body_jntadr[cell]]
     mujoco.mj_forward(m, d)
     eq = m.equality("grip").id
     frames = []
     t0 = time.time()
+
+    def cell_centre():
+        R = np.zeros(9)
+        mujoco.mju_quat2Mat(R, d.qpos[qa + 3 : qa + 7])
+        return d.qpos[qa : qa + 3] + R.reshape(3, 3) @ np.array([0, 0, lift])
+
+    f6 = np.zeros(6)
+
+    def add_contacts(touch):
+        for i in range(d.ncon):
+            con = d.contact[i]
+            n1, n2 = m.geom(con.geom1).name, m.geom(con.geom2).name
+            mujoco.mj_contactForce(m, d, i, f6)
+            for x, y in ((n1, n2), (n2, n1)):
+                touch.setdefault(x, {})
+                touch[x][y] = touch[x].get(y, 0.0) + abs(f6[0])
+
+    before = None  # the cell's centre SETTLE_WINDOW before the end
+    window, n_window = {}, 0  # contact forces summed over the last SETTLE_WINDOW, and how many steps
     while d.time < K["T"]:
+        if d.time >= K["T"] - SETTLE_WINDOW:
+            if before is None:
+                before = cell_centre()
+            add_contacts(window)
+            n_window += 1
         t = d.time
         if t < K["t_release"]:
             i = max(j for j in range(len(keys)) if keys[j][0] <= t)
@@ -426,21 +452,16 @@ def insertion(cell_file, holder_file, fmt, reverse=False, record=False):
         mujoco.mj_step(m, d)
         if record and int(d.time / 0.05) != int((d.time - m.opt.timestep) / 0.05):
             frames.append(dict(t=float(d.time), qpos=d.qpos.tolist()))
-    f6 = np.zeros(6)
-    touch = {}
-    for i in range(d.ncon):
-        con = d.contact[i]
-        n1, n2 = m.geom(con.geom1).name, m.geom(con.geom2).name
-        mujoco.mj_contactForce(m, d, i, f6)
-        for x, y in ((n1, n2), (n2, n1)):
-            touch.setdefault(x, {})
-            touch[x][y] = touch[x].get(y, 0.0) + abs(f6[0])
+    # contact forces: their mean over the last SETTLE_WINDOW, as the speed (they jitter step to step)
+    touch = {name: {other: f / n_window for other, f in row.items()} for name, row in window.items()}
     R = np.zeros(9)
     mujoco.mju_quat2Mat(R, d.qpos[qa + 3 : qa + 7])
     R = R.reshape(3, 3)
     centre = (d.qpos[qa : qa + 3] + R @ np.array([0, 0, lift])) / MM
     centre[2] -= FLOOR_T
-    speed = np.linalg.norm(d.qvel[va : va + 3]) / MM
+    # the mean speed over the last SETTLE_WINDOW: a cell held by a clip jitters from step to step
+    # (0.2 to 1.4 mm/s with MuJoCo 4.1) while it stays where it is
+    speed = np.linalg.norm(cell_centre() - before) / SETTLE_WINDOW / MM
     res = dict(format=fmt, reverse=reverse, centre_mm=centre.tolist(), speed_mm_s=float(speed), wall=time.time() - t0)
     if D["kind"] in ("cradle", "nine_volt"):
         tilt = float(np.degrees(np.arcsin(min(1, abs(R[2, 0])))))
@@ -506,7 +527,8 @@ def check_insertion(res):
     if res["reverse"]:
         if res["format"] == "9V":
             return not res["seated"], res["polarity"]
-        return res["seated"] and "reversed" in res["polarity"], f"seated, {res['polarity']}"
+        state = "seated" if res["seated"] else f"not seated ({res['speed_mm_s']:.2f} mm/s)"
+        return res["seated"] and "reversed" in res["polarity"], f"{state}, {res['polarity']}"
     ok = res["seated"] and res["polarity"].startswith("correct")
     if "compression_mm" in res:
         ok = ok and abs(res["compression_mm"] - res["design_mm"]) < 0.1
