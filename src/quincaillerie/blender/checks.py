@@ -19,7 +19,7 @@ from ..sim.checks import build_test_scenes
 
 MM = 1e-3
 RUN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run.py")
-SECONDS = {"drop": 3.0, "nut_on_screw": 1.0, "holder": 1.0, "seated": 1.0}
+SECONDS = {"drop": 3.0, "nut_on_screw": 1.0, "holder": 1.0, "seated": 1.0, "pin_in_block": 1.0}
 
 
 def blender_command(blender=None):
@@ -98,6 +98,20 @@ def evaluate(kind, info, D):
         low = bs["lowest"] / MM
         ok = abs(dz) < 0.5 * info["pitch"] / MM and off < 0.3 and abs(low) < 0.35  # no thread skipped
         return ok, f"nut moved {dz:+.3f} mm along the screw, off-axis {off:.3f} mm; screw lowest point {low:+.2f} mm"
+    if kind == "pin_in_block":
+        _, bp = _find(bodies, mode, "pin")
+        _, bb = _find(bodies, mode, "block")
+        if bp is None or bb is None:
+            return False, "pin or block not found"
+        low = bp["lowest"] / MM
+        R = M(bp, "last")[:3, :3]
+        tilt = float(np.degrees(np.arccos(np.clip(R[2, 2], -1, 1))))
+        T, gap = info["thickness"] / MM, info["clearance"] / MM * 1000
+        if gap >= 0:
+            ok = abs(low) < 0.35 and tilt < 2.0
+            return ok, f"clearance {gap:+.1f} µm: pin went in, its end {low:+.3f} mm from the floor, tilt {tilt:.2f}°"
+        # Bullet lets micrometres of interference through: such a pin goes in (docs/physics.md)
+        return None, f"interference {gap:+.1f} µm, not resolved by Bullet: pin went {T - low:.3f} mm into the hole"
     if kind == "holder":
         for sub in ("spring_plate", "clip"):
             name, b = _find(bodies, mode, "holder", sub)
@@ -150,15 +164,27 @@ def blender_test(set_dir, mode="setup", blender=None, verbose=True, only=None):
                 D = json.load(f)
             finite = all(np.isfinite(np.array(b["last"])).all() for b in D["bodies"].values())
             ok, msg = evaluate(kind, info, D) if finite else (False, "diverged")
-        rows.append(dict(test=name, kind=kind, ok=bool(ok), info=msg, wall=round(wall, 1)))
+        skipped = ok is None  # a case the engine cannot resolve: reported, not judged
+        rows.append(dict(test=name, kind=kind, ok=skipped or bool(ok), skipped=skipped, info=msg, wall=round(wall, 1)))
         if verbose:
-            print(f"{'PASS' if ok else 'FAIL'}  {name:28s} {msg}  ({wall:.1f}s)", flush=True)
+            status = "SKIP" if skipped else ("PASS" if ok else "FAIL")
+            print(f"{status}  {name:28s} {msg}  ({wall:.1f}s)", flush=True)
     with open(os.path.join(set_dir, "sim_test", f"blender_{mode}.json"), "w", encoding="utf-8") as f:
         json.dump(
-            dict(engine="blender", mode=mode, passed=sum(r["ok"] for r in rows), total=len(rows), tests=rows),
+            dict(
+                engine="blender",
+                mode=mode,
+                passed=sum(r["ok"] and not r["skipped"] for r in rows),
+                skipped=sum(r["skipped"] for r in rows),
+                total=len(rows),
+                tests=rows,
+            ),
             f,
             indent=1,
         )
     if verbose:
-        print(f"{sum(r['ok'] for r in rows)}/{len(rows)} passed (Blender, {mode})")
+        skipped = sum(r["skipped"] for r in rows)
+        judged = len(rows) - skipped
+        note = f", {skipped} skipped" if skipped else ""
+        print(f"{sum(r['ok'] and not r['skipped'] for r in rows)}/{judged} passed (Blender, {mode}{note})")
     return rows

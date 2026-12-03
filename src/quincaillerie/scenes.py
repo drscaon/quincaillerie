@@ -12,7 +12,7 @@ import numpy as np
 from pxr import Usd, UsdGeom, UsdPhysics, UsdSemantics
 
 from .batteries import FLOOR_T, holder_design
-from .catalog import CELLS, METRIC
+from .catalog import BLOCK_SIDE, CELLS, METRIC
 from .contract import set_group
 from .ground import GROUND_MARGIN, ground, physics_scene
 from .usd import NS, create_stage, place, quat_axis_angle
@@ -96,6 +96,11 @@ def origin_for(centre, quat, height):
 
 def footprint(kind, key, length=None):
     """Approximate (x, y) size of a part at rest (m), for laying parts out without overlap."""
+    if kind == "pin":
+        return 2 * float(key) * MM, 2 * float(key) * MM
+    if kind == "pin_block":
+        side = BLOCK_SIDE * float(key) * MM
+        return side * 1.1, side * 1.1
     if kind in ("screw", "bolt", "cap_screw", "nut", "washer"):
         t = METRIC[key]
         s = max(t["s"], t["washer"][1]) * MM
@@ -161,6 +166,24 @@ def plain_length(screw_file) -> float:
 def thread_height(size, turns_from_head):
     """Height (m) of a nut on a screw, in the screw frame, at a whole number of pitches."""
     return turns_from_head * METRIC[size]["P"] * MM
+
+
+def pin_in_hole(pin_file, block_file) -> float:
+    """Height (m) of a pin's underside standing in a block's hole, the block on the floor: on the
+    floor when it has clearance, else resting on its chamfer at the hole's edge (a rigid body
+    cannot be pressed in)."""
+    from .catalog import PIN_CHAMFER_DEG
+
+    def attr(path, name):
+        st = Usd.Stage.Open(str(path))
+        return float(st.GetDefaultPrim().GetAttribute(f"{NS}:{name}").Get())
+
+    d, c = attr(pin_file, "diameter"), attr(pin_file, "chamfer")
+    hole, T = attr(block_file, "holeDiameter"), attr(block_file, "thickness")
+    if hole >= d:
+        return 0.0
+    tan = np.tan(np.radians(PIN_CHAMFER_DEG))
+    return T - min(c, (hole / 2 - d / 2 + c * tan) / tan)
 
 
 def save(st):

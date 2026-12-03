@@ -14,7 +14,9 @@ p > 0.001). Regenerate the tables with `python -m quincaillerie.declared`.
 
 Notes:
 
-- The tests draw an M8 part in `zinc_clear`. A stainless (`stainless_a2`) or
+- The tests draw an M8 part in `zinc_clear`, a 6 mm pin and the block of a 6 mm
+  pin reamed F8 (the default hole class: a block reamed H7 or G7 draws its
+  hole in that class). A stainless (`stainless_a2`) or
   brass part never rusts, so its `rust` is always 0.
 - Every recorded value is the value the part's geometry and colliders use:
   a value a part does not have (a nut's length, a washer's hex) is not
@@ -168,6 +170,36 @@ Notes:
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:mass_factor` | physics | normal, mean 1, sd 0.03 |
 | `variation:friction` | physics | normal, mean 0.3, sd 0.04, kept within 0.18 to 0.45 |
+
+### pin
+
+| Column | Aspect | Drawn as |
+|---|---|---|
+| `variation:diameter_dmm` | tolerance | uniform over the tolerance its standard or datasheet allows ([sources](sources.md)) |
+| `variation:length_dmm` | tolerance | uniform over the tolerance its standard or datasheet allows ([sources](sources.md)) |
+| `variation:defect` | defect | always `none` |
+| `variation:scratches` | wear | 35 %: uniform, 0 to 0.15; 65 %: uniform, 0.2 to 0.8 |
+| `variation:rust` | wear | 85 %: always `0`; 15 %: uniform, 0.2 to 0.9 |
+| `variation:oil` | wear | 85 %: always `0`; 15 %: uniform, 0.4 to 1 |
+| `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
+| `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
+| `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
+| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+
+### pin_block
+
+| Column | Aspect | Drawn as |
+|---|---|---|
+| `variation:hole_class` | tolerance | always `F8` |
+| `variation:hole_dmm` | tolerance | uniform over the tolerance its standard or datasheet allows ([sources](sources.md)) |
+| `variation:defect` | defect | always `none` |
+| `variation:scratches` | wear | 35 %: uniform, 0 to 0.15; 65 %: uniform, 0.2 to 0.8 |
+| `variation:rust` | wear | 85 %: always `0`; 15 %: uniform, 0.2 to 0.9 |
+| `variation:oil` | wear | 85 %: always `0`; 15 %: uniform, 0.4 to 1 |
+| `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
+| `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
+| `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
+| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
 
 ### holder
 

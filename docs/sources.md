@@ -7,8 +7,8 @@ an engineering handbook, or, where none was found, an estimate with what it
 rests on. Where a source gives a range, the value lies within it, and so does
 every instance the generator draws around it (`tests/test_sources.py`).
 
-The standards themselves (ISO 4017, ISO 4032, ISO 7089, ISO 965-1,
-IEC 60086-2) were not consulted: the values come from the public tables and
+The standards themselves (ISO 4017, ISO 4032, ISO 7089, ISO 965-1, ISO 8734,
+ISO 286, IEC 60086-2) were not consulted: the values come from the public tables and
 datasheets listed, which reproduce them. A cell's nominal size is the
 datasheet's maximum, as its industry standard dimensions give it; instances
 are drawn down to the datasheet's minimum.
@@ -665,6 +665,112 @@ The table is written from `quincaillerie/sources.py`
 | `fits.DIAMETER_STEPS.5.6-11.2` | 11.2 | mm |  | [iso965](#iso965) |
 | `fits.DIAMETER_STEPS.11.2-22.4` | 22.4 | mm |  | [iso965](#iso965) |
 | `fits.DIAMETER_STEPS.22.4-45.0` | 45 | mm |  | [iso965](#iso965) |
+| `PINS.2.c` | 0.35 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.2.lengths.min` | 5 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.2.lengths.max` | 20 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.3.c` | 0.5 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.3.lengths.min` | 8 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.3.lengths.max` | 30 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.4.c` | 0.63 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.4.lengths.min` | 10 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.4.lengths.max` | 40 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.5.c` | 0.8 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.5.lengths.min` | 12 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.5.lengths.max` | 50 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.6.c` | 1.2 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.6.lengths.min` | 14 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.6.lengths.max` | 60 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.8.c` | 1.6 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.8.lengths.min` | 18 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.8.lengths.max` | 80 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.10.c` | 2 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.10.lengths.min` | 22 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.10.lengths.max` | 100 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.12.c` | 2.5 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.12.lengths.min` | 26 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.12.lengths.max` | 100 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.16.c` | 3 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.16.lengths.min` | 40 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.16.lengths.max` | 100 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.20.c` | 3.5 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.20.lengths.min` | 50 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.20.lengths.max` | 100 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_CHAMFER_DEG` | 15 | ° |  | [pin_chamfer](#pin_chamfer) |
+| `dowels.crown_radius / d` | 1 |  |  | [din6325](#din6325) |
+| `PIN_LENGTHS.3` | 3 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.4` | 4 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.5` | 5 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.6` | 6 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.8` | 8 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.10` | 10 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.12` | 12 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.14` | 14 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.16` | 16 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.18` | 18 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.20` | 20 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.22` | 22 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.24` | 24 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.26` | 26 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.28` | 28 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.30` | 30 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.32` | 32 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.35` | 35 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.40` | 40 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.45` | 45 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.50` | 50 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.55` | 55 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.60` | 60 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.65` | 65 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.70` | 70 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.75` | 75 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.80` | 80 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.85` | 85 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.90` | 90 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.95` | 95 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTHS.100` | 100 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PIN_LENGTH_TOLERANCE.10` | 0.25 | mm |  | [iso8734_ee](#iso8734_ee) |
+| `PIN_LENGTH_TOLERANCE.50` | 0.5 | mm |  | [iso8734_ee](#iso8734_ee) |
+| `PIN_LENGTH_TOLERANCE.100` | 0.75 | mm |  | [iso8734_ee](#iso8734_ee) |
+| `PIN_M6.0-3.lower` | 2 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `PIN_M6.0-3.upper` | 8 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `PIN_M6.3-6.lower` | 4 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `PIN_M6.3-6.upper` | 12 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `PIN_M6.6-10.lower` | 6 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `PIN_M6.6-10.upper` | 15 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `PIN_M6.10-18.lower` | 7 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `PIN_M6.10-18.upper` | 18 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `PIN_M6.18-30.lower` | 8 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `PIN_M6.18-30.upper` | 21 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.H7.0-3.lower` | 0 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.H7.0-3.upper` | 10 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.H7.3-6.lower` | 0 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.H7.3-6.upper` | 12 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.H7.6-10.lower` | 0 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.H7.6-10.upper` | 15 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.H7.10-18.lower` | 0 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.H7.10-18.upper` | 18 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.H7.18-30.lower` | 0 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.H7.18-30.upper` | 21 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.G7.0-3.lower` | 2 | µm |  | [iso286_b42](#iso286_b42) |
+| `HOLE_LIMITS.G7.0-3.upper` | 12 | µm |  | [iso286_b42](#iso286_b42) |
+| `HOLE_LIMITS.G7.3-6.lower` | 4 | µm |  | [iso286_b42](#iso286_b42) |
+| `HOLE_LIMITS.G7.3-6.upper` | 16 | µm |  | [iso286_b42](#iso286_b42) |
+| `HOLE_LIMITS.G7.6-10.lower` | 5 | µm |  | [iso286_b42](#iso286_b42) |
+| `HOLE_LIMITS.G7.6-10.upper` | 20 | µm |  | [iso286_b42](#iso286_b42) |
+| `HOLE_LIMITS.G7.10-18.lower` | 6 | µm |  | [iso286_b42](#iso286_b42) |
+| `HOLE_LIMITS.G7.10-18.upper` | 24 | µm |  | [iso286_b42](#iso286_b42) |
+| `HOLE_LIMITS.G7.18-30.lower` | 7 | µm |  | [iso286_b42](#iso286_b42) |
+| `HOLE_LIMITS.G7.18-30.upper` | 28 | µm |  | [iso286_b42](#iso286_b42) |
+| `HOLE_LIMITS.F8.0-3.lower` | 6 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.F8.0-3.upper` | 20 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.F8.3-6.lower` | 10 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.F8.3-6.upper` | 28 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.F8.6-10.lower` | 13 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.F8.6-10.upper` | 35 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.F8.10-18.lower` | 16 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.F8.10-18.upper` | 43 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.F8.18-30.lower` | 20 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `HOLE_LIMITS.F8.18-30.upper` | 53 | µm |  | [iso286_bossard](#iso286_bossard) |
 
 ### Sources
 
@@ -698,11 +804,22 @@ The table is written from `quincaillerie/sources.py`
 - <a id="e522"></a>**e522** (datasheet): Energizer 522 (9 V, 6LR61): dimensions with their limits; typical weight 45.6 g. <https://elcodis.com/parts/2884384/522BP.html>, <https://dtsheet.com/doc/1429949/9v-energizer-522---energizer-technical-information>, <https://media.distrelec.com/Web/Downloads/ta/_e/fr522-9V_data_e.pdf>
 - <a id="cr2032"></a>**cr2032** (datasheet): Energizer CR2032: dimensions with their limits; typical weight 3.0 g. <https://data.energizer.com/pdfs/cr2032.pdf>, <https://www.radiolocman.com/datasheet/pdf.html?di=169019>
 - <a id="lr44"></a>**lr44** (datasheet): GP A76 (LR44): Ø11.60 +0/−0.30 mm, 5.40 +0/−0.40 mm, average weight 1.9 g. <https://manualmachine.com/gpbatteries/a76/9622182-datasheet>
+- <a id="iso8734_ita"></a>**iso8734_ita** (standard table): ITA Fasteners, solid dowel pins, table according to ISO 8734: c per diameter, the nominal lengths with their limits, and which lengths each diameter is made in. <https://itafasteners.com/products-pins-solid-dowel.php>
+- <a id="iso8734_ee"></a>**iso8734_ee** (standard table): Engineers Edge, ISO metric dowel pins per DIN EN ISO 8734: c per diameter and the length limits (±0.25 mm to 10 mm, ±0.5 mm to 50 mm, ±0.75 mm to 100 mm). Its m6 column prints +0.009 for d up to 3 mm and +0.021 for 16 mm, where ISO 286's m6 is +0.008 and +0.018 (Bossard, Fuller): the m6 values come from the ISO 286 tables. <https://www.engineersedge.com/hardware/iso_metric_dowel_pins_13805.htm>
+- <a id="din6325"></a>**din6325** (standard table): OPAC and Fuller Fasteners, DIN 6325 (the German standard ISO 8734 replaced): the crowned end's radius r, about d, and the m6 limits per diameter (e.g. 6.004 to 6.012 mm). <https://www.opac.net/en/producto-165-din-6325>, <https://fullerfasteners.com/tech/din-6325-specifications-parallel-pins-with-round-end/>
+- <a id="pin_chamfer"></a>**pin_chamfer** (datasheet): Pinstructure, ISO 8734 hardened dowel pins: 15 degree chamfers, m6 tolerance band per diameter step. <https://www.pinstructure.com/ProductGrp/ISO8734-C1_Stainless_Hardened_Dowel_Pins>
+- <a id="iso286_bossard"></a>**iso286_bossard** (standard table): Bossard, technical information F-082, ISO 286 tolerance fields: m6 (shafts), F8, H7 (holes) per diameter step. <https://www.bossard.com/-/media/bossard-group/website/documents/technical-resources/en/f-082-en.pdf>
+- <a id="iso286_b42"></a>**iso286_b42** (standard table): ANSI B4.2 (the metric limits and fits of ISO 286), preferred shaft basis fits, table 14: the F8, G7 and H7 hole limits at 2, 3, 4, 5, 6, 8, 10, 12, 16 and 20 mm. G7's lower deviation also follows ISO 286's formula for G, 2.5 D^0.34 µm, from 3 mm up. <https://faculty.ksu.edu.sa/sites/default/files/2_-_n7h6_ansi_b4_2_fit.pdf>
 
 ### Numbers that are not physical values
 
 - `DEFAULT_LENGTH, DEFAULT_BOLT_LENGTH`: the length generated when none is asked for: a choice, among the standard lengths; M16 and M20 keep M12's proportions (a screw 3.3 times the diameter, a bolt 5.8 times), rounded to a standard length.
 - `fasteners.under_head`: a part built without a sampler takes the middle of each range the tables give (bearing face, fillet, plain shank): the standards give limits only.
+- `DEFAULT_PIN_LENGTH`: the length of a pin generated when none is asked for: three times its diameter, the nearest standard length (a pin of the default length stands half in its block).
+- `DEFAULT_HOLE_CLASS`: the hole class of a block when none is asked for: F8, so that almost every pin goes in by hand.
+- `BLOCK_SIDE, BLOCK_THICKNESS`: the block a pin goes into, 4 d square and 1.5 d thick: Quincaillerie's own design, not a standard part.
+- `dowels.PIN_HULL_SIDES, HOLE_SECTORS`: collision resolution: the pin's hull is inside its circle by at most 0.008 % of its radius, the hole's sectors touch its circle.
+- `variation.Sampler.pin (tolerance off)`: a pin with no tolerance drawn takes the middle of m6, a block the middle of its class: neither is made to its nominal size.
 - `batteries.FLOOR_T`: the thickness of the holders' floor: Quincaillerie's own holder design.
 - `batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET`: the distance at which contacts are generated: a simulation setting.
 - `fits.SIM_FLOOR_MM`: the least clearance generated, so that the collision pieces can slide: a simulation setting (contract, docs/physics.md).

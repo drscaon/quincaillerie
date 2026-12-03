@@ -6,8 +6,8 @@ engineering handbook, or, where none was found, an estimate with what it rests o
 gives a range (a tolerance, a minimum and a maximum), the value and what the generator draws around it
 must lie within it; tests/test_sources.py checks both, and that no value is left without a source.
 
-The standards themselves (ISO 4017, ISO 4014, ISO 4762, ISO 4032, ISO 7089, ISO 965-1, ISO 4753, IEC 60086-2) were not
-consulted:
+The standards themselves (ISO 4017, ISO 4014, ISO 4762, ISO 4032, ISO 7089, ISO 965-1, ISO 4753, ISO 8734, ISO 286,
+IEC 60086-2) were not consulted:
 the values come from the public tables and datasheets below, which reproduce them.
 
     python -m quincaillerie.sources     # the tables of docs/sources.md
@@ -18,7 +18,23 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from . import batteries, fits, variation
-from .catalog import BOLT, CAP_SCREW, CELL_MIN, CELLS, LENGTH_TOLERANCE, LENGTHS, METRIC, TOLERANCES, UNDER_HEAD
+from .catalog import (
+    BOLT,
+    CAP_SCREW,
+    CELL_MIN,
+    CELLS,
+    HOLE_LIMITS,
+    LENGTH_TOLERANCE,
+    LENGTHS,
+    METRIC,
+    PIN_CHAMFER_DEG,
+    PIN_LENGTH_TOLERANCE,
+    PIN_LENGTHS,
+    PIN_M6,
+    PINS,
+    TOLERANCES,
+    UNDER_HEAD,
+)
 
 KINDS = ("standard table", "datasheet", "handbook", "estimate")
 
@@ -226,6 +242,46 @@ SOURCES = {
         "GP A76 (LR44): Ø11.60 +0/−0.30 mm, 5.40 +0/−0.40 mm, average weight 1.9 g",
         ("https://manualmachine.com/gpbatteries/a76/9622182-datasheet",),
     ),
+    "iso8734_ita": Source(
+        "standard table",
+        "ITA Fasteners, solid dowel pins, table according to ISO 8734: c per diameter, the nominal lengths with "
+        "their limits, and which lengths each diameter is made in",
+        ("https://itafasteners.com/products-pins-solid-dowel.php",),
+    ),
+    "iso8734_ee": Source(
+        "standard table",
+        "Engineers Edge, ISO metric dowel pins per DIN EN ISO 8734: c per diameter and the length limits (±0.25 mm "
+        "to 10 mm, ±0.5 mm to 50 mm, ±0.75 mm to 100 mm). Its m6 column prints +0.009 for d up to 3 mm and "
+        "+0.021 for 16 mm, where ISO 286's m6 is +0.008 and +0.018 (Bossard, Fuller): the m6 values come from "
+        "the ISO 286 tables",
+        ("https://www.engineersedge.com/hardware/iso_metric_dowel_pins_13805.htm",),
+    ),
+    "din6325": Source(
+        "standard table",
+        "OPAC and Fuller Fasteners, DIN 6325 (the German standard ISO 8734 replaced): the crowned end's radius r, "
+        "about d, and the m6 limits per diameter (e.g. 6.004 to 6.012 mm)",
+        (
+            "https://www.opac.net/en/producto-165-din-6325",
+            "https://fullerfasteners.com/tech/din-6325-specifications-parallel-pins-with-round-end/",
+        ),
+    ),
+    "pin_chamfer": Source(
+        "datasheet",
+        "Pinstructure, ISO 8734 hardened dowel pins: 15 degree chamfers, m6 tolerance band per diameter step",
+        ("https://www.pinstructure.com/ProductGrp/ISO8734-C1_Stainless_Hardened_Dowel_Pins",),
+    ),
+    "iso286_bossard": Source(
+        "standard table",
+        "Bossard, technical information F-082, ISO 286 tolerance fields: m6 (shafts), F8, H7 (holes) per diameter step",
+        ("https://www.bossard.com/-/media/bossard-group/website/documents/technical-resources/en/f-082-en.pdf",),
+    ),
+    "iso286_b42": Source(
+        "standard table",
+        "ANSI B4.2 (the metric limits and fits of ISO 286), preferred shaft basis fits, table 14: the F8, G7 and "
+        "H7 hole limits at 2, 3, 4, 5, 6, 8, 10, 12, 16 and 20 mm. G7's lower deviation also follows ISO 286's "
+        "formula for G, 2.5 D^0.34 µm, from 3 mm up",
+        ("https://faculty.ksu.edu.sa/sites/default/files/2_-_n7h6_ansi_b4_2_fit.pdf",),
+    ),
 }
 
 CELL_SOURCE = {
@@ -366,9 +422,36 @@ def _threads() -> list[Value]:
     ]
 
 
+def _dowels() -> list[Value]:
+    out = []
+    for d, p in PINS.items():
+        out += [
+            Value(f"PINS.{d}.c", p["c"], "mm", "iso8734_ita"),
+            Value(f"PINS.{d}.lengths.min", p["lengths"][0], "mm", "iso8734_ita"),
+            Value(f"PINS.{d}.lengths.max", p["lengths"][1], "mm", "iso8734_ita"),
+        ]
+    out.append(Value("PIN_CHAMFER_DEG", PIN_CHAMFER_DEG, "°", "pin_chamfer"))
+    out.append(Value("dowels.crown_radius / d", 1.0, "", "din6325"))
+    out += [Value(f"PIN_LENGTHS.{length}", length, "mm", "iso8734_ita") for length in PIN_LENGTHS]
+    out += [Value(f"PIN_LENGTH_TOLERANCE.{longest}", tol, "mm", "iso8734_ee") for longest, tol in PIN_LENGTH_TOLERANCE]
+    for (lo, hi), (ei, es) in PIN_M6.items():
+        out += [
+            Value(f"PIN_M6.{lo}-{hi}.lower", ei, "µm", "iso286_bossard"),
+            Value(f"PIN_M6.{lo}-{hi}.upper", es, "µm", "iso286_bossard"),
+        ]
+    for hole_class, limits in HOLE_LIMITS.items():
+        src = "iso286_b42" if hole_class == "G7" else "iso286_bossard"
+        for (lo, hi), (ei, es) in limits.items():
+            out += [
+                Value(f"HOLE_LIMITS.{hole_class}.{lo}-{hi}.lower", ei, "µm", src),
+                Value(f"HOLE_LIMITS.{hole_class}.{lo}-{hi}.upper", es, "µm", src),
+            ]
+    return out
+
+
 def values() -> list[Value]:
     """Every physical value of the generator, with its source."""
-    return _fasteners() + _cells() + _materials() + _threads()
+    return _fasteners() + _cells() + _materials() + _threads() + _dowels()
 
 
 # Numbers in the code that are not about the real world, and so have no source: what they are.
@@ -378,6 +461,16 @@ NOT_PHYSICAL = {
     "rounded to a standard length",
     "fasteners.under_head": "a part built without a sampler takes the middle of each range the tables give "
     "(bearing face, fillet, plain shank): the standards give limits only",
+    "DEFAULT_PIN_LENGTH": "the length of a pin generated when none is asked for: three times its diameter, "
+    "the nearest standard length (a pin of the default length stands half in its block)",
+    "DEFAULT_HOLE_CLASS": "the hole class of a block when none is asked for: F8, so that almost every pin goes in "
+    "by hand",
+    "BLOCK_SIDE, BLOCK_THICKNESS": "the block a pin goes into, 4 d square and 1.5 d thick: Quincaillerie's own "
+    "design, not a standard part",
+    "dowels.PIN_HULL_SIDES, HOLE_SECTORS": "collision resolution: the pin's hull is inside its circle by at most "
+    "0.008 % of its radius, the hole's sectors touch its circle",
+    "variation.Sampler.pin (tolerance off)": "a pin with no tolerance drawn takes the middle of m6, a block the "
+    "middle of its class: neither is made to its nominal size",
     "batteries.FLOOR_T": "the thickness of the holders' floor: Quincaillerie's own holder design",
     "batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET": "the distance at which contacts are generated: a "
     "simulation setting",

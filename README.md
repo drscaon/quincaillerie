@@ -120,6 +120,12 @@ All three are rendered in Blender (Cycles) from the generated OpenUSD files:
   per nut) with 0.05 mm of radial clearance, so a nut really screws on.
   Six finishes as a variant set: clear and yellow zinc, black oxide,
   stainless A2, plain steel, brass.
+- **Dowel pins and their blocks**: hardened dowel pins (ISO 8734, m6), 2 to
+  20 mm, chamfered at one end and crowned at the other, and a steel block with
+  one reamed hole, H7, G7 or F8 (ISO 286). Pin and hole are drawn in their
+  classes, so the fit of each pair is known to the micrometre: in MuJoCo a pin
+  with clearance drops into its hole and one with interference stops at the
+  entry, as it would without a press.
 - **Cells and holders**: AAA, AA, C, D, CR123A, 18650, 21700 in cradles with
   a coil spring; the 9 V block in a holder whose terminal slots are keyed;
   CR2032 and LR44 under a hinged leaf-spring clip. The spring stiffness and
@@ -128,7 +134,7 @@ All three are rendered in Blender (Cycles) from the generated OpenUSD files:
 - **Variation**: `--count N` distinct instances of each part, with drawn
   tolerances, defects, wear and physics (see above), and their ground truth.
 - **Related elements** on request (`--with`): a screw with its nut and
-  washer, a cell with its holder, and a scene with every instance resting on
+  washer, a pin with its block, a cell with its holder, and a scene with every instance resting on
   a floor, plus the assemblies (made of instances without defects).
 - **OpenUSD**: one file per part, one rigid body per moving part with *one*
   visual mesh (so every DCC imports one object per body), mass, centre of

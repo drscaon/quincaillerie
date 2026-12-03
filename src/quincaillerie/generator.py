@@ -25,18 +25,27 @@ from .catalog import (
     CAP_SCREW,
     CELLS,
     DEFAULT_BOLT_LENGTH,
+    DEFAULT_HOLE_CLASS,
     DEFAULT_LENGTH,
+    DEFAULT_PIN_LENGTH,
     DEFAULT_PROPERTY_CLASS,
+    DOWELS,
     FASTENERS,
+    HOLE_CLASSES,
     KINDS,
     METRIC,
+    PIN_DIAMETERS,
+    PIN_LENGTHS,
+    PINS,
     PROPERTY_CLASSES,
     RELATED,
     SIZES,
     THREADED,
     asset_name,
+    pin_key,
 )
 from .contract import ENGINES
+from .dowels import write_pin, write_pin_block
 from .fasteners import write_bolt, write_cap_screw, write_nut, write_screw, write_washer
 from .materials import FINISHES, write_materials
 from .pack import write_pack
@@ -45,6 +54,7 @@ from .scenes import (
     add_ref,
     footprint,
     new_scene,
+    pin_in_hole,
     place_seated,
     plain_length,
     rest_pose,
@@ -59,13 +69,14 @@ from .variation import ASPECTS, Sampler
 @dataclass(frozen=True)
 class Part:
     kind: str
-    key: str  # size (M8) or cell format (AA)
-    length: float | None = None  # screws, bolts and cap screws, mm
+    key: str  # size (M8), cell format (AA) or pin diameter (6)
+    length: float | None = None  # screws, bolts, cap screws and pins, mm
     property_class: str | None = None  # cap screws: 8.8, 10.9 or 12.9
+    hole_class: str | None = None  # a pin's block: H7, G7 or F8
 
     @property
     def name(self) -> str:
-        return asset_name(self.kind, self.key, self.length)
+        return asset_name(self.kind, self.key, self.length, self.hole_class)
 
     @property
     def filename(self) -> str:
@@ -79,19 +90,54 @@ class Result:
     scene: str | None = None
 
 
-def resolve(kind, key, length=None, with_=(), property_class=None):
+DEFAULT_FINISH = {"pin": "steel_plain", "pin_block": "steel_plain"}  # the others: zinc_clear
+
+
+def _resolve_dowel(kind, key, length, with_, hole_class):
+    d = pin_key(key)
+    if hole_class is not None and "pin_block" not in (kind, *with_):
+        raise ValueError("--hole-class: only for a pin's block")
+    if hole_class is not None and hole_class not in HOLE_CLASSES:
+        raise ValueError(f"unknown hole class {hole_class!r}; expected one of {', '.join(HOLE_CLASSES)}")
+    if "pin" in (kind, *with_):
+        length = float(length or DEFAULT_PIN_LENGTH[d])
+        lo, hi = PINS[d]["lengths"]
+        if length not in PIN_LENGTHS or not lo <= length <= hi:
+            within = [x for x in PIN_LENGTHS if lo <= x <= hi]
+            raise ValueError(
+                f"pin length {length:g} mm: an ISO 8734 pin of {d} mm is {', '.join(map(str, within))} mm long"
+            )
+    elif length is not None:
+        raise ValueError("--length: a block has no length; give it to its pin")
+
+    def part(k):
+        if k == "pin":
+            return Part("pin", str(d), length)
+        return Part("pin_block", str(d), hole_class=hole_class or DEFAULT_HOLE_CLASS)
+
+    return [part(kind)] + [part(w) for w in with_]
+
+
+def resolve(kind, key, length=None, with_=(), property_class=None, hole_class=None):
     """The parts of a request: the main part and the related elements asked with `with_`.
-    property_class: a cap screw's (8.8, 10.9 or 12.9; default 12.9)."""
+    property_class: a cap screw's (8.8, 10.9 or 12.9; default 12.9). hole_class: a pin's block
+    (H7, G7 or F8; default F8)."""
     if kind not in KINDS:
         raise ValueError(f"unknown kind {kind!r}; expected one of {', '.join(KINDS)}")
+    for w in with_:
+        if w not in RELATED[kind]:
+            raise ValueError(f"--with {w}: a {kind} can come with {', '.join(RELATED[kind])}")
+    if kind in DOWELS:
+        if property_class is not None:
+            raise ValueError("--property-class: only for a cap screw")
+        return _resolve_dowel(kind, key, length, with_, hole_class)
+    if hole_class is not None:
+        raise ValueError("--hole-class: only for a pin's block")
     fast = kind in FASTENERS
     if fast and key not in METRIC:
         raise ValueError(f"unknown size {key!r}; expected one of {', '.join(SIZES)}")
     if not fast and key not in CELLS:
         raise ValueError(f"unknown cell format {key!r}; expected one of {', '.join(CELLS)}")
-    for w in with_:
-        if w not in RELATED[kind]:
-            raise ValueError(f"--with {w}: a {kind} can come with {', '.join(RELATED[kind])}")
     if kind == "screw":
         length = float(length or DEFAULT_LENGTH[key])
         if not 2 * METRIC[key]["P"] <= length <= 200:
@@ -132,7 +178,8 @@ def resolve(kind, key, length=None, with_=(), property_class=None):
 
 def catalog_parts():
     """Every part of the catalogue: per size a screw, a bolt and a cap screw (default lengths, the
-    cap screw of class 12.9), a nut, a washer; every cell and its holder."""
+    cap screw of class 12.9), a nut, a washer; every cell and its holder; per pin diameter a pin
+    (default length) and its block (default hole class)."""
     out = []
     for s in SIZES:
         out += [Part("screw", s, float(DEFAULT_LENGTH[s])), Part("nut", s), Part("washer", s)]
@@ -140,6 +187,9 @@ def catalog_parts():
         out += [Part("cap_screw", s, float(DEFAULT_LENGTH[s]), DEFAULT_PROPERTY_CLASS)]
     for f in CELLS:
         out += [Part("cell", f), Part("holder", f)]
+    for d in PIN_DIAMETERS:
+        out += [Part("pin", str(d), float(DEFAULT_PIN_LENGTH[d]))]
+        out += [Part("pin_block", str(d), hole_class=DEFAULT_HOLE_CLASS)]
     return out
 
 
@@ -159,6 +209,10 @@ def write_part(part, assets_dir, finish="zinc_clear", variation=None, name=None,
         info = write_nut(path, part.key, finish, variation, name, detail, collider)
     elif part.kind == "washer":
         info = write_washer(path, part.key, finish, variation, name, detail=detail, collider=collider)
+    elif part.kind == "pin":
+        info = write_pin(path, part.key, part.length, finish, variation, name, detail)
+    elif part.kind == "pin_block":
+        info = write_pin_block(path, part.key, part.hole_class, finish, variation, name, detail)
     elif part.kind == "cell":
         info = write_cell(path, part.key, variation, name)
     else:
@@ -173,6 +227,10 @@ def draw(sampler, part, finish):
     if part.kind in FASTENERS:
         m = METRIC[part.key]
         return sampler.fastener(part.kind, finish, m["P"], m["d"], part.length, part.property_class)
+    if part.kind == "pin":
+        return sampler.pin(part.key, finish, part.length)
+    if part.kind == "pin_block":
+        return sampler.pin_block(part.key, part.hole_class, finish)
     kind = CELLS[part.key]["kind"]
     return sampler.cell(part.key, kind) if part.kind == "cell" else sampler.holder(part.key, kind)
 
@@ -182,7 +240,7 @@ def generate(
     out="output",
     set_name=None,
     count=1,
-    finish="zinc_clear",
+    finish=None,
     seed=1,
     scene=True,
     physics=True,
@@ -195,6 +253,7 @@ def generate(
 ):
     """Write `count` instances of each part, the material library and a scene. Returns a Result.
 
+    finish: of every part; by default zinc_clear for fasteners, steel_plain for pins and blocks.
     vary: the aspects that vary between instances (tolerance, defect, wear, physics); () writes one
     nominal file per part, placed `count` times in the scene. physics=False writes visual assets
     only: no rigid bodies, colliders, joints or physics scene. collider: "thread" (fasteners screw
@@ -206,7 +265,7 @@ def generate(
     unknown = set(engines) - set(ENGINES)
     if unknown:
         raise ValueError(f"unknown engine {sorted(unknown)[0]!r}; expected some of {', '.join(ENGINES)}")
-    if finish not in FINISHES:
+    if finish is not None and finish not in FINISHES:
         raise ValueError(f"unknown finish {finish!r}; expected one of {', '.join(FINISHES)}")
     set_name = set_name or parts[0].name
     root = os.path.join(out, set_name)
@@ -215,15 +274,14 @@ def generate(
     mat_info = write_materials(os.path.join(root, "materials"))
     res = Result(root)
     vary = tuple(vary)
-    if finish not in FINISHES:
-        raise ValueError(f"unknown finish {finish!r}")
     sampler = Sampler(seed=seed, vary=vary, defect_rate=defect_rate, thread_play=thread_play)
     instances = {}  # part -> [(name, info)]
     for p in parts:
         n = count if vary else 1
+        fin = finish or DEFAULT_FINISH.get(p.kind, "zinc_clear")
         for i in range(n):
             name = f"{p.name}_{i:03d}" if vary else None
-            info = write_part(p, assets, finish, draw(sampler, p, finish), name, detail, collider)
+            info = write_part(p, assets, fin, draw(sampler, p, fin), name, detail, collider)
             drawn = {k.removeprefix("variation:"): v for k, v in info.items() if k.startswith("variation:")}
             mass = info.get("mass_g")
             measured = {"mass_kg": mass / 1e3 if mass is not None else None, "colliders": info.get("colliders")}
@@ -256,7 +314,7 @@ def generate(
             d: sum(1 for p in res.parts if p.get("variation:defect") == d)
             for d in sorted({p.get("variation:defect", "none") for p in res.parts})
         },
-        finish=finish,
+        finish=finish or "per kind",
         collider=collider,
         materials=mat_info,
         scene="scene.usda" if scene else None,
@@ -349,6 +407,13 @@ def write_scene(path, parts, instances, root, count=1, finish="zinc_clear", seed
                 st, f"assembly_{p.name}", f"assembly_{by[('cell', p.key)].name}", sound(by[("cell", p.key)]), p.key, hp
             )
             x += w + 0.01
+        if p.kind == "pin_block" and ("pin", p.key) in by:
+            block, pin = sound(p), sound(by[("pin", p.key)])
+            side = footprint("pin_block", p.key)[0]
+            bp = (x + side / 2, y + side / 2, 0.0)
+            add_ref(st, f"assembly_{p.name}", block, bp)
+            add_ref(st, f"assembly_{by[('pin', p.key)].name}", pin, (bp[0], bp[1], pin_in_hole(pin, block)))
+            x += side + 0.01
     if physics:  # the floor covers every row, however many instances
         add_floor(st, reach=(max(reach, x) + 0.05, y + 0.1))
     path = save(st)

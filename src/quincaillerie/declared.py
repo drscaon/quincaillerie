@@ -145,6 +145,22 @@ DECLARED = {
         ("mass_factor", "physics", ("normal", 1.0, 0.03), ""),
         ("friction", "physics", ("clipped", 0.3, 0.04, 0.18, 0.45), ""),
     ],
+    "pin": [
+        ("diameter_dmm", "tolerance", ("cited",), ""),
+        ("length_dmm", "tolerance", ("cited",), ""),
+        ("defect", "defect", ("constant", "none"), ""),
+        *WEAR,
+        ("density", "physics", ("relative", ("normal", 1.0, 0.005)), ""),
+        ("friction", "wear, physics", FRICTION, ""),
+    ],
+    "pin_block": [
+        ("hole_class", "tolerance", ("constant", "F8"), ""),
+        ("hole_dmm", "tolerance", ("cited",), ""),
+        ("defect", "defect", ("constant", "none"), ""),
+        *WEAR,
+        ("density", "physics", ("relative", ("normal", 1.0, 0.005)), ""),
+        ("friction", "wear, physics", FRICTION, ""),
+    ],
     "holder": [
         ("play_dmm", "tolerance", ("uniform", 0.0, 0.6), ""),
         ("plastic", "wear", ("choice", {"abs_black": 0.7, "abs_grey": 0.3}), ""),

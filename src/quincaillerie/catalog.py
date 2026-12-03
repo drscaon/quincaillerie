@@ -1,4 +1,5 @@
-"""What Quincaillerie can generate: metric fasteners, battery cells and their holders.
+"""What Quincaillerie can generate: metric fasteners, dowel pins and their blocks, battery cells and their
+holders.
 
 Every physical value here names its source in sources.py (docs/sources.md): fastener dimensions and
 their tolerances from public tables of ISO 4017, ISO 4032 and ISO 7089 (the standards themselves
@@ -266,6 +267,121 @@ def length_tolerance(length_mm: float) -> float:
     return LENGTH_TOLERANCE[-1][1]
 
 
+# Dowel pins, ISO 8734 (parallel pins of hardened steel and martensitic stainless steel, nominal
+# diameter in m6), d from 2 to 20 mm (the standard also has 1, 1.5 and 2.5 mm), in mm: the chamfer c
+# at the leading end (the tables give it as approximate, "c ≈") and the shortest and longest
+# commercial nominal lengths. The other end is crowned, radius about d (DIN 6325, which ISO 8734
+# replaced); the chamfer is cut at 15 degrees to the axis.
+PINS = {
+    2: dict(c=0.35, lengths=(5, 20)),
+    3: dict(c=0.5, lengths=(8, 30)),
+    4: dict(c=0.63, lengths=(10, 40)),
+    5: dict(c=0.8, lengths=(12, 50)),
+    6: dict(c=1.2, lengths=(14, 60)),
+    8: dict(c=1.6, lengths=(18, 80)),
+    10: dict(c=2.0, lengths=(22, 100)),
+    12: dict(c=2.5, lengths=(26, 100)),
+    16: dict(c=3.0, lengths=(40, 100)),
+    20: dict(c=3.5, lengths=(50, 100)),
+}
+PIN_DIAMETERS = tuple(PINS)
+PIN_CHAMFER_DEG = 15.0
+# the nominal lengths of the ISO 8734 table (mm), and their tolerance: (longest nominal length, ± mm)
+PIN_LENGTHS = (
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    35,
+    40,
+    45,
+    50,
+    55,
+    60,
+    65,
+    70,
+    75,
+    80,
+    85,
+    90,
+    95,
+    100,
+)
+PIN_LENGTH_TOLERANCE = ((10, 0.25), (50, 0.5), (100, 0.75))
+# three times the diameter, the nearest standard length (a choice, see sources.NOT_PHYSICAL)
+DEFAULT_PIN_LENGTH = {2: 6, 3: 10, 4: 12, 5: 16, 6: 18, 8: 24, 10: 30, 12: 35, 16: 50, 20: 60}
+
+# ISO 286 limits (µm) by diameter step (over lo, up to and including hi, mm): the pin's m6 (lower,
+# upper deviation), and the hole classes a block can be reamed to: H7 (the seat dowels are pressed
+# into), G7, F8 (looser). The m6 pin is a little over its nominal size: with H7 it is a transition
+# fit, with G7 too, and with F8 almost always a clearance.
+ISO286_STEPS = ((0, 3), (3, 6), (6, 10), (10, 18), (18, 30))
+PIN_M6 = {(0, 3): (2, 8), (3, 6): (4, 12), (6, 10): (6, 15), (10, 18): (7, 18), (18, 30): (8, 21)}
+HOLE_LIMITS = {
+    "H7": {(0, 3): (0, 10), (3, 6): (0, 12), (6, 10): (0, 15), (10, 18): (0, 18), (18, 30): (0, 21)},
+    "G7": {(0, 3): (2, 12), (3, 6): (4, 16), (6, 10): (5, 20), (10, 18): (6, 24), (18, 30): (7, 28)},
+    "F8": {(0, 3): (6, 20), (3, 6): (10, 28), (6, 10): (13, 35), (10, 18): (16, 43), (18, 30): (20, 53)},
+}
+HOLE_CLASSES = tuple(HOLE_LIMITS)
+DEFAULT_HOLE_CLASS = "F8"
+# the block a pin goes into: a steel square of 4 d, 1.5 d thick, with one reamed through hole (a
+# choice, see sources.NOT_PHYSICAL): a pin of the default length stands half in it, on the floor
+BLOCK_SIDE = 4.0
+BLOCK_THICKNESS = 1.5
+
+
+def iso286_step(d_mm: float) -> tuple:
+    """The ISO 286 diameter step a nominal size falls in: over lo, up to and including hi."""
+    for lo, hi in ISO286_STEPS:
+        if lo < d_mm <= hi:
+            return (lo, hi)
+    raise ValueError(f"no ISO 286 step for a diameter of {d_mm} mm")
+
+
+def pin_limits_mm(d: float) -> tuple[float, float]:
+    """(smallest, largest) diameter of an m6 pin of nominal diameter d (mm)."""
+    lo, hi = PIN_M6[iso286_step(d)]
+    return d + lo / 1000, d + hi / 1000
+
+
+def hole_limits_mm(d: float, hole_class: str) -> tuple[float, float]:
+    """(smallest, largest) diameter of a hole of nominal diameter d reamed to hole_class (mm)."""
+    lo, hi = HOLE_LIMITS[hole_class][iso286_step(d)]
+    return d + lo / 1000, d + hi / 1000
+
+
+def pin_length_tolerance(length_mm: float) -> float:
+    """± mm of a dowel pin of that nominal length."""
+    for longest, tol in PIN_LENGTH_TOLERANCE:
+        if length_mm <= longest:
+            return tol
+    return PIN_LENGTH_TOLERANCE[-1][1]
+
+
+def pin_key(key) -> int:
+    """A pin diameter from the command line or a part key: 6, "6" or "6.0"."""
+    try:
+        d = float(key)
+    except (TypeError, ValueError):
+        d = None
+    if d is None or d not in PINS:
+        raise ValueError(f"unknown pin diameter {key!r}; expected one of {', '.join(map(str, PIN_DIAMETERS))}")
+    return int(d)
+
+
 # Battery cells. kind: 'cradle' (cylindrical cell in a cradle with a coil spring), 'nine_volt'
 # (PP3 block, keyed terminal block), 'coin' (coin and button cells under a hinged leaf-spring clip).
 # Lengths in mm (L includes the + button), mass in g, F the contact force when seated (N),
@@ -317,7 +433,9 @@ def label_9v_size(c: dict) -> tuple[float, float]:
     return 0.7 * c["L"], c["T"] - 4.0
 
 
-KINDS = ("screw", "bolt", "cap_screw", "nut", "washer", "cell", "holder")
+KINDS = ("screw", "bolt", "cap_screw", "nut", "washer", "cell", "holder", "pin", "pin_block")
+# a dowel pin (ISO 8734) and the block it goes into
+DOWELS = ("pin", "pin_block")
 # the fasteners with an external thread: an ISO 4017 screw (threaded to the head), an ISO 4014 bolt,
 # an ISO 4762 socket head cap screw
 THREADED = ("screw", "bolt", "cap_screw")
@@ -331,6 +449,8 @@ RELATED = {
     "washer": ("screw", "bolt", "cap_screw", "nut"),
     "cell": ("holder",),
     "holder": ("cell",),
+    "pin": ("pin_block",),
+    "pin_block": ("pin",),
 }
 
 
@@ -354,7 +474,15 @@ def washer_name(size: str) -> str:
     return f"ISO7089_{size}"
 
 
-def asset_name(kind: str, size_or_format: str, length: float | None = None) -> str:
+def pin_name(d, length: float) -> str:
+    return f"ISO8734_{pin_key(d)}x{length:g}"
+
+
+def pin_block_name(d, hole_class: str = DEFAULT_HOLE_CLASS) -> str:
+    return f"PinBlock_{pin_key(d)}{hole_class}"
+
+
+def asset_name(kind: str, size_or_format: str, length: float | None = None, hole_class: str | None = None) -> str:
     if kind == "screw":
         return screw_name(size_or_format, length or DEFAULT_LENGTH[size_or_format])
     if kind == "bolt":
@@ -369,4 +497,8 @@ def asset_name(kind: str, size_or_format: str, length: float | None = None) -> s
         return f"Cell_{size_or_format}"
     if kind == "holder":
         return f"Holder_{size_or_format}"
+    if kind == "pin":
+        return pin_name(size_or_format, length or DEFAULT_PIN_LENGTH[pin_key(size_or_format)])
+    if kind == "pin_block":
+        return pin_block_name(size_or_format, hole_class or DEFAULT_HOLE_CLASS)
     raise ValueError(f"unknown kind {kind!r}, expected one of {KINDS}")

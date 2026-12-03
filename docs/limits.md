@@ -39,6 +39,14 @@ Part of the [Quincaillerie](../README.md) documentation.
   slides freely over a shank and a crushed thread no longer stops it: the
   defect is still drawn, recorded and visible, but it is not physical. Bent
   shanks, oval nuts and dished washers keep their effect.
+- **Dowel pins: no press fit.** A rigid-body engine cannot press a pin into
+  a hole smaller than itself: in MuJoCo a pin with interference stops at the
+  hole's entry, and Bullet (Blender) lets micrometres of interference through,
+  so there every pin goes in; `blender-test` skips those pairs. The block is
+  Quincaillerie's own design (4 d square, 1.5 d thick, a through hole without
+  an entry chamfer), not a standard part; the pin's chamfer (`c ≈` in the
+  tables) is not varied, and pins have no defects yet. ISO 2338 (unhardened,
+  h8) pins are not made.
 - **Simplified holders.** Generic designs (ABS boxes, a flat spring plate),
   not a product; no electrical contact model.
 - **Blender springs start at rest.** See [Blender](physics.md#blender): a cell placed
