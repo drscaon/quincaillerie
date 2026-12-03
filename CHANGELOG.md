@@ -15,6 +15,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Insertion checks with MuJoCo 4.1: a coin cell held by its clip jitters from step to step (0.2 to 1.4 mm/s) while it stays in place, and its contact force with it, so the reversed LR44 failed (1.38 mm/s at the last step) and a varied LR44 holder read 1.52 N for 1.81 N. A cell's speed and contact forces are now their means over the last 0.2 s: all insertions pass with MuJoCo 4.0 and 4.1.
 - A washer's collision bore was narrower than its d1: each ring sector's hull dropped its middle inner point, and the chord between the two ends cut into the bore, by 0.6 % of its radius with 24 sectors and 5.8 % with 8 (`--collider simple`), where an M8 washer's bore collided at 7.91 mm, under the screw's 8 mm. Each sector's inner face is now one chord touching the bore circle, so the bore is never narrower than d1 (tests/test_colliders.py).
 - `sim-test --screwing` drove the nut on a bolt (ISO 4014), whose plain shank is where the nut starts, since bolts joined the catalogue: the nut never turned and the check stopped with an error. It now takes a screw threaded to the head (ISO 4017): 9/9 from M3 to M20, the advance per turn within 0.5 % of the pitch.
 

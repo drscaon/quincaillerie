@@ -41,7 +41,7 @@ referenced and a floor at z = 0, saved under `sim_test/scenes/`:
 | nut_on_screw | a nut on its screw, both dropped | the nut stays on its thread: shift below half a pitch, off-axis below 0.3 mm |
 | holder | an empty holder on the floor | the base settles (0.3 mm) and the plate or clip stays put in the base's frame (0.05 mm) |
 | seated | a cell in its holder, on the floor | relative to the holder, the cell stays within the holder's side play (+0.6 mm), the contact moves less than 0.3 mm |
-| insertion (MuJoCo) | a cell carried into its holder and released, then the same reversed | seated (at rest, level, against the + contact, its centre shifted by half its own length deficit; on the bed, or, for a cell thinner than nominal down to its datasheet's minimum, held by its contacts up to 1 mm above it), spring at the compression *this* holder should get from *this* cell (its drawn preload and the cell's drawn length), force within 10 % (coin clips: 15 %, the contact point is estimated); reversed: wrong polarity, or refused by the keying (9 V) |
+| insertion (MuJoCo) | a cell carried into its holder and released, then the same reversed | seated (at rest: below 1 mm/s on average over the last 0.2 s, level, against the + contact, its centre shifted by half its own length deficit; on the bed, or, for a cell thinner than nominal down to its datasheet's minimum, held by its contacts up to 1 mm above it), spring at the compression *this* holder should get from *this* cell (its drawn preload and the cell's drawn length), force (its mean over the last 0.2 s) within 10 % (coin clips: 15 %, the contact point is estimated); reversed: wrong polarity, or refused by the keying (9 V) |
 | pin_in_block | a dowel pin held 0.5 mm above its block's hole, aligned, then released (every pin with every block of its diameter, up to 8 pairs) | with clearance (zero or more, from the drawn sizes): it drops through to the floor, upright (tilt below 2°); with interference: it stops at the entry, past its chamfer by at most a quarter of the block's thickness. Blender judges the pairs with at least 1 µm of clearance and skips the others, see [Dowel pins](#dowel-pins) |
 | screwing (MuJoCo, `--screwing`) | a nut driven 1 turn/s on a fixed screw, then back | advance per turn within 5 % of the pitch |
 | jam (MuJoCo, `--defects`) | a sound nut driven with a light torque towards the crushed thread of a screw, and the same on a sound screw | it stops at the damage: it travels at least a quarter pitch less than on the sound screw |
@@ -55,7 +55,7 @@ and the crushed threads are checked by the jam test.
 `quincaillerie generate all --nominal` then the checks of the whole
 catalogue (85 assets: 55 screws, bolts, cap screws, nuts, washers and cells,
 10 dowel pins, 10 pin blocks and 10 holders), one CPU core, Quincaillerie
-0.8.0b1, MuJoCo 4.0 and Blender 5.3 (`bpy`), on 3 December 2026:
+0.8.0b1, MuJoCo 4.0 and Blender 5.3 (`bpy`), on 3 December 2026 (the MuJoCo column is the same with MuJoCo 4.1):
 
 | Check | MuJoCo | Blender (add-on) | Blender, rigid bodies added by hand |
 |---|---|---|---|
