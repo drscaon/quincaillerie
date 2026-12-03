@@ -20,9 +20,12 @@ METRIC = {
     "M8": dict(d=8.0, P=1.25, s=13.0, k=5.3, m=6.8, washer=(8.4, 16.0, 1.6)),
     "M10": dict(d=10.0, P=1.5, s=16.0, k=6.4, m=8.4, washer=(10.5, 20.0, 2.0)),
     "M12": dict(d=12.0, P=1.75, s=18.0, k=7.5, m=10.8, washer=(13.0, 24.0, 2.5)),
+    "M16": dict(d=16.0, P=2.0, s=24.0, k=10.0, m=14.8, washer=(17.0, 30.0, 3.0)),
+    "M20": dict(d=20.0, P=2.5, s=30.0, k=12.5, m=18.0, washer=(21.0, 37.0, 3.0)),
 }
 # product grade A tolerances (mm): s from s_min to s, k from k_min to k_max, m from m_min to m,
-# the washer's h within washer_h
+# the washer's h within washer_h; a nut's s from nut_s_min where the nut's table differs from the
+# screw's (M20: a grade A head, 29.67, a nut, 29.16)
 TOLERANCES = {
     "M3": dict(s_min=5.32, k_min=1.875, k_max=2.125, m_min=2.15, washer_h=(0.45, 0.55)),
     "M4": dict(s_min=6.78, k_min=2.675, k_max=2.925, m_min=2.9, washer_h=(0.7, 0.9)),
@@ -31,11 +34,14 @@ TOLERANCES = {
     "M8": dict(s_min=12.73, k_min=5.15, k_max=5.45, m_min=6.44, washer_h=(1.4, 1.8)),
     "M10": dict(s_min=15.73, k_min=6.22, k_max=6.58, m_min=8.04, washer_h=(1.8, 2.2)),
     "M12": dict(s_min=17.73, k_min=7.32, k_max=7.68, m_min=10.37, washer_h=(2.3, 2.7)),
+    "M16": dict(s_min=23.67, k_min=9.82, k_max=10.18, m_min=14.1, washer_h=(2.7, 3.3)),
+    "M20": dict(s_min=29.67, k_min=12.285, k_max=12.715, m_min=16.9, washer_h=(2.7, 3.3), nut_s_min=29.16),
 }
 SIZES = list(METRIC)
 # preferred lengths of fully threaded hex head screws (mm), and the default length per size
 LENGTHS = [6, 8, 10, 12, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60]
-DEFAULT_LENGTH = {"M3": 12, "M4": 16, "M5": 20, "M6": 20, "M8": 30, "M10": 35, "M12": 40}
+# M16 and M20 keep M12's proportions (40 mm, 3.3 d; a bolt 70 mm, 5.8 d), rounded to a standard length
+DEFAULT_LENGTH = {"M3": 12, "M4": 16, "M5": 20, "M6": 20, "M8": 30, "M10": 35, "M12": 40, "M16": 55, "M20": 65}
 # length tolerance of an ISO 4017 screw, product grade A: (longest nominal length, ± mm)
 LENGTH_TOLERANCE = (
     (3, 0.2),
@@ -62,6 +68,8 @@ UNDER_HEAD = {
     "M8": dict(dw_min=11.63, c=(0.15, 0.60), r_min=0.4, da_max=9.2),
     "M10": dict(dw_min=14.63, c=(0.15, 0.60), r_min=0.4, da_max=11.2),
     "M12": dict(dw_min=16.63, c=(0.15, 0.60), r_min=0.6, da_max=13.7),
+    "M16": dict(dw_min=22.49, c=(0.20, 0.80), r_min=0.6, da_max=17.7),
+    "M20": dict(dw_min=28.19, c=(0.20, 0.80), r_min=0.8, da_max=22.4),
 }
 # Hex head bolts, ISO 4014 (partially threaded), product grade A: thread length b (reference, for
 # nominal lengths up to 125 mm), the plain shank's smallest diameter ds_min (its largest is d) and
@@ -75,8 +83,10 @@ BOLT = {
     "M8": dict(b=22.0, ds_min=7.78, lengths=(40, 45, 50, 55, 60, 65, 70, 80)),
     "M10": dict(b=26.0, ds_min=9.78, lengths=(45, 50, 55, 60, 65, 70, 80, 90, 100)),
     "M12": dict(b=30.0, ds_min=11.73, lengths=(50, 55, 60, 65, 70, 80, 90, 100, 110, 120)),
+    "M16": dict(b=38.0, ds_min=15.73, lengths=(65, 70, 80, 90, 100, 110, 120)),
+    "M20": dict(b=46.0, ds_min=19.67, lengths=(80, 90, 100, 110, 120)),
 }
-DEFAULT_BOLT_LENGTH = {"M3": 25, "M4": 30, "M5": 35, "M6": 40, "M8": 50, "M10": 60, "M12": 70}
+DEFAULT_BOLT_LENGTH = {"M3": 25, "M4": 30, "M5": 35, "M6": 40, "M8": 50, "M10": 60, "M12": 70, "M16": 90, "M20": 120}
 
 
 # Hexagon socket head cap screws, ISO 4762 (plain head), product grade A, from a public excerpt of
@@ -185,6 +195,36 @@ CAP_SCREW = {
         ds_min=11.73,
         lengths=(20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 80, 90, 100, 110, 120),
         full_to=50,
+    ),
+    # M16 and M20: the tables go on to 160 and 200 mm; the lengths here stop at 150 mm, the longest
+    # whose product grade A length tolerance the sources give (LENGTH_TOLERANCE)
+    "M16": dict(
+        socket=14.0,
+        b=44.0,
+        dk=(23.67, 24.0),
+        k=(15.57, 16.0),
+        s=(14.032, 14.212, 14.142),
+        t_min=8.0,
+        w_min=6.8,
+        v_max=1.6,
+        dw_min=23.17,
+        ds_min=15.73,
+        lengths=(25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 80, 90, 100, 110, 120, 130, 140, 150),
+        full_to=60,
+    ),
+    "M20": dict(
+        socket=17.0,
+        b=52.0,
+        dk=(29.67, 30.0),
+        k=(19.48, 20.0),
+        s=(17.05, 17.23, 17.23),  # from M20 the table gives one s max for every property class
+        t_min=10.0,
+        w_min=8.6,
+        v_max=2.0,
+        dw_min=28.87,
+        ds_min=19.67,
+        lengths=(30, 35, 40, 45, 50, 55, 60, 65, 70, 80, 90, 100, 110, 120, 130, 140, 150),
+        full_to=70,
     ),
 }
 PROPERTY_CLASSES = ("8.8", "10.9", "12.9")

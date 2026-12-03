@@ -17,7 +17,7 @@ def test_version(capsys):
 def test_list(capsys):
     assert main(["list"]) == 0
     out = capsys.readouterr().out
-    assert "M12" in out and "CR2032" in out and "zinc_clear" in out
+    assert "M12" in out and "M16" in out and "M20" in out and "CR2032" in out and "zinc_clear" in out
 
 
 @pytest.mark.slow

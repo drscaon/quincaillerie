@@ -113,7 +113,8 @@ def tolerance_range(
         if kind == "bolt" and column == "plain_length_mm":
             return plain_range(key, length_mm or DEFAULT_BOLT_LENGTH[key])
         if column == "across_flats_dmm":
-            return t["s_min"] - m["s"], 0.0
+            s_min = t.get("nut_s_min", t["s_min"]) if kind == "nut" else t["s_min"]
+            return s_min - m["s"], 0.0
         if column == "height_dmm":
             if kind in THREADED:
                 return t["k_min"] - m["k"], t["k_max"] - m["k"]

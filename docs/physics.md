@@ -52,18 +52,18 @@ and the crushed threads are checked by the jam test.
 ### Results
 
 `quincaillerie generate all --nominal` then the checks of the whole
-catalogue (55 assets: 45 screws, bolts, cap screws, nuts, washers and cells,
-and 10 holders), one CPU core, Quincaillerie 0.7.0b1 with MuJoCo 4.0 and
-Blender 5.3 (`bpy`), on 1 December 2026:
+catalogue (65 assets: 55 screws, bolts, cap screws, nuts, washers and cells,
+and 10 holders), one CPU core, Quincaillerie 0.7.0b1 with M16 and M20 added,
+MuJoCo 4.0 and Blender 5.3 (`bpy`), on 2 December 2026:
 
 | Check | MuJoCo | Blender (add-on) | Blender, rigid bodies added by hand |
 |---|---|---|---|
-| drop (45 parts) | 45/45 | 45/45 | 38/45: five round cells still roll and the M8 and M12 cap screws still move (above 1 mm/s) when the check ends |
-| nut on screw (M3–M12) | 7/7, the nut settles 0.10–0.13 mm (its flank clearance) | 7/7 | 0/7: the nut's convex hull fills the hole and is ejected |
+| drop (55 parts) | 55/55 | 55/55 | 46/55: five round cells still roll and the M8, M12, M16 and M20 cap screws still move (above 1 mm/s) when the check ends |
+| nut on screw (M3–M20) | 9/9, the nut settles 0.10–0.13 mm (its flank clearance) | 9/9 | 0/9: the nut's convex hull fills the hole and is ejected |
 | empty holder (10) | 10/10 | 10/10 | 0/10: base and plate fall apart |
 | cell seated in its holder (10) | 10/10 | 10/10 | 0/10 |
 | insertion (10 formats, both ways) | 20/20 | | |
-| screwing (M3–M12, `--screwing`) | 7/7: 0.497–0.501, 0.699–0.701, 0.799–0.802, 1.000–1.003, 1.248–1.249, 1.498–1.500, 1.745–1.756 mm per turn, tightening and loosening | | |
+| screwing (M3–M20, `--screwing`) | 9/9: 0.497–0.501, 0.699–0.701, 0.799–0.802, 1.000–1.003, 1.248–1.249, 1.498–1.500, 1.745–1.756, 1.997–2.002, 2.499–2.509 mm per turn, tightening and loosening | | |
 
 The last column is what happens without the add-on: each part made a rigid
 body by hand, so Blender wraps it in one convex hull. That is the reason the
@@ -134,7 +134,7 @@ classes 8.8 and 10.9 are 6g. The limits
 are computed from the public formulas of the ISO metric thread tolerance
 system ([`fits.py`](https://github.com/drscaon/quincaillerie/blob/main/src/quincaillerie/fits.py)),
 not copied from the standard's tables; they land within 5 % of the values
-printed in handbooks, which a test checks for M3 to M12.
+printed in handbooks, which a test checks for M3 to M20.
 
 | Size | Screw 6g, clearance per side (mm) | Nut 6H, clearance per side (mm) |
 |---|---|---|
@@ -145,6 +145,8 @@ printed in handbooks, which a test checks for M3 to M12.
 | M8 | 0.015–0.075 | 0.015–0.080 |
 | M10 | 0.016–0.081 | 0.015–0.086 |
 | M12 | 0.017–0.091 | 0.015–0.098 |
+| M16 | 0.018–0.097 | 0.015–0.103 |
+| M20 | 0.021–0.107 | 0.015–0.113 |
 
 | Size | Cap screw 5g6g (class 12.9), clearance per side (mm) |
 |---|---|
@@ -155,6 +157,8 @@ printed in handbooks, which a test checks for M3 to M12.
 | M8 | 0.015–0.063 |
 | M10 | 0.016–0.068 |
 | M12 | 0.017–0.076 |
+| M16 | 0.018–0.081 |
+| M20 | 0.021–0.090 |
 
 `--thread-play` chooses how: `class` (default) draws across the band;
 `middle` gives every instance the middle of its band, so the play no longer

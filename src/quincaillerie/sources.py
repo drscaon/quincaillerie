@@ -50,7 +50,9 @@ SOURCES = {
         "Misumi, hexagon socket head cap screws, excerpts from JIS B 1176 (which corresponds to ISO 4762:2004): b, "
         "dk, k, s (8.8 and 10.9; 12.9), t, w, v, dw, ds, and the nominal lengths with ls min and lg max "
         "(lg max = l - b, ls min = lg max - 5 P; shorter lengths threaded to the head); lengths per size checked "
-        "against Engineers Edge's ISO 4762 table. The length tolerance is the product grade A one, as for ISO 4017",
+        "against Engineers Edge's ISO 4762 table. The length tolerance is the product grade A one, as for ISO 4017; "
+        "for M16 and M20 the lengths stop at 150 mm, the longest that tolerance table covers (the tables go on to "
+        "160 and 200 mm)",
         (
             "https://hu.misumi-ec.com/pdf/fa/2014/P2_1891-1892_F80_EN.pdf",
             "https://engineersedge.com/iso_socket_head_screw.htm",
@@ -270,6 +272,8 @@ def _fasteners() -> list[Value]:
             Value(f"TOLERANCES.{size}.washer_h.min", t["washer_h"][0], "mm", "iso7089"),
             Value(f"TOLERANCES.{size}.washer_h.max", t["washer_h"][1], "mm", "iso7089"),
         ]
+        if "nut_s_min" in t:
+            out.append(Value(f"TOLERANCES.{size}.nut_s_min", t["nut_s_min"], "mm", "iso4032"))
     for size, u in UNDER_HEAD.items():
         out += [
             Value(f"UNDER_HEAD.{size}.dw_min", u["dw_min"], "mm", "jisb1180"),
@@ -370,7 +374,8 @@ def values() -> list[Value]:
 # Numbers in the code that are not about the real world, and so have no source: what they are.
 NOT_PHYSICAL = {
     "DEFAULT_LENGTH, DEFAULT_BOLT_LENGTH": "the length generated when none is asked for: a choice, among the "
-    "standard lengths",
+    "standard lengths; M16 and M20 keep M12's proportions (a screw 3.3 times the diameter, a bolt 5.8 times), "
+    "rounded to a standard length",
     "fasteners.under_head": "a part built without a sampler takes the middle of each range the tables give "
     "(bearing face, fillet, plain shank): the standards give limits only",
     "batteries.FLOOR_T": "the thickness of the holders' floor: Quincaillerie's own holder design",

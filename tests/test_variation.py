@@ -50,6 +50,10 @@ PUBLISHED = {
     "M8": (28, 118, 160),
     "M10": (32, 132, 180),
     "M12": (34, 150, 200),
+    # M16 and M20: from the 6g and 6H limits in AMES's thread charts (after ASME B1.13M, which
+    # takes ISO 965-1's values); RoyMech gives the same for M20
+    "M16": (38, 160, 212),
+    "M20": (42, 170, 224),
 }
 
 
