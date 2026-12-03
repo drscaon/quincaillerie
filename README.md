@@ -62,13 +62,18 @@ rendered with Cycles.*
 
 ## Every instance is different
 
-![Ten instances of an M10 socket head cap screw, nut and washer, eight AA cells and three 9V blocks, each drawn with its own variation](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variation.jpg)
+<!-- carousel: start -->
+| | |
+|---|---|
+| ![Ten drawn instances of an M10 cap screw, nut and washer, eight AA cells and three 9V blocks: each part a distinct file, with its own wear, defects and, invisible here, its own thread fit, density, friction and spring](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variation.jpg) | ![Rust 0, 0.3, 0.6 and 0.9 (left to right) on clear zinc, yellow zinc, black oxide and plain steel (top to bottom): stainless and brass never rust](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variants/rust.jpg) |
+| ![The five wear states, new, used, oily, dirty and rusty (left to right), on stainless (back) and clear zinc (front) cap screws and nuts: the same draws, but stainless does not rust](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variants/wear.jpg) | ![AA cells, label wear and grime from none to the most drawn: scuffs, fading and dirt on the printed wrapper](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variants/labels.jpg) |
+<!-- carousel: end -->
 
-*`quincaillerie generate screw M10 --with nut,washer --count 10` and the same
-for AA and 9 V cells: each part is a distinct file. Rust, grime, oil and
-scratches; scuffed and faded labels; a dished washer, oval and crushed nuts,
-crushed and bent screws (not all visible from here); and, invisible in a
-picture, a different thread fit, alloy density, friction and spring for each.*
+*Each slide is rendered in Blender from files Quincaillerie wrote. The first
+is what `generate --count 10` draws; the others set one aspect at a time
+(`scripts/readme_images.py`). Defects, a different thread fit, alloy density,
+friction and spring are also drawn, but show little or not at all in a
+picture.*
 
 | Aspect | Fasteners | Cells | Holders |
 |---|---|---|---|

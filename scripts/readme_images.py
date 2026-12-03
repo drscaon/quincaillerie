@@ -269,6 +269,86 @@ def variation_scene(tmp, path, seed=4):
     return save(st)
 
 
+# ------------------------------------------------------------------ the variation slides (README carousel)
+RUSTING = ("zinc_clear", "zinc_yellow", "black_oxide", "steel_plain")  # stainless and brass never rust
+WEAR_STATES = {  # what the sampler's wear states draw, at a level that shows
+    "new": dict(scratches=0.08),
+    "used": dict(scratches=0.6, dirt=0.2),
+    "oily": dict(scratches=0.4, oil=0.9),
+    "dirty": dict(scratches=0.4, dirt=0.8),
+    "rusty": dict(scratches=0.5, rust=0.8),
+}
+
+
+def _variant_set(tmp, name):
+    """An empty set with the material library, where parts are written with chosen variations."""
+    from quincaillerie import resolve
+
+    res = generate(resolve("washer", "M3"), str(tmp), name, scene=False, vary=())
+    return Path(res.out_dir) / "assets"
+
+
+def _write(assets, part, finish, v, name):
+    from quincaillerie.generator import write_part
+
+    # simple colliders: the parts are only dropped to rest, and the envelope settles them fast
+    return assets / Path(write_part(part, str(assets), finish, v, name, collider="simple")["file"]).name
+
+
+def rust_scene(tmp, path):
+    """M12 nuts in the four finishes that rust (rows), rust 0, 0.3, 0.6 and 0.9 (columns)."""
+    from quincaillerie.generator import Part
+    from quincaillerie.variation import FastenerVariation
+
+    assets = _variant_set(tmp, "rust")
+    st = new_scene(path)
+    for i, fin in enumerate(RUSTING):
+        for j, rust in enumerate((0.0, 0.3, 0.6, 0.9)):
+            v = FastenerVariation(rust=rust, scratches=0.3, seed=100 + 4 * i + j)
+            f = _write(assets, Part("nut", "M12"), fin, v, f"nut_{fin}_{j}")
+            lay(st, f"n_{i}_{j}", f, (-0.045 + 0.03 * j, 0.045 - 0.03 * i, 0), quat_axis_angle((0, 0, 1), 0.3 * j))
+    return save(st)
+
+
+def wear_scene(tmp, path):
+    """One M10 cap screw and nut per wear state (columns): zinc plated in front, stainless behind,
+    which gets the same draws but never rusts."""
+    from quincaillerie.generator import Part
+    from quincaillerie.variation import FastenerVariation
+
+    assets = _variant_set(tmp, "wear")
+    st = new_scene(path)
+    side = quat_axis_angle((0, 1, 0), np.pi / 2)  # lying, its axis along x
+    for i, fin in enumerate(("stainless_a2", "zinc_clear")):
+        for j, (state, w) in enumerate(WEAR_STATES.items()):
+            w = dict(w, rust=0.0) if fin == "stainless_a2" else w
+            v = FastenerVariation(seed=200 + 10 * i + j, **w)
+            screw = _write(assets, Part("cap_screw", "M10", 30.0, "12.9"), fin, v, f"s_{fin}_{state}")
+            nut = _write(assets, Part("nut", "M10"), fin, v, f"n_{fin}_{state}")
+            x, y = -0.125 + 0.052 * j, 0.03 - 0.06 * i
+            lay(st, f"s_{i}_{j}", screw, (x, y, 0.008), qmul(quat_axis_angle((0, 0, 1), 0.15), side))
+            lay(st, f"n_{i}_{j}", nut, (x + 0.012, y - 0.022, 0), quat_axis_angle((0, 0, 1), 0.4 * j))
+    save(st)
+    settle(path)  # dropped in MuJoCo: each screw rests on its head and its thread
+    return str(path)
+
+
+def labels_scene(tmp, path):
+    """AA cells standing, label wear and dirt from none to the most the sampler draws."""
+    from quincaillerie.generator import Part
+    from quincaillerie.variation import CellVariation
+
+    assets = _variant_set(tmp, "labels")
+    st = new_scene(path)
+    up = quat_axis_angle((0, 1, 0), -np.pi / 2)
+    for j, wear in enumerate(np.linspace(0.0, 1.0, 6)):
+        v = CellVariation(label_wear=float(wear), dirt=float(0.5 * wear), seed=300 + j)
+        f = _write(assets, Part("cell", "AA"), None, v, f"cell_{j}")
+        q = qmul(quat_axis_angle((0, 0, 1), -1.4 + 0.05 * j), up)
+        lay(st, f"cell_{j}", f, origin_for((-0.05 + 0.02 * j, 0.0, 0.025), q, 0.00725), q)
+    return save(st)
+
+
 def blender(scene, out, size, cam, lens, fstop, samples):
     subprocess.run(
         [sys.executable, str(HERE / "render_blender.py"), str(scene), str(out), *map(str, size), str(samples)]
@@ -326,9 +406,9 @@ def main(argv=None):
                 sc,
                 out / "fasteners.jpg.png",
                 (1600, 900),
-                (0.0, -0.38, 0.20, 0.0, -0.022, 0.008),
+                (0.0, -0.38, 0.20, 0.0, -0.035, 0.008),  # focus between the front parts and the row
                 47,
-                5.6,
+                16,  # a small aperture: the parts in front stay sharp
                 args.samples,
             )
         if "dowels" in only:
@@ -355,8 +435,21 @@ def main(argv=None):
             )
             social(out / "showcase.png", out / "logo.png", out / "social_preview.png")
             (out / "showcase.png").unlink()
+        slides = {  # the variation carousel: scene, camera (eye, target), lens
+            "rust": (rust_scene, (0.0, -0.17, 0.20, 0.0, 0.0, 0.0), 42),
+            "wear": (wear_scene, (0.005, -0.30, 0.20, 0.005, -0.012, 0.0), 44),
+            "labels": (labels_scene, (0.0, -0.20, 0.07, 0.0, 0.0, 0.025), 50),
+        }
+        for name, (build, cam, lens) in slides.items():
+            if name in only:
+                (out / "variants").mkdir(exist_ok=True)
+                sc = build(tmp / name, tmp / f"{name}.usda")
+                blender(sc, out / "variants" / f"{name}.jpg.png", (1600, 900), cam, lens, 0, args.samples)
         from PIL import Image
 
+        for png in (out / "variants").glob("*.jpg.png") if (out / "variants").exists() else ():
+            Image.open(png).convert("RGB").save(png.with_suffix(""), quality=90)
+            png.unlink()
         for name in ("fasteners", "dowels", "cells", "variation"):
             png = out / f"{name}.jpg.png"
             if png.exists():
