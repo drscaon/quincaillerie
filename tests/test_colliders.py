@@ -187,3 +187,28 @@ def test_a_large_scene_lays_its_rows_on_a_floor_that_covers_them(tmp_path):
     washers = [p for p in stage.GetPrimAtPath("/World").GetChildren() if p.GetName().startswith("ISO7089")]
     rows = {round(UsdGeom.XformCommonAPI(p).GetXformVectors(Usd.TimeCode.Default())[0][1], 6) for p in washers}
     assert len(washers) == 60 and len(rows) == 3  # 25 to a row
+
+
+@pytest.mark.parametrize("collider", ["thread", "simple"])
+def test_a_washers_bore_is_never_narrower_than_d1(tmp_path, collider):
+    """Each sector's hull keeps one inner face, a chord touching the bore circle: before, a third
+    inner point was dropped by the hull and the chord between the ends cut 0.6 % (24 sectors) or
+    5.8 % (8 sectors) into the bore, which then pinched an M8 screw with simple colliders."""
+    from quincaillerie.fasteners import write_washer
+
+    path = tmp_path / "w.usda"
+    write_washer(path, "M8", collider=collider)
+    stage = Usd.Stage.Open(str(path))
+    r1 = METRIC["M8"]["washer"][0] / 2 * MM
+    nearest = []
+    for p in stage.Traverse():
+        if p.HasAPI(UsdPhysics.CollisionAPI):
+            mesh = UsdGeom.Mesh(p)
+            V = np.array(mesh.GetPointsAttr().Get(), float)
+            F = np.array(mesh.GetFaceVertexIndicesAttr().Get()).reshape(-1, 3)
+            for tri in V[F]:  # distance from the axis to each face, in the xy plane
+                for a, b in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
+                    a, b = a[:2], b[:2]
+                    t = np.clip(-a @ (b - a) / max((b - a) @ (b - a), 1e-30), 0, 1)
+                    nearest.append(np.linalg.norm(a + t * (b - a)))
+    assert min(nearest) == pytest.approx(r1, abs=1e-8)  # float32 points
