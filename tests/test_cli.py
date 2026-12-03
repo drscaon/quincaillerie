@@ -18,6 +18,19 @@ def test_list(capsys):
     assert main(["list"]) == 0
     out = capsys.readouterr().out
     assert "M12" in out and "M16" in out and "M20" in out and "CR2032" in out and "zinc_clear" in out
+    assert "ISO8734_6x18" in out and "H7 G7 F8" in out
+
+
+def test_generate_pins(tmp_path, capsys):
+    out = str(tmp_path)
+    assert main(["generate", "pin", "6", "--with", "pin_block", "--hole-class", "H7", "--no-scene", "--out", out]) == 0
+    names = sorted(
+        f for f in os.listdir(tmp_path / "ISO8734_6x18" / "assets") if not f.endswith(("_newton.usda", "_physx.usda"))
+    )
+    assert names == ["ISO8734_6x18_000.usda", "PinBlock_6H7_000.usda"]
+    assert main(["generate", "pin", "6", "--length", "7", "--out", out]) == 2
+    assert main(["generate", "screw", "M6", "--hole-class", "H7", "--out", out]) == 2
+    assert "pin length 7 mm" in capsys.readouterr().err
 
 
 @pytest.mark.slow

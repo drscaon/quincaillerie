@@ -36,13 +36,18 @@ from .catalog import (
     CELLS,
     DEFAULT_BOLT_LENGTH,
     DEFAULT_LENGTH,
+    DEFAULT_PIN_LENGTH,
     METRIC,
     THREADED,
     TOLERANCES,
     UNDER_HEAD,
     fillet_range,
     has_plain_shank,
+    hole_limits_mm,
     length_tolerance,
+    pin_key,
+    pin_length_tolerance,
+    pin_limits_mm,
     plain_range,
     socket_s_max,
 )
@@ -99,6 +104,18 @@ def tolerance_range(
             return c["ds_min"], m["d"]
         if column == "plain_length_mm":
             return plain_range(key, length_mm or DEFAULT_LENGTH[key], "cap_screw")
+    if kind == "pin":  # ISO 8734: the diameter in m6, the length in the table's tolerance
+        d = pin_key(key)
+        if column == "diameter_dmm":
+            lo, hi = pin_limits_mm(d)
+            return lo - d, hi - d
+        if column == "length_dmm":
+            tol = pin_length_tolerance(length_mm or DEFAULT_PIN_LENGTH[d])
+            return -tol, tol
+    if kind == "pin_block" and column == "hole_dmm":  # the reamed hole, in its class (key: "6F8")
+        d, hole_class = pin_key(key[:-2]), key[-2:]
+        lo, hi = hole_limits_mm(d, hole_class)
+        return lo - d, hi - d
     if kind in ("screw", "bolt", "nut", "washer"):
         t, m = TOLERANCES[key], METRIC[key]
         if kind in THREADED and column in UNDER_HEAD_COLUMNS:  # absolute values (mm), not changes
@@ -212,6 +229,45 @@ class HolderVariation:
 
 
 @dataclass
+class PinVariation:
+    """A dowel pin (ISO 8734): its diameter in m6 and its length in tolerance. No defects: the
+    sources give none to draw from."""
+
+    diameter_dmm: float = 0.0  # change of the diameter from the nominal size (mm, m6: always positive)
+    length_dmm: float = 0.0  # change of the length (mm)
+    defect: str = "none"
+    rust: float = 0.0
+    oil: float = 0.0
+    dirt: float = 0.0
+    scratches: float = 0.0
+    density: float = STEEL_DENSITY
+    friction: float = 0.17
+    seed: int = 0
+
+    def worn(self):
+        return max(self.rust, self.oil, self.dirt, self.scratches) > 0.02
+
+
+@dataclass
+class BlockVariation:
+    """The block a pin goes into: its hole's diameter within the hole class."""
+
+    hole_class: str = ""
+    hole_dmm: float = 0.0  # change of the hole diameter from the nominal size (mm)
+    defect: str = "none"
+    rust: float = 0.0
+    oil: float = 0.0
+    dirt: float = 0.0
+    scratches: float = 0.0
+    density: float = STEEL_DENSITY
+    friction: float = 0.17
+    seed: int = 0
+
+    def worn(self):
+        return max(self.rust, self.oil, self.dirt, self.scratches) > 0.02
+
+
+@dataclass
 class Sampler:
     """Draws variations; one random stream per aspect and kind, so options stay independent."""
 
@@ -314,6 +370,53 @@ class Sampler:
             v.across_flats_dmm = v.length_dmm = v.clearance_mm = v.thread_class = None
             v.defect_z = v.defect_angle_deg = None  # its one defect, a dish, has neither
         return v
+
+    # ------------------------------------------------------------------ dowel pins and their blocks
+    def _surface(self, v, kind, finish):
+        """Wear and physics of a pin or a block, drawn as a fastener's."""
+        r = self.rng("wear", kind)
+        if self.on("wear"):
+            state = r.choice(["new", "used", "oily", "rusty", "dirty"], p=[0.35, 0.25, 0.15, 0.15, 0.10])
+            v.seed = int(r.integers(0, 2**31))
+            v.scratches = float(r.uniform(0.0, 0.15) if state == "new" else r.uniform(0.2, 0.8))
+            if state == "rusty" and finish not in ("stainless_a2", "brass"):
+                v.rust = float(r.uniform(0.2, 0.9))
+            if state == "oily":
+                v.oil = float(r.uniform(0.4, 1.0))
+            if state in ("dirty", "used"):
+                v.dirt = float(r.uniform(0.2, 0.8) if state == "dirty" else r.uniform(0.0, 0.3))
+            v.friction = float(np.clip(v.friction * (1 + 0.8 * v.rust + 0.3 * v.dirt - 0.4 * v.oil), 0.08, 0.45))
+        r = self.rng("physics", kind)
+        if self.on("physics"):
+            v.density = float(v.density * r.normal(1.0, 0.005))
+            v.friction = float(np.clip(v.friction * r.normal(1.0, 0.08), 0.06, 0.5))
+        return v
+
+    def pin(self, d, finish, length_mm=None):
+        """A dowel pin of nominal diameter d: its diameter drawn across m6, its length across the
+        length tolerance."""
+        v = PinVariation(friction=FRICTION.get(finish, 0.17), density=DENSITY.get(finish, STEEL_DENSITY))
+        r = self.rng("tolerance", "pin")
+        if self.on("tolerance"):
+            lo, hi = tolerance_range("pin", "diameter_dmm", d, length_mm)
+            v.diameter_dmm = float(lo + r.uniform(0.0, 1.0) * (hi - lo))
+            lo, hi = tolerance_range("pin", "length_dmm", d, length_mm)
+            v.length_dmm = float(lo + r.uniform(0.0, 1.0) * (hi - lo))
+        else:  # the nominal pin: the middle of m6 (a pin is never made to its nominal size)
+            lo, hi = tolerance_range("pin", "diameter_dmm", d)
+            v.diameter_dmm = (lo + hi) / 2
+        return self._surface(v, "pin", finish)
+
+    def pin_block(self, d, hole_class, finish):
+        """The block of a pin of nominal diameter d, its hole drawn across hole_class."""
+        v = BlockVariation(
+            hole_class=hole_class, friction=FRICTION.get(finish, 0.17), density=DENSITY.get(finish, STEEL_DENSITY)
+        )
+        lo, hi = tolerance_range("pin_block", "hole_dmm", f"{pin_key(d)}{hole_class}")
+        r = self.rng("tolerance", "pin_block")
+        u = r.uniform(0.0, 1.0) if self.on("tolerance") else 0.5
+        v.hole_dmm = float(lo + u * (hi - lo))
+        return self._surface(v, "pin_block", finish)
 
     # ------------------------------------------------------------------ cells and holders
     def cell(self, fmt, kind):

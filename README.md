@@ -48,9 +48,9 @@ CPU. Quincaillerie is part of [**Primvaria**](https://primvaria.com), with
 [Filaire](https://github.com/drscaon/filaire) (cables), and follows the same
 approach: distributions instead of one shape, measured outputs, honest limits.
 
-![Screws, washers and nuts M3 to M12 in six finishes, with socket head cap screws and a bolt with its plain shank in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/fasteners.jpg)
+![Screws, washers and nuts M3 to M20 in six finishes, with socket head cap screws and a bolt with its plain shank in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/fasteners.jpg)
 
-*ISO 4017 screws, ISO 7089 washers and ISO 4032 nuts, M3 to M12, in the six
+*ISO 4017 screws, ISO 7089 washers and ISO 4032 nuts, M3 to M20, in the six
 finishes of the material library. The nuts sit on the thread at the height
 their rotation gives them; the loose parts in front were dropped in MuJoCo
 and rest where they fell. Imported from the OpenUSD files into Blender and
@@ -62,13 +62,18 @@ rendered with Cycles.*
 
 ## Every instance is different
 
-![Ten instances of an M10 socket head cap screw, nut and washer, eight AA cells and three 9V blocks, each drawn with its own variation](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variation.jpg)
+<!-- carousel: start -->
+| | |
+|---|---|
+| ![Ten drawn instances of an M10 cap screw, nut and washer, eight AA cells and three 9V blocks: each part a distinct file, with its own wear, defects and, invisible here, its own thread fit, density, friction and spring](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variation.jpg) | ![Rust 0, 0.3, 0.6 and 0.9 (left to right) on clear zinc, yellow zinc, black oxide and plain steel (top to bottom): stainless and brass never rust](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variants/rust.jpg) |
+| ![The five wear states, new, used, oily, dirty and rusty (left to right), on stainless (back) and clear zinc (front) cap screws and nuts: the same draws, but stainless does not rust](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variants/wear.jpg) | ![AA cells, label wear and grime from none to the most drawn: scuffs, fading and dirt on the printed wrapper](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variants/labels.jpg) |
+<!-- carousel: end -->
 
-*`quincaillerie generate screw M10 --with nut,washer --count 10` and the same
-for AA and 9 V cells: each part is a distinct file. Rust, grime, oil and
-scratches; scuffed and faded labels; a dished washer, oval and crushed nuts,
-crushed and bent screws (not all visible from here); and, invisible in a
-picture, a different thread fit, alloy density, friction and spring for each.*
+*Each slide is rendered in Blender from files Quincaillerie wrote. The first
+is what `generate --count 10` draws; the others set one aspect at a time
+(`scripts/readme_images.py`). Defects, a different thread fit, alloy density,
+friction and spring are also drawn, but show little or not at all in a
+picture.*
 
 | Aspect | Fasteners | Cells | Holders |
 |---|---|---|---|
@@ -120,6 +125,14 @@ All three are rendered in Blender (Cycles) from the generated OpenUSD files:
   per nut) with 0.05 mm of radial clearance, so a nut really screws on.
   Six finishes as a variant set: clear and yellow zinc, black oxide,
   stainless A2, plain steel, brass.
+- **Dowel pins and their blocks**: hardened dowel pins (ISO 8734, m6), 2 to
+  20 mm, chamfered at one end and crowned at the other, and a steel block with
+  one reamed hole, H7, G7 or F8 (ISO 286). Pin and hole are drawn in their
+  classes, so the fit of each pair is known to the micrometre: in MuJoCo a pin
+  with clearance drops into its hole and one with interference stops at the
+  entry, as it would without a press.
+
+  ![Dowel pins of 3, 5, 8, 12 and 20 mm standing in their blocks, the same pins lying in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/dowels.jpg)
 - **Cells and holders**: AAA, AA, C, D, CR123A, 18650, 21700 in cradles with
   a coil spring; the 9 V block in a holder whose terminal slots are keyed;
   CR2032 and LR44 under a hinged leaf-spring clip. The spring stiffness and
@@ -128,7 +141,7 @@ All three are rendered in Blender (Cycles) from the generated OpenUSD files:
 - **Variation**: `--count N` distinct instances of each part, with drawn
   tolerances, defects, wear and physics (see above), and their ground truth.
 - **Related elements** on request (`--with`): a screw with its nut and
-  washer, a cell with its holder, and a scene with every instance resting on
+  washer, a pin with its block, a cell with its holder, and a scene with every instance resting on
   a floor, plus the assemblies (made of instances without defects).
 - **OpenUSD**: one file per part, one rigid body per moving part with *one*
   visual mesh (so every DCC imports one object per body), mass, centre of

@@ -19,9 +19,15 @@ from quincaillerie.catalog import (
     CELL_MIN,
     CELLS,
     DEFAULT_LENGTH,
+    DEFAULT_PIN_LENGTH,
+    HOLE_LIMITS,
     LENGTH_TOLERANCE,
     LENGTHS,
     METRIC,
+    PIN_LENGTH_TOLERANCE,
+    PIN_LENGTHS,
+    PIN_M6,
+    PINS,
     TOLERANCES,
     UNDER_HEAD,
 )
@@ -83,6 +89,12 @@ def test_every_number_of_the_catalogue_names_its_source():
         "batteries.G_STEEL",
         "batteries.ABS_DENSITY",
         "batteries.FRICTION",
+        *(f"PINS.{d}.{n}" for d in PINS for n in ("c", "lengths.min", "lengths.max")),
+        *(f"PIN_LENGTHS.{length}" for length in PIN_LENGTHS),
+        *(f"PIN_LENGTH_TOLERANCE.{longest}" for longest, _ in PIN_LENGTH_TOLERANCE),
+        *(f"PIN_M6.{lo}-{hi}.{n}" for lo, hi in PIN_M6 for n in ("lower", "upper")),
+        *(f"HOLE_LIMITS.{k}.{lo}-{hi}.{n}" for k, t in HOLE_LIMITS.items() for lo, hi in t for n in ("lower", "upper")),
+        "PIN_CHAMFER_DEG",
     ]
     missing = [path for path in expected if path not in BY_PATH]
     assert not missing, f"no source for {missing}"
@@ -222,3 +234,20 @@ def test_documentation_is_the_sources():
     assert start in text and end in text
     written = text[text.index(start) + len(start) : text.index(end)]
     assert written.strip() == sources.table().strip(), "docs/sources.md: run python -m quincaillerie.sources"
+
+
+@pytest.mark.parametrize("d", list(PINS))
+def test_drawn_pins_and_holes_stay_within_their_classes(d):
+    """ISO 8734: the pin's diameter in m6, its length in the table's tolerance; the block's hole in its
+    ISO 286 class."""
+    sampler = Sampler(seed=17)
+    pins = [sampler.pin(d, "steel_plain") for _ in range(500)]
+    ei, es = next(v for (lo, hi), v in PIN_M6.items() if lo < d <= hi)
+    dia = np.array([p.diameter_dmm for p in pins]) * 1000
+    assert ei - 1e-6 <= dia.min() and dia.max() <= es + 1e-6, d
+    longest = min(n for n, _ in PIN_LENGTH_TOLERANCE if n >= DEFAULT_PIN_LENGTH[d])
+    assert np.abs([p.length_dmm for p in pins]).max() <= BY_PATH[f"PIN_LENGTH_TOLERANCE.{longest}"].value + 1e-9
+    for hole_class, table in HOLE_LIMITS.items():
+        lo_, hi_ = next(v for (lo, hi), v in table.items() if lo < d <= hi)
+        holes = np.array([sampler.pin_block(d, hole_class, "steel_plain").hole_dmm for _ in range(300)]) * 1000
+        assert lo_ - 1e-6 <= holes.min() and holes.max() <= hi_ + 1e-6, (d, hole_class)

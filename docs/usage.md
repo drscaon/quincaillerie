@@ -1,6 +1,6 @@
 # Usage in depth
 
-Every option of `quincaillerie generate` and the catalogue of sizes and cell formats.
+Every option of `quincaillerie generate` and the catalogue of sizes, pin diameters and cell formats.
 
 Part of the [Quincaillerie](../README.md) documentation.
 
@@ -8,10 +8,11 @@ Part of the [Quincaillerie](../README.md) documentation.
 
 | Option | Default | Effect |
 |---|---|---|
-| `KIND KEY` | | `screw`, `bolt`, `cap_screw`, `nut`, `washer` and a size (`M3`…`M12`); `cell`, `holder` and a format (`AA`, `18650`, `9V`, `CR2032`…); or `all` |
-| `--length L` | per size (M8: 30 for a screw, 50 for a bolt) | screw length in mm, from 2 pitches to 200 mm; bolt length within its size's ISO 4014 range (M8: 40 to 80 mm); cap screw length within its ISO 4762 range (M8: 12 to 80 mm, threaded to the head up to 35 mm), see `quincaillerie list` |
+| `KIND KEY` | | `screw`, `bolt`, `cap_screw`, `nut`, `washer` and a size (`M3`…`M12`, `M16`, `M20`); `pin`, `pin_block` and a diameter in mm (`2`, `3`, `4`, `5`, `6`, `8`, `10`, `12`, `16`, `20`); `cell`, `holder` and a format (`AA`, `18650`, `9V`, `CR2032`…); or `all` |
+| `--length L` | per size (M8: 30 for a screw, 50 for a bolt) | screw length in mm, from 2 pitches to 200 mm; bolt length within its size's ISO 4014 range (M8: 40 to 80 mm); cap screw length within its ISO 4762 range (M8: 12 to 80 mm, threaded to the head up to 35 mm); pin length among the ISO 8734 lengths its diameter is made in (6 mm: 14 to 60 mm), see `quincaillerie list` |
+| `--hole-class` | `F8` | the hole of a pin's block, ISO 286: `H7` (the seat dowel pins are pressed into: about two in three m6 pins have interference), `G7` (about one in three), `F8` (nearly every pin slides in), see [Dowel pins](physics.md#dowel-pins) |
 | `--property-class` | 12.9 | a cap screw's property class, `8.8`, `10.9` or `12.9`: 12.9 is threaded 5g6g, the others 6g; it also sets the socket's largest across flats |
-| `--with KINDS` | | related elements: `nut,washer` (screw, bolt, cap screw), `screw`, `bolt` or `cap_screw` with `washer` (nut), `holder` (cell), `cell` (holder) |
+| `--with KINDS` | | related elements: `nut,washer` (screw, bolt, cap screw), `screw`, `bolt` or `cap_screw` with `washer` (nut), `pin_block` (pin), `pin` (pin_block), `holder` (cell), `cell` (holder) |
 | `--count N` | 1 | distinct instances of each part, each with its own drawn variation, all in the scene |
 | `--defect-rate R` | 0.15 | share of instances with a defect |
 | `--thread-play` | `class` | thread clearance: `class` (drawn in the 6g / 6H fit), `middle` (the middle of the fit for every instance, whatever the seed) or `legacy` (the range used before the fit classes: 1.6–8 % of the pitch), see [Thread fit](physics.md#thread-fit) |
@@ -19,7 +20,7 @@ Part of the [Quincaillerie](../README.md) documentation.
 | `--nominal` | | no variation: the reference part (`--count` copies in the scene) |
 | `--detail` | `normal` | visual mesh resolution, `low`, `normal` or `high` (1.4, 3.4 and 7.5 MB for an M8 × 30 screw) |
 | `--collider` | `thread` | collision of the fasteners: `thread` (the helix in convex pieces: nuts screw on, crushed threads jam) or `simple` (the envelope alone: 4 pieces for a screw, 5 for a bolt, 9 for a cap screw (10 with a plain shank), 12 for a nut, 8 for a washer), see [Simple colliders](physics.md#simple-colliders) |
-| `--finish F` | `zinc_clear` | default finish of the fasteners (all six are in every file's variant set) |
+| `--finish F` | `zinc_clear`, `steel_plain` | finish of every part: by default `zinc_clear` for fasteners, `steel_plain` (bright steel) for pins and blocks (all six are in every file's variant set) |
 | `--no-physics` | | no rigid bodies, colliders, joints or physics scene |
 | `--engines LIST` | `physx,omniphysics,newton` | engine layers written beside each file with physics, comma-separated, or `none`; Quincaillerie writes the PhysX and Newton ones, see [Newton layer](openusd.md#newton-layer) |
 | `--usdz` / `primvaria_contract.usdz.package(file)` | off | also write the scene (or, with `--no-scene`, each asset) as one `.usdz` package: the file as root layer, the textures and files it references inside, its engine layers beside it in the package (`<name>.usdz[<name>_newton.usda]`); the pack's tables do not list packages |
@@ -36,16 +37,24 @@ Part of the [Quincaillerie](../README.md) documentation.
 | Hex head bolt, ISO 4014 (plain shank under the head) | M3 to M12, M16, M20, the lengths of each size's table (M3: 20 to 30 mm, M20: 80 to 120 mm) | M3×25: 1.56 · M8×50: 23.4 · M12×70: 71.9 · M16×90: 168 | plain shank + core + head + bearing face + fillet + thread pieces over the threaded part |
 | Hex nut, ISO 4032 | M3 to M12, M16, M20 | M3: 0.38 · M8: 5.55 · M12: 15.7 · M16: 37.7 · M20: 71.8 | ≈ 200 pieces (ridge + ring sectors) |
 | Plain washer, ISO 7089 | M3 to M12, M16, M20 | M3: 0.12 · M8: 1.81 · M12: 6.19 · M20: 17.0 | 24 ring sectors, their inner faces on the bore's circle |
+| Dowel pin, ISO 8734 (hardened, m6; chamfered end, crowned end) | 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 mm, the lengths of each diameter's table (2 mm: 5 to 20, 20 mm: 50 to 100); default 3 × d | 2×6: 0.14 · 6×18: 3.89 · 10×30: 18.0 · 20×60: 144 | one convex hull of its drawn size |
+| Pin block (4 d square, 1.5 d thick, one reamed through hole, H7, G7 or F8) | the same diameters | 2: 1.4 · 6: 38.7 · 10: 179 · 20: 1433 | 24 ring sectors, their inner faces on the hole's circle |
 | Cylindrical cell + cradle | AAA, AA, C, D, CR123A, 18650, 21700 | 11.5 to 139 (typical, [sources](sources.md)) | can + button cylinders; holder: boxes, spring plate on a prismatic joint |
 | 9 V block + keyed holder | 9V (6LR61) | 45.6 | box + two snap cylinders; terminal slots sized to the snaps |
 | Coin / button cell + clip | CR2032, LR44 | 3.0, 1.9 | can + cap cylinders; clip on a revolute joint |
 
-Fastener dimensions (across flats, head height, nut height, washer
-diameters, pitch) are the nominal values found in public tables; the ISO
+Fastener and pin dimensions (across flats, head height, nut height, washer
+diameters, pitch, pin chamfer and lengths, ISO 286 limits) are the values
+found in public tables; the ISO
 standards themselves were not consulted, and the files say `dimensionsStatus
 = nominal`. Cell dimensions are the nominal IEC sizes; masses and contact
 forces are typical orders of magnitude. The labels on the cells are generic
 ("QUINCAILLERIE synthetic test cell"), no brand.
+
+![Dowel pins of 3, 5, 8, 12 and 20 mm standing in their blocks (black oxide), the same pins lying in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/dowels.jpg)
+
+*Dowel pins (ISO 8734) of 3, 5, 8, 12 and 20 mm, each standing in its block's
+F8 hole, half inside, and the same pins lying in front, rendered in Blender.*
 
 ![Cells and their holders, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/cells.jpg)
 

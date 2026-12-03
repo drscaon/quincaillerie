@@ -1,6 +1,6 @@
 # Physics: fits, colliders and checks
 
-The thread fit classes, thread and simple colliders, the Blender add-on, and the MuJoCo and Blender checks with their results.
+The thread fit classes, the dowel pin fits, thread and simple colliders, the Blender add-on, and the MuJoCo and Blender checks with their results.
 
 Part of the [Quincaillerie](../README.md) documentation.
 
@@ -42,6 +42,7 @@ referenced and a floor at z = 0, saved under `sim_test/scenes/`:
 | holder | an empty holder on the floor | the base settles (0.3 mm) and the plate or clip stays put in the base's frame (0.05 mm) |
 | seated | a cell in its holder, on the floor | relative to the holder, the cell stays within the holder's side play (+0.6 mm), the contact moves less than 0.3 mm |
 | insertion (MuJoCo) | a cell carried into its holder and released, then the same reversed | seated (at rest, level, against the + contact, its centre shifted by half its own length deficit; on the bed, or, for a cell thinner than nominal down to its datasheet's minimum, held by its contacts up to 1 mm above it), spring at the compression *this* holder should get from *this* cell (its drawn preload and the cell's drawn length), force within 10 % (coin clips: 15 %, the contact point is estimated); reversed: wrong polarity, or refused by the keying (9 V) |
+| pin_in_block | a dowel pin held 0.5 mm above its block's hole, aligned, then released (every pin with every block of its diameter, up to 8 pairs) | with clearance (zero or more, from the drawn sizes): it drops through to the floor, upright (tilt below 2°); with interference: it stops at the entry, past its chamfer by at most a quarter of the block's thickness. Blender judges the pairs with at least 1 µm of clearance and skips the others, see [Dowel pins](#dowel-pins) |
 | screwing (MuJoCo, `--screwing`) | a nut driven 1 turn/s on a fixed screw, then back | advance per turn within 5 % of the pitch |
 | jam (MuJoCo, `--defects`) | a sound nut driven with a light torque towards the crushed thread of a screw, and the same on a sound screw | it stops at the damage: it travels at least a quarter pitch less than on the sound screw |
 
@@ -52,25 +53,32 @@ and the crushed threads are checked by the jam test.
 ### Results
 
 `quincaillerie generate all --nominal` then the checks of the whole
-catalogue (65 assets: 55 screws, bolts, cap screws, nuts, washers and cells,
-and 10 holders), one CPU core, Quincaillerie 0.7.0b1 with M16 and M20 added,
-MuJoCo 4.0 and Blender 5.3 (`bpy`), on 2 December 2026:
+catalogue (85 assets: 55 screws, bolts, cap screws, nuts, washers and cells,
+10 dowel pins, 10 pin blocks and 10 holders), one CPU core, Quincaillerie
+0.8.0b1, MuJoCo 4.0 and Blender 5.3 (`bpy`), on 3 December 2026:
 
 | Check | MuJoCo | Blender (add-on) | Blender, rigid bodies added by hand |
 |---|---|---|---|
-| drop (55 parts) | 55/55 | 55/55 | 46/55: five round cells still roll and the M8, M12, M16 and M20 cap screws still move (above 1 mm/s) when the check ends |
+| drop (75 parts) | 75/75 | 75/75 | 63/75: five round cells, the M8, M12, M16 and M20 cap screws and three dowel pins still roll or move (above 1 mm/s) when the check ends |
 | nut on screw (M3–M20) | 9/9, the nut settles 0.10–0.13 mm (its flank clearance) | 9/9 | 0/9: the nut's convex hull fills the hole and is ejected |
 | empty holder (10) | 10/10 | 10/10 | 0/10: base and plate fall apart |
 | cell seated in its holder (10) | 10/10 | 10/10 | 0/10 |
+| pin in its block (2–20 mm, F8, the middle of each class: 4 to 11 µm of clearance) | 10/10, each pin on the floor through its hole | 10/10 | 0/10: the block's convex hull fills the hole and the pin stays on top |
 | insertion (10 formats, both ways) | 20/20 | | |
 | screwing (M3–M20, `--screwing`) | 9/9: 0.497–0.501, 0.699–0.701, 0.799–0.802, 1.000–1.003, 1.248–1.249, 1.498–1.500, 1.745–1.756, 1.997–2.002, 2.499–2.509 mm per turn, tightening and loosening | | |
+
+Varied pins and blocks, `generate pin D --with pin_block --hole-class K
+--count 3 --seed 5` for D = 2, 8, 20 and K = H7, G7, F8 (8 pairs each, 72 in
+all): in MuJoCo 72/72, 34 pins in and 38 stopped at the entry, each as its
+drawn fit says; in Blender 27/27 judged (the pairs with at least 1 µm of
+clearance), 45 skipped.
 
 The last column is what happens without the add-on: each part made a rigid
 body by hand, so Blender wraps it in one convex hull. That is the reason the
 add-on exists, not a failure of the files; CI runs the add-on's checks, and
 `blender-test --mode naive` shows the difference. The MuJoCo
-checks of the catalogue take about three minutes, Blender's about four with
-the add-on and one by hand; screwing, about a minute per size.
+checks of the catalogue take about four and a half minutes, Blender's about
+six and a half with the add-on and two by hand; screwing, about a minute per size.
 
 A varied batch, `quincaillerie generate all --count 5 --defect-rate 0.2
 --seed 11` (205 instances, 33 of them with a defect: 9 crushed threads, 11
@@ -171,3 +179,57 @@ Two simplifications. The draw is uniform across the band, where a real
 production run clusters around its middle. And no part is tighter than
 0.015 mm per side, so that the collision pieces can slide: a real 6H nut may
 have no play of its own, and the tightest 6g screw has 0.010 to 0.017 mm.
+
+## Dowel pins
+
+A dowel pin (ISO 8734) is ground to m6: always a few micrometres over its
+nominal diameter. The hole of its block is reamed to H7, G7 or F8
+(`--hole-class`, F8 by default). Each pin and each hole draws its diameter
+uniformly across its class, and the files record both
+(`quincaillerie:diameter`, `quincaillerie:holeDiameter`, and in
+`instances.csv` `variation:diameter_dmm`, `variation:hole_dmm`), so the fit
+of any pair is known. The limits are the ISO 286 values printed in public
+tables ([sources](sources.md)), in µm:
+
+| Diameter (mm) | Pin m6 | Hole H7 | Hole G7 | Hole F8 |
+|---|---|---|---|---|
+| 2, 3 | +2 to +8 | 0 to +10 | +2 to +12 | +6 to +20 |
+| 4, 5, 6 | +4 to +12 | 0 to +12 | +4 to +16 | +10 to +28 |
+| 8, 10 | +6 to +15 | 0 to +15 | +5 to +20 | +13 to +35 |
+| 12, 16 | +7 to +18 | 0 to +18 | +6 to +24 | +16 to +43 |
+| 20 | +8 to +21 | 0 to +21 | +7 to +28 | +20 to +53 |
+
+With uniform draws, the share of pairs with interference (the pin needs a
+press):
+
+| Hole | d 2–3 | d 4–6 | d 8–10 | d 12–16 | d 20 |
+|---|---|---|---|---|---|
+| H7 | 50 % | 67 % | 70 % | 70 % | 69 % |
+| G7 | 30 % | 33 % | 37 % | 36 % | 36 % |
+| F8 | 2.3 % | 1.4 % | 1.0 % | 0.7 % | 0.1 % |
+
+H7 is the seat a dowel pin is pressed into; F8 is the class to use when the
+pin must go in by hand. Real production runs cluster around the middle of
+their band, which makes interference with G7 rarer than the table says.
+
+The collision keeps the micrometres. The pin is one convex hull of 256 sides
+on its drawn circle (inside it by at most 0.008 % of the radius). The block
+is 24 convex sectors around the hole, each with one flat inner face touching
+the hole's drawn circle, so the hole is never narrower than drawn (a sector
+whose inner side passed through more points would cut a chord across the
+hole: 0.6 % of its radius at 24 sectors). MuJoCo resolves the difference:
+in `pin_in_block`, every pin with clearance dropped through to the floor and
+every pin with interference stopped at the hole's entry, for every diameter
+from 2 to 20 mm and every class (the closest pairs seen: +0.2 µm, in; −0.3
+µm, stopped).
+
+Two limits. A rigid body cannot be pressed in: a pin with interference stays
+at the entry, where a real one would go in under a press. And Bullet
+(Blender) resolves the fit to about a micrometre only. The add-on takes a
+tenth of the contact offset an asset asks for as Bullet's collision margin;
+pins and blocks ask for 1 µm, so the margin (0.1 µm) stays far below the
+fit (with the fasteners' 0.1 mm offset the margin would be 10 µm, wider than
+the fit, and pins with clearance stuck). Even so, a pin with interference
+sometimes stops at the entry and sometimes goes in, and one with less than
+a micrometre of clearance may stick: `blender-test` judges the pairs with at
+least 1 µm of clearance and lists the others as skipped.

@@ -6,10 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [0.8.0b1] - 2026-12-02 (beta)
+## [0.8.0b1] - 2026-12-03 (beta)
 
 ### Added
 
+- Dowel pins (ISO 8734, hardened, m6), 2 to 20 mm, chamfered at one end and crowned at the other, and the block they go into, a steel square with one reamed hole in H7, G7 or F8 (ISO 286): `generate pin 6 --with pin_block --hole-class H7`. Pin diameter, pin length and hole diameter are drawn in their classes, from public tables (docs/sources.md); the collision keeps the micrometres, so in MuJoCo a pin with clearance drops into its hole and one with interference stops at the entry. New check `pin_in_block` (MuJoCo; Blender for the pairs with at least 1 µm of clearance, as Bullet resolves the fit to about a micrometre only). The catalogue grows to 85 assets.
 - M16 and M20 in every threaded kind: hex head screws (ISO 4017), bolts (ISO 4014), socket head cap screws (ISO 4762), nuts (ISO 4032) and washers (ISO 7089), with their product grade A tolerances and 6g/6H (5g6g) thread play, from the same public tables as M3–M12 (docs/sources.md); M16 is the largest nut of NIST assembly task boards 1 and 5 and Factory's nut and bolt. The catalogue grows to 65 assets. Default lengths keep M12's proportions: M16×55 and M20×65 screws and cap screws, M16×90 and M20×120 bolts. Cap screws stop at 150 mm, the longest the length tolerance table covers. A nut's across flats has its own lower limit where its table differs from the screw head's (M20: 29.16 mm).
 
 ### Fixed

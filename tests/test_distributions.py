@@ -19,7 +19,8 @@ from quincaillerie.variation import DENSITY, STEEL_DENSITY, Sampler, tolerance_r
 N = 4000
 P_MIN = 1e-3
 PITCH, DIAMETER, FINISH = 1.25, 8.0, "zinc_clear"  # an M8 part in a plated steel finish
-SIZE = {"cell (cylinder)": "AA", "cell (coin)": "CR2032"}  # the format each cell part is drawn in
+# the format each cell part is drawn in, a pin's diameter, its block's diameter and hole class
+SIZE = {"cell (cylinder)": "AA", "cell (coin)": "CR2032", "pin": "6", "pin_block": "6F8"}
 LENGTH = {"cap_screw": 60.0}  # a cap screw long enough for a plain shank (the others: their default)
 DOC = Path(__file__).parents[1] / "docs" / "variation.md"
 
@@ -29,6 +30,10 @@ def draws(part):
     sampler = Sampler(seed=20261116, defect_rate=declared.RATE)
     if part in ("screw", "bolt", "cap_screw", "nut", "washer"):
         rows = [asdict(sampler.fastener(part, FINISH, PITCH, DIAMETER, LENGTH.get(part))) for _ in range(N)]
+    elif part == "pin":
+        rows = [asdict(sampler.pin(6, FINISH)) for _ in range(N)]
+    elif part == "pin_block":
+        rows = [asdict(sampler.pin_block(6, "F8", FINISH)) for _ in range(N)]
     elif part.startswith("cell"):
         kind = "coin" if "coin" in part else "cradle"
         rows = [asdict(sampler.cell(SIZE[part], kind)) for _ in range(N)]

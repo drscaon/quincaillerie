@@ -124,12 +124,12 @@ def _looks(stage, root, name, subsets, finish, v, path):
     finish_variants(stage, root, [subsets["finish"]], FINISHES, "as_generated" if extra else finish, extra)
 
 
-def _save(stage, kind):
+def _save(stage, kind, contact_offset=CONTACT_OFFSET):
     """Label the part, save it and write its PhysX layer beside it (a thread needs many solver
-    iterations)."""
+    iterations). contact_offset: the distance from which it asks contacts to be generated (m)."""
     root = stage.GetDefaultPrim()
     write_labels(root, (kind, root.GetAttribute("primvaria:preset").Get()))
-    stage.GetDefaultPrim().CreateAttribute(physx.ASKED, Sdf.ValueTypeNames.Float).Set(CONTACT_OFFSET)
+    stage.GetDefaultPrim().CreateAttribute(physx.ASKED, Sdf.ValueTypeNames.Float).Set(contact_offset)
     rest_on_floor(stage)  # its underside at z = 0 of the asset (contract, section 3)
     fix_typeless(stage)
     stage.GetRootLayer().Save()

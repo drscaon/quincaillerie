@@ -15,11 +15,16 @@ from .catalog import (
     CAP_SCREW,
     CELLS,
     DEFAULT_BOLT_LENGTH,
+    DEFAULT_HOLE_CLASS,
     DEFAULT_LENGTH,
+    DEFAULT_PIN_LENGTH,
     DEFAULT_PROPERTY_CLASS,
+    HOLE_CLASSES,
     KINDS,
     LENGTHS,
     METRIC,
+    PIN_LENGTHS,
+    PINS,
     PROPERTY_CLASSES,
     RELATED,
     SIZES,
@@ -79,6 +84,12 @@ def cmd_list(args):
         )
     print("  property classes (cap screws):", " ".join(PROPERTY_CLASSES), f"(default {DEFAULT_PROPERTY_CLASS})")
     print("  finishes:", " ".join(FINISHES))
+    print("Dowel pins (ISO 8734, m6), diameters (mm), lengths (mm) and default; a block with one reamed hole:")
+    for d, p in PINS.items():
+        lo, hi = p["lengths"]
+        lengths = [x for x in PIN_LENGTHS if lo <= x <= hi]
+        print(f"  {d:3d}  {lengths[0]} to {lengths[-1]}, chamfer {p['c']:g}  ISO8734_{d}x{DEFAULT_PIN_LENGTH[d]}")
+    print("  hole classes (pin_block):", " ".join(HOLE_CLASSES), f"(default {DEFAULT_HOLE_CLASS})")
     print("Cells and holders, formats:")
     for f, c in CELLS.items():
         dims = (
@@ -102,12 +113,13 @@ def cmd_generate(args):
     else:
         if not args.key:
             print(
-                "generate: give a size (screw, bolt, cap_screw, nut, washer) or a cell format (cell, holder)",
+                "generate: give a size (screw, bolt, cap_screw, nut, washer), a cell format (cell, holder) "
+                "or a pin diameter (pin, pin_block)",
                 file=sys.stderr,
             )
             return 2
         with_ = [w for w in (args.with_ or "").split(",") if w]
-        parts = resolve(args.kind, args.key, args.length, with_, args.property_class)
+        parts = resolve(args.kind, args.key, args.length, with_, args.property_class, args.hole_class)
         set_name = None
     res = generate(
         parts,
@@ -196,16 +208,25 @@ def build_parser():
         "key",
         nargs="?",
         help="size (M3..M12, M16, M20) for screw/bolt/cap_screw/nut/washer, "
-        "format (AA, 18650, CR2032...) for cell/holder",
+        "format (AA, 18650, CR2032...) for cell/holder, diameter (2..20 mm) for pin/pin_block",
     )
-    g.add_argument("--length", type=float, help="screw, bolt or cap screw length in mm (default: per size)")
+    g.add_argument("--length", type=float, help="screw, bolt, cap screw or pin length in mm (default: per size)")
+    g.add_argument(
+        "--hole-class",
+        choices=list(HOLE_CLASSES),
+        help=f"the hole of a pin's block (default {DEFAULT_HOLE_CLASS}): H7, the seat dowels are pressed into; "
+        "G7; F8, the pin slides in",
+    )
     g.add_argument(
         "--property-class",
         choices=list(PROPERTY_CLASSES),
         help=f"a cap screw's property class (default {DEFAULT_PROPERTY_CLASS}): 12.9 is threaded 5g6g, the others 6g",
     )
     g.add_argument(
-        "--with", dest="with_", metavar="KINDS", help="related elements, comma-separated: nut,washer / holder / cell"
+        "--with",
+        dest="with_",
+        metavar="KINDS",
+        help="related elements, comma-separated: nut,washer / holder / cell / pin_block / pin",
     )
     g.add_argument("--count", type=int, default=1, help="distinct instances of each part (default 1)")
     g.add_argument(
@@ -234,7 +255,11 @@ def build_parser():
         help="collision of fasteners: thread (default; nuts screw on, crushed threads jam) or simple "
         "(the envelope alone: for large scenes where parts only fall, pile up and are grasped)",
     )
-    g.add_argument("--finish", default="zinc_clear", choices=FINISHES, help="default finish of fasteners")
+    g.add_argument(
+        "--finish",
+        choices=FINISHES,
+        help="finish of every part (default: zinc_clear for fasteners, steel_plain for pins and blocks)",
+    )
     g.add_argument("--seed", type=int, default=1)
     g.add_argument("--out", default="output")
     g.add_argument("--no-scene", action="store_true", help="assets and materials only")

@@ -16,6 +16,10 @@ converts it to MuJoCo with ``mujoco_model.convert`` and simulates it on CPU.
 * insertion: a cell carried into its holder and released: seated, spring compressed as designed,
   contact force within 10 % of the design; reversed: seated with the wrong polarity, or refused by
   the keying (9V).
+* pin_in_block: a dowel pin held 0.5 mm above its block's hole, aligned, then released. With
+  clearance (zero or more, from the drawn pin and hole) it drops through to the floor, upright;
+  with interference it stops at the hole's entry, past its chamfer by at most a quarter of the
+  block's thickness (a rigid body cannot be pressed in).
 * screwing (optional, slow): a nut turned on a fixed screw advances one pitch per turn within 5 %.
 """
 
@@ -95,6 +99,9 @@ def _threaded(items):
 
 
 # ------------------------------------------------------------------ test scenes
+PIN_PAIRS = 8  # pin-in-block scenes per diameter, at most
+
+
 def build_test_scenes(set_dir, pairs=2):
     """Write the gravity test scenes of a set; returns [(name, kind, path, info)].
 
@@ -140,6 +147,24 @@ def build_test_scenes(set_dir, pairs=2):
             add_ref(st, "nut", na["file"], (0, 0, 0.02 + head + z))
             info = dict(size=size, z_nut=head + z, pitch=P, screw=sn, nut=nn)  # in the screw's frame
             out.append((tag, "nut_on_screw", save(st), info))
+    for d in sorted({a["key"] for a in inv.values() if a["kind"] == "pin"}, key=float):
+        pins = [(n, a) for n, a in inv.items() if a["kind"] == "pin" and a["key"] == d]
+        blocks = [(n, a) for n, a in inv.items() if a["kind"] == "pin_block" and a["key"] == d]
+        # every pin with every block of its diameter (at most PIN_PAIRS): both outcomes, in and refused
+        for (pn, pa), (bn, ba) in [(p, b) for p in pins for b in blocks][:PIN_PAIRS]:
+            tag = f"pin_in_block_{pn}_{bn.removeprefix('PinBlock_')}"
+            st = new(tag)
+            T = ba["attrs"]["thickness"]
+            add_ref(st, "block", ba["file"], (0, 0, 0))
+            add_ref(st, "pin", pa["file"], (0, 0, T + 0.5 * MM))  # chamfer 0.5 mm above the hole's entry
+            info = dict(
+                pin=pn,
+                block=bn,
+                thickness=T,
+                chamfer=pa["attrs"]["chamfer"],
+                clearance=(ba["attrs"]["holeDiameter"] - pa["attrs"]["diameter"]) / 2,
+            )
+            out.append((tag, "pin_in_block", save(st), info))
     for fmt in CELLS:
         holders = [(n, a) for n, a in inv.items() if a["kind"] == "holder" and a["key"] == fmt]
         # sound cells: a dent or a corrosion crust is in the colliders and changes how a cell seats
@@ -235,7 +260,7 @@ def check_scene(name, kind, path, info):
     init = initial_positions(st)
     fast = kind == "nut_on_screw" or (kind == "drop" and info["part"].startswith("ISO"))
     dt = 1e-4 if fast else 5e-4
-    T = {"drop": 1.5, "nut_on_screw": 1.0, "holder": 1.0, "seated": 1.0}[kind]
+    T = {"drop": 1.5, "nut_on_screw": 1.0, "holder": 1.0, "seated": 1.0, "pin_in_block": 1.0}[kind]
     if kind == "drop" and fast:
         T = 1.2
     r = run_mujoco(path, T, dt)
@@ -266,6 +291,23 @@ def check_scene(name, kind, path, info):
             f"nut moved {dz:+.3f} mm along the screw, off-axis {off:.3f} mm; screw lowest point {low:+.2f} mm",
             r["wall"],
         )
+    if kind == "pin_in_block":
+        # with clearance (even none) the pin drops through the hole to the floor; with interference
+        # it stops on its chamfer at the hole's entry: a rigid body cannot be pressed in
+        pp, qp = r["final"]["pin"]
+        pb, _ = r["final"]["block"]
+        low = ((pts["pin"] @ q2m(qp).T) + pp)[:, 2].min() / MM
+        tilt = np.degrees(np.arccos(np.clip(q2m(qp)[2, 2], -1, 1)))
+        off = np.hypot(*(pp - pb)[:2]) / MM
+        T, c, gap = info["thickness"] / MM, info["chamfer"] / MM, info["clearance"] / MM * 1000
+        if gap >= 0:
+            ok = abs(low) < 0.35 and tilt < 2.0
+            msg = f"clearance {gap:+.1f} µm: pin went in, its end {low:+.3f} mm from the floor, tilt {tilt:.2f}°"
+        else:
+            # it stops at the entry: past its chamfer only by what the soft contacts let through
+            ok = T - c - 0.25 * T < low < T + 0.05 and tilt < 2.0
+            msg = f"interference {gap:+.1f} µm: pin stopped {T - low:.3f} mm into the hole (chamfer {c:g} mm)"
+        return ok and off < 0.5, msg, r["wall"]
     if kind == "holder":
         mover = "spring_plate" if "spring_plate" in r["final"] else "clip"
         pb, qb = r["final"]["base"]
