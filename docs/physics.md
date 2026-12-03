@@ -120,7 +120,7 @@ quincaillerie sim-test output/ISO4017_M8x30 --scene      # the whole scene settl
 |---|---|---|
 | Screw | the helix, a core and the head (837 pieces at M8 × 30) | a cylinder at the major diameter and the head |
 | Nut | the internal helix (198 pieces at M8) | twelve wedges around a smooth bore, never narrower than the screw |
-| Washer | 24 ring sectors | 8 ring sectors |
+| Washer | 24 ring sectors around a bore never narrower than d1 | 8 ring sectors, the same bore |
 
 The visual mesh, the mass, the inertia, the materials and every drawn value
 are the same in both: only the collision changes, and each file says which
