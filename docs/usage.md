@@ -51,6 +51,11 @@ standards themselves were not consulted, and the files say `dimensionsStatus
 forces are typical orders of magnitude. The labels on the cells are generic
 ("QUINCAILLERIE synthetic test cell"), no brand.
 
+![Dowel pins of 3, 5, 8, 12 and 20 mm standing in their blocks (black oxide), the same pins lying in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/dowels.jpg)
+
+*Dowel pins (ISO 8734) of 3, 5, 8, 12 and 20 mm, each standing in its block's
+F8 hole, half inside, and the same pins lying in front, rendered in Blender.*
+
 ![Cells and their holders, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/cells.jpg)
 
 *Every cell format, and AA, 18650, 9 V and CR2032 cells seated in their

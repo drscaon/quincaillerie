@@ -196,7 +196,7 @@ def write_pin_block(path, d=6, hole_class=DEFAULT_HOLE_CLASS, finish="steel_plai
     steel = physics_material(stage, R, "steel", v.friction)
     V, F = block_mesh(side, T, hole, DETAIL[detail][0] + 24)
     vb = VisualBuilder()
-    vb.add(V, F, "finish", uv_box(V, F, 100.0))
+    vb.add(V, F, "finish", uv_box(V, F, 30.0))  # a texture tile of about 3 cm
     _, subsets = vb.write(stage, f"{R}/Visual/{name}_mesh", R, variant_mats=("finish",))
     _looks(stage, root, name, subsets, finish, v, path)
     _, m, com, inertia = mesh_mass_props(V, F, v.density)

@@ -48,9 +48,9 @@ CPU. Quincaillerie is part of [**Primvaria**](https://primvaria.com), with
 [Filaire](https://github.com/drscaon/filaire) (cables), and follows the same
 approach: distributions instead of one shape, measured outputs, honest limits.
 
-![Screws, washers and nuts M3 to M12 in six finishes, with socket head cap screws and a bolt with its plain shank in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/fasteners.jpg)
+![Screws, washers and nuts M3 to M20 in six finishes, with socket head cap screws and a bolt with its plain shank in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/fasteners.jpg)
 
-*ISO 4017 screws, ISO 7089 washers and ISO 4032 nuts, M3 to M12, in the six
+*ISO 4017 screws, ISO 7089 washers and ISO 4032 nuts, M3 to M20, in the six
 finishes of the material library. The nuts sit on the thread at the height
 their rotation gives them; the loose parts in front were dropped in MuJoCo
 and rest where they fell. Imported from the OpenUSD files into Blender and
@@ -126,6 +126,8 @@ All three are rendered in Blender (Cycles) from the generated OpenUSD files:
   classes, so the fit of each pair is known to the micrometre: in MuJoCo a pin
   with clearance drops into its hole and one with interference stops at the
   entry, as it would without a press.
+
+  ![Dowel pins of 3, 5, 8, 12 and 20 mm standing in their blocks, the same pins lying in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/dowels.jpg)
 - **Cells and holders**: AAA, AA, C, D, CR123A, 18650, 21700 in cradles with
   a coil spring; the 9 V block in a holder whose terminal slots are keyed;
   CR2032 and LR44 under a hinged leaf-spring clip. The spring stiffness and
