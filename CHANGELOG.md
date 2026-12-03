@@ -16,11 +16,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - A washer's collision bore was narrower than its d1: each ring sector's hull dropped its middle inner point, and the chord between the two ends cut into the bore, by 0.6 % of its radius with 24 sectors and 5.8 % with 8 (`--collider simple`), where an M8 washer's bore collided at 7.91 mm, under the screw's 8 mm. Each sector's inner face is now one chord touching the bore circle, so the bore is never narrower than d1 (tests/test_colliders.py).
-- `sim-test --screwing` drove the nut on a bolt (ISO 4014), whose plain shank is where the nut starts, since bolts joined the catalogue: the nut never turned and the check stopped with an error. It now takes a screw threaded to the head (ISO 4017): 7/7, the advance per turn within 0.5 % of the pitch.
+- `sim-test --screwing` drove the nut on a bolt (ISO 4014), whose plain shank is where the nut starts, since bolts joined the catalogue: the nut never turned and the check stopped with an error. It now takes a screw threaded to the head (ISO 4017): 9/9 from M3 to M20, the advance per turn within 0.5 % of the pitch.
 
 ### Changed
 
-- `docs/physics.md`: the results of the whole catalogue (55 assets) with 0.7.0b1, MuJoCo 4.0 and Blender 5.3, including the checks by hand in Blender (38/72), and why they fail (QUI-14).
+- `docs/physics.md`: the results of the whole catalogue (85 assets) with 0.8.0b1, MuJoCo 4.0 and Blender 5.3: MuJoCo 134/134 and screwing 9/9, Blender with the add-on 114/114, by hand 63/114, with why the checks by hand fail (QUI-14).
+- README images: `fasteners.jpg` shows M3 to M20, with the parts in front sharp; a new `dowels.jpg`; a variation carousel (a table on GitHub, a slider on primvaria.com) of rust levels per finish, the five wear states on stainless and zinc, and label wear on AA cells, rendered by `scripts/readme_images.py`.
 
 ## [0.7.0b1] - 2026-12-01 (beta)
 
