@@ -587,16 +587,19 @@ def write_washer(
     _, m, com, inertia = mesh_mass_props(V, F, v.density)
     ev, q = inertia_principal(inertia)
     rigid_body(root, m, com, ev, q)
-    # the hull of a ring sector bulges past the outer circle by at most r2 (1 - cos(dth/2)): use the
-    # chord inside, so the washer never collides beyond its outline
+    # Each ring sector is a convex hull. Outside, its points on the outer circle make chords inside it,
+    # so the washer never collides beyond its outline. Inside, a hull keeps only the straight chord
+    # between its two end points: those sit at r1 / cos(dth / 2), so that chord touches the bore's
+    # circle and the bore is never narrower than d1 (a middle point on the inner side would be
+    # dropped by the hull, and the chord between the ends would cut into the bore).
     dth = 2 * np.pi / sectors
     r1, r2 = d1 / 2, d2 / 2
     for i in range(sectors):
         pts = []
+        for a in (i * dth, (i + 1) * dth):
+            pts += [[r1 / np.cos(dth / 2) * np.cos(a), r1 / np.cos(dth / 2) * np.sin(a), z] for z in (0.0, h)]
         for a in np.linspace(i * dth, (i + 1) * dth, 3):
-            for r in (r1 / np.cos(dth / 4), r2):
-                for z in (0.0, h):
-                    pts.append([r * np.cos(a), r * np.sin(a), z])
+            pts += [[r2 * np.cos(a), r2 * np.sin(a), z] for z in (0.0, h)]
         pts = _dish(pts, d1, d2, dish) if dish else np.array(pts)
         collider_hull(stage, f"{R}/Collision/sector_{i:02d}", pts, pmat=steel)
     set_attrs(
