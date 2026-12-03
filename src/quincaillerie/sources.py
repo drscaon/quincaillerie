@@ -472,8 +472,8 @@ NOT_PHYSICAL = {
     "variation.Sampler.pin (tolerance off)": "a pin with no tolerance drawn takes the middle of m6, a block the "
     "middle of its class: neither is made to its nominal size",
     "batteries.FLOOR_T": "the thickness of the holders' floor: Quincaillerie's own holder design",
-    "batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET": "the distance at which contacts are generated: a "
-    "simulation setting",
+    "batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET, dowels.CONTACT_OFFSET": "the distance at which "
+    "contacts are generated: a simulation setting",
     "fits.SIM_FLOOR_MM": "the least clearance generated, so that the collision pieces can slide: a simulation "
     "setting (contract, docs/physics.md)",
     "fasteners.DETAIL, SEG_DEG": "mesh resolution",

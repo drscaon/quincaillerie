@@ -41,8 +41,9 @@ Part of the [Quincaillerie](../README.md) documentation.
   shanks, oval nuts and dished washers keep their effect.
 - **Dowel pins: no press fit.** A rigid-body engine cannot press a pin into
   a hole smaller than itself: in MuJoCo a pin with interference stops at the
-  hole's entry, and Bullet (Blender) lets micrometres of interference through,
-  so there every pin goes in; `blender-test` skips those pairs. The block is
+  hole's entry, and Bullet (Blender) resolves the fit to about a micrometre
+  only: a pin with interference may go in there, and `blender-test` judges
+  only the pairs with at least 1 µm of clearance. The block is
   Quincaillerie's own design (4 d square, 1.5 d thick, a through hole without
   an entry chamfer), not a standard part; the pin's chamfer (`c ≈` in the
   tables) is not varied, and pins have no defects yet. ISO 2338 (unhardened,

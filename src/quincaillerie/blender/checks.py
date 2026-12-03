@@ -19,6 +19,8 @@ from ..sim.checks import build_test_scenes
 
 MM = 1e-3
 RUN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run.py")
+# pin_in_block: the pairs Bullet is judged on, those with at least this clearance per side (µm)
+BULLET_MIN_CLEARANCE_UM = 1.0
 SECONDS = {"drop": 3.0, "nut_on_screw": 1.0, "holder": 1.0, "seated": 1.0, "pin_in_block": 1.0}
 
 
@@ -107,11 +109,12 @@ def evaluate(kind, info, D):
         R = M(bp, "last")[:3, :3]
         tilt = float(np.degrees(np.arccos(np.clip(R[2, 2], -1, 1))))
         T, gap = info["thickness"] / MM, info["clearance"] / MM * 1000
-        if gap >= 0:
-            ok = abs(low) < 0.35 and tilt < 2.0
-            return ok, f"clearance {gap:+.1f} µm: pin went in, its end {low:+.3f} mm from the floor, tilt {tilt:.2f}°"
-        # Bullet lets micrometres of interference through: such a pin goes in (docs/physics.md)
-        return None, f"interference {gap:+.1f} µm, not resolved by Bullet: pin went {T - low:.3f} mm into the hole"
+        if gap < BULLET_MIN_CLEARANCE_UM:
+            # Bullet does not resolve the fit within a micrometre: interference may go in, and a pin with
+            # less than a micrometre of clearance may stick (docs/physics.md)
+            return None, f"fit {gap:+.1f} µm, not resolved by Bullet: pin went {T - low:.3f} mm into the hole"
+        ok = abs(low) < 0.35 and tilt < 2.0
+        return ok, f"clearance {gap:+.1f} µm: pin went in, its end {low:+.3f} mm from the floor, tilt {tilt:.2f}°"
     if kind == "holder":
         for sub in ("spring_plate", "clip"):
             name, b = _find(bodies, mode, "holder", sub)

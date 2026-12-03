@@ -47,6 +47,9 @@ from .usd import (
 from .variation import BlockVariation, PinVariation, as_attrs
 
 PIN_HULL_SIDES = 256  # the pin's collision hull: inside the true circle by at most 0.008 % of its radius
+# contacts from 1 µm on: a pin and its hole are micrometres apart (Blender takes a tenth of it as its
+# collision margin, which a larger offset would make wider than the fit)
+CONTACT_OFFSET = 1e-6
 HOLE_SECTORS = 24  # convex pieces around a block's hole (a multiple of 8: the square's corners are on them)
 
 
@@ -124,7 +127,7 @@ def write_pin(path, d=6, length=None, finish="steel_plain", v=None, name=None, d
     )
     # where the pin enters a hole: its chamfered end, on the axis
     mate_frame(stage, f"{R}/MateFrame_tip", (0, 0, 0), (1, 0, 0, 0), dict(role="pin", diameter=dia, axis="+Z"))
-    _save(stage, "pin")
+    _save(stage, "pin", CONTACT_OFFSET)
     return dict(name=name, kind="pin", size=str(d), length_mm=length, mass_g=m * 1e3, colliders=1, **as_attrs(v))
 
 
@@ -223,5 +226,5 @@ def write_pin_block(path, d=6, hole_class=DEFAULT_HOLE_CLASS, finish="steel_plai
     )
     # the hole's entry, on top, where a pin goes in (downwards, along -Z)
     mate_frame(stage, f"{R}/MateFrame_hole", (0, 0, T), (1, 0, 0, 0), dict(role="bore", diameter=hole, axis="-Z"))
-    _save(stage, "pin_block")
+    _save(stage, "pin_block", CONTACT_OFFSET)
     return dict(name=name, kind="pin_block", size=str(d), mass_g=m * 1e3, colliders=len(pieces), **as_attrs(v))
