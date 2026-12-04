@@ -133,6 +133,12 @@ All three are rendered in Blender (Cycles) from the generated OpenUSD files:
   entry, as it would without a press.
 
   ![Dowel pins of 3, 5, 8, 12 and 20 mm standing in their blocks, the same pins lying in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/dowels.jpg)
+- **NIST task board pegs**: the round and rectangular pegs of the NIST
+  Assembly Task Board 1 (4, 8, 12 and 16 mm) and their blind holes, at the
+  sizes NVIDIA's Factory and IndustReal simulate. The pegs are stock parts,
+  drawn in their classes: a g6 rod chamfered C0.5, parallel key steel (h9 x
+  h11) with chamfered edges. In MuJoCo and Blender every peg drops to its
+  hole's floor, and a rectangular peg turned by 10° stays on top.
 - **Cells and holders**: AAA, AA, C, D, CR123A, 18650, 21700 in cradles with
   a coil spring; the 9 V block in a holder whose terminal slots are keyed;
   CR2032 and LR44 under a hinged leaf-spring clip. The spring stiffness and
@@ -141,7 +147,7 @@ All three are rendered in Blender (Cycles) from the generated OpenUSD files:
 - **Variation**: `--count N` distinct instances of each part, with drawn
   tolerances, defects, wear and physics (see above), and their ground truth.
 - **Related elements** on request (`--with`): a screw with its nut and
-  washer, a pin with its block, a cell with its holder, and a scene with every instance resting on
+  washer, a pin with its block, a peg with its hole, a cell with its holder, and a scene with every instance resting on
   a floor, plus the assemblies (made of instances without defects).
 - **OpenUSD**: one file per part, one rigid body per moving part with *one*
   visual mesh (so every DCC imports one object per body), mass, centre of

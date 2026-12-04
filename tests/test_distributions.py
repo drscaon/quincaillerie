@@ -20,8 +20,18 @@ N = 4000
 P_MIN = 1e-3
 PITCH, DIAMETER, FINISH = 1.25, 8.0, "zinc_clear"  # an M8 part in a plated steel finish
 # the format each cell part is drawn in, a pin's diameter, its block's diameter and hole class
-SIZE = {"cell (cylinder)": "AA", "cell (coin)": "CR2032", "pin": "6", "pin_block": "6F8"}
-LENGTH = {"cap_screw": 60.0}  # a cap screw long enough for a plain shank (the others: their default)
+SIZE = {
+    "cell (cylinder)": "AA",
+    "cell (coin)": "CR2032",
+    "pin": "6",
+    "pin_block": "6F8",
+    "peg (round)": "round_8",
+    "peg (rect)": "rect_8",
+    "peg_hole": "rect_8",
+}
+KIND = {"peg (round)": "peg", "peg (rect)": "peg"}  # the kind a part's tolerances are cited for
+# a cap screw long enough for a plain shank, the pegs' one length (the others: their default)
+LENGTH = {"cap_screw": 60.0, "peg (round)": 50.0, "peg (rect)": 50.0}
 DOC = Path(__file__).parents[1] / "docs" / "variation.md"
 
 
@@ -34,6 +44,10 @@ def draws(part):
         rows = [asdict(sampler.pin(6, FINISH)) for _ in range(N)]
     elif part == "pin_block":
         rows = [asdict(sampler.pin_block(6, "F8", FINISH)) for _ in range(N)]
+    elif part.startswith("peg ("):
+        rows = [asdict(sampler.peg(SIZE[part], FINISH)) for _ in range(N)]
+    elif part == "peg_hole":
+        rows = [asdict(sampler.peg_hole(SIZE[part], FINISH)) for _ in range(N)]
     elif part.startswith("cell"):
         kind = "coin" if "coin" in part else "cradle"
         rows = [asdict(sampler.cell(SIZE[part], kind)) for _ in range(N)]
@@ -107,7 +121,8 @@ def check(column, dist, values, others):
     if kind == "cited":
         part = others["kind"]
         fastener = part in ("screw", "bolt", "cap_screw", "nut", "washer")
-        lo, hi = tolerance_range(part, column, "M8" if fastener else SIZE[part], LENGTH.get(part))
+        key = "M8" if fastener else SIZE[part]
+        lo, hi = tolerance_range(KIND.get(part, part), column, key, LENGTH.get(part))
         check(column, ("uniform", 0.0, 1.0), (values - lo) / (hi - lo), others)
         return
     if kind == "relative":

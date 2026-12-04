@@ -8,11 +8,11 @@ Part of the [Quincaillerie](../README.md) documentation.
 
 | Option | Default | Effect |
 |---|---|---|
-| `KIND KEY` | | `screw`, `bolt`, `cap_screw`, `nut`, `washer` and a size (`M3`…`M12`, `M16`, `M20`); `pin`, `pin_block` and a diameter in mm (`2`, `3`, `4`, `5`, `6`, `8`, `10`, `12`, `16`, `20`); `cell`, `holder` and a format (`AA`, `18650`, `9V`, `CR2032`…); or `all` |
+| `KIND KEY` | | `screw`, `bolt`, `cap_screw`, `nut`, `washer` and a size (`M3`…`M12`, `M16`, `M20`); `pin`, `pin_block` and a diameter in mm (`2`, `3`, `4`, `5`, `6`, `8`, `10`, `12`, `16`, `20`); `peg`, `peg_hole` and a peg (`round_4`, `round_8`, `round_12`, `round_16`, `rect_4`, `rect_8`, `rect_12`, `rect_16`); `cell`, `holder` and a format (`AA`, `18650`, `9V`, `CR2032`…); or `all` |
 | `--length L` | per size (M8: 30 for a screw, 50 for a bolt) | screw length in mm, from 2 pitches to 200 mm; bolt length within its size's ISO 4014 range (M8: 40 to 80 mm); cap screw length within its ISO 4762 range (M8: 12 to 80 mm, threaded to the head up to 35 mm); pin length among the ISO 8734 lengths its diameter is made in (6 mm: 14 to 60 mm), see `quincaillerie list` |
 | `--hole-class` | `F8` | the hole of a pin's block, ISO 286: `H7` (the seat dowel pins are pressed into: about two in three m6 pins have interference), `G7` (about one in three), `F8` (nearly every pin slides in), see [Dowel pins](physics.md#dowel-pins) |
 | `--property-class` | 12.9 | a cap screw's property class, `8.8`, `10.9` or `12.9`: 12.9 is threaded 5g6g, the others 6g; it also sets the socket's largest across flats |
-| `--with KINDS` | | related elements: `nut,washer` (screw, bolt, cap screw), `screw`, `bolt` or `cap_screw` with `washer` (nut), `pin_block` (pin), `pin` (pin_block), `holder` (cell), `cell` (holder) |
+| `--with KINDS` | | related elements: `nut,washer` (screw, bolt, cap screw), `screw`, `bolt` or `cap_screw` with `washer` (nut), `pin_block` (pin), `pin` (pin_block), `peg_hole` (peg), `peg` (peg_hole), `holder` (cell), `cell` (holder) |
 | `--count N` | 1 | distinct instances of each part, each with its own drawn variation, all in the scene |
 | `--defect-rate R` | 0.15 | share of instances with a defect |
 | `--thread-play` | `class` | thread clearance: `class` (drawn in the 6g / 6H fit), `middle` (the middle of the fit for every instance, whatever the seed) or `legacy` (the range used before the fit classes: 1.6–8 % of the pitch), see [Thread fit](physics.md#thread-fit) |
@@ -39,12 +39,15 @@ Part of the [Quincaillerie](../README.md) documentation.
 | Plain washer, ISO 7089 | M3 to M12, M16, M20 | M3: 0.12 · M8: 1.81 · M12: 6.19 · M20: 17.0 | 24 ring sectors, their inner faces on the bore's circle |
 | Dowel pin, ISO 8734 (hardened, m6; chamfered end, crowned end of radius d over about d / 10, DIN 6325) | 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 mm, the lengths of each diameter's table (2 mm: 5 to 20, 20 mm: 50 to 100); default 3 × d | 2×6: 0.14 · 6×18: 3.89 · 10×30: 18.0 · 20×60: 144 | one convex hull of its drawn size |
 | Pin block (4 d square, 1.5 d thick, one reamed through hole, H7, G7 or F8, with a 45° entry chamfer of 0.2 to 0.4 mm) | the same diameters | 2: 1.4 · 6: 38.7 · 10: 179 · 20: 1433 | 24 ring sectors, their inner faces on the hole's circle |
+| NIST task board peg, round (a ground g6 rod, Misumi RGOCG; C0.5 at both ends) | 4, 8, 12, 16 mm, 50 mm long (±0.3) | 4: 4.88 · 8: 19.6 · 16: 78.6 | one convex hull of its drawn size |
+| NIST task board peg, rectangular (parallel key steel, JIS B 1301: width h9, thickness h11; long edges chamfered, ends square) | 4 x 4, 8 x 7, 12 x 8, 16 x 10 mm, 50 mm long (0 / -0.25) | 4: 6.18 · 8: 21.7 · 16: 62.1 | one convex hull of its drawn size |
+| Peg hole (40 x 40 x 28 mm steel block, the hole blind and 23 mm deep, IndustReal; one size per peg, Factory's: 4.1, 8.1, 12.2, 16.5 mm round, 4.11 x 4.11 to 16.2182 x 10.1576 mm rectangular) | the same pegs | 313 to 349 | a floor and 24 sectors around a round hole, a floor and four slabs around a rectangular one |
 | Cylindrical cell + cradle | AAA, AA, C, D, CR123A, 18650, 21700 | 11.5 to 139 (typical, [sources](sources.md)) | can + button cylinders; holder: boxes, spring plate on a prismatic joint |
 | 9 V block + keyed holder | 9V (6LR61) | 45.6 | box + two snap cylinders; terminal slots sized to the snaps |
 | Coin / button cell + clip | CR2032, LR44 | 3.0, 1.9 | can + cap cylinders; clip on a revolute joint |
 
-Fastener and pin dimensions (across flats, head height, nut height, washer
-diameters, pitch, pin chamfer and lengths, ISO 286 limits) are the values
+Fastener, pin and peg dimensions (across flats, head height, nut height, washer
+diameters, pitch, pin chamfer and lengths, ISO 286 limits, the pegs' sizes) are the values
 found in public tables; the ISO
 standards themselves were not consulted, and the files say `dimensionsStatus
 = nominal`. Cell dimensions are the nominal IEC sizes; masses and contact

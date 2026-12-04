@@ -34,6 +34,9 @@ from .catalog import (
     HOLE_CLASSES,
     KINDS,
     METRIC,
+    PEG_SHAPES,
+    PEG_SIZES,
+    PEGS,
     PIN_DIAMETERS,
     PIN_LENGTHS,
     PINS,
@@ -42,6 +45,7 @@ from .catalog import (
     SIZES,
     THREADED,
     asset_name,
+    peg_key,
     pin_key,
 )
 from .contract import ENGINES
@@ -49,11 +53,13 @@ from .dowels import write_pin, write_pin_block
 from .fasteners import write_bolt, write_cap_screw, write_nut, write_screw, write_washer
 from .materials import FINISHES, write_materials
 from .pack import write_pack
+from .pegs import write_peg, write_peg_hole
 from .scenes import (
     add_floor,
     add_ref,
     footprint,
     new_scene,
+    peg_in_hole,
     pin_in_hole,
     place_seated,
     plain_length,
@@ -69,7 +75,7 @@ from .variation import ASPECTS, Sampler
 @dataclass(frozen=True)
 class Part:
     kind: str
-    key: str  # size (M8), cell format (AA) or pin diameter (6)
+    key: str  # size (M8), cell format (AA), pin diameter (6) or peg (round_8, rect_12)
     length: float | None = None  # screws, bolts, cap screws and pins, mm
     property_class: str | None = None  # cap screws: 8.8, 10.9 or 12.9
     hole_class: str | None = None  # a pin's block: H7, G7 or F8
@@ -90,7 +96,8 @@ class Result:
     scene: str | None = None
 
 
-DEFAULT_FINISH = {"pin": "steel_plain", "pin_block": "steel_plain"}  # the others: zinc_clear
+# the others: zinc_clear
+DEFAULT_FINISH = {"pin": "steel_plain", "pin_block": "steel_plain", "peg": "steel_plain", "peg_hole": "steel_plain"}
 
 
 def _resolve_dowel(kind, key, length, with_, hole_class):
@@ -127,6 +134,12 @@ def resolve(kind, key, length=None, with_=(), property_class=None, hole_class=No
     for w in with_:
         if w not in RELATED[kind]:
             raise ValueError(f"--with {w}: a {kind} can come with {', '.join(RELATED[kind])}")
+    if kind in PEGS:
+        shape, d = peg_key(key)
+        for name, given in (("--length", length), ("--property-class", property_class), ("--hole-class", hole_class)):
+            if given is not None:
+                raise ValueError(f"{name}: a NIST peg and its hole have one size each")
+        return [Part(k, f"{shape}_{d}") for k in (kind, *with_)]
     if kind in DOWELS:
         if property_class is not None:
             raise ValueError("--property-class: only for a cap screw")
@@ -179,7 +192,7 @@ def resolve(kind, key, length=None, with_=(), property_class=None, hole_class=No
 def catalog_parts():
     """Every part of the catalogue: per size a screw, a bolt and a cap screw (default lengths, the
     cap screw of class 12.9), a nut, a washer; every cell and its holder; per pin diameter a pin
-    (default length) and its block (default hole class)."""
+    (default length) and its block (default hole class); every NIST peg and its hole."""
     out = []
     for s in SIZES:
         out += [Part("screw", s, float(DEFAULT_LENGTH[s])), Part("nut", s), Part("washer", s)]
@@ -190,6 +203,9 @@ def catalog_parts():
     for d in PIN_DIAMETERS:
         out += [Part("pin", str(d), float(DEFAULT_PIN_LENGTH[d]))]
         out += [Part("pin_block", str(d), hole_class=DEFAULT_HOLE_CLASS)]
+    for shape in PEG_SHAPES:
+        for d in PEG_SIZES:
+            out += [Part("peg", f"{shape}_{d}"), Part("peg_hole", f"{shape}_{d}")]
     return out
 
 
@@ -213,6 +229,10 @@ def write_part(part, assets_dir, finish="zinc_clear", variation=None, name=None,
         info = write_pin(path, part.key, part.length, finish, variation, name, detail)
     elif part.kind == "pin_block":
         info = write_pin_block(path, part.key, part.hole_class, finish, variation, name, detail)
+    elif part.kind == "peg":
+        info = write_peg(path, part.key, finish, variation, name, detail)
+    elif part.kind == "peg_hole":
+        info = write_peg_hole(path, part.key, finish, variation, name, detail)
     elif part.kind == "cell":
         info = write_cell(path, part.key, variation, name)
     else:
@@ -231,6 +251,10 @@ def draw(sampler, part, finish):
         return sampler.pin(part.key, finish, part.length)
     if part.kind == "pin_block":
         return sampler.pin_block(part.key, part.hole_class, finish)
+    if part.kind == "peg":
+        return sampler.peg(part.key, finish)
+    if part.kind == "peg_hole":
+        return sampler.peg_hole(part.key, finish)
     kind = CELLS[part.key]["kind"]
     return sampler.cell(part.key, kind) if part.kind == "cell" else sampler.holder(part.key, kind)
 
@@ -413,6 +437,13 @@ def write_scene(path, parts, instances, root, count=1, finish="zinc_clear", seed
             bp = (x + side / 2, y + side / 2, 0.0)
             add_ref(st, f"assembly_{p.name}", block, bp)
             add_ref(st, f"assembly_{by[('pin', p.key)].name}", pin, (bp[0], bp[1], pin_in_hole(pin, block)))
+            x += side + 0.01
+        if p.kind == "peg_hole" and ("peg", p.key) in by:
+            block, peg = sound(p), sound(by[("peg", p.key)])
+            side = footprint("peg_hole", p.key)[0]
+            bp = (x + side / 2, y + side / 2, 0.0)
+            add_ref(st, f"assembly_{p.name}", block, bp)
+            add_ref(st, f"assembly_{by[('peg', p.key)].name}", peg, (bp[0], bp[1], peg_in_hole(block)))
             x += side + 0.01
     if physics:  # the floor covers every row, however many instances
         add_floor(st, reach=(max(reach, x) + 0.05, y + 0.1))

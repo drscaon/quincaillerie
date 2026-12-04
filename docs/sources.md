@@ -8,10 +8,15 @@ rests on. Where a source gives a range, the value lies within it, and so does
 every instance the generator draws around it (`tests/test_sources.py`).
 
 The standards themselves (ISO 4017, ISO 4032, ISO 7089, ISO 965-1, ISO 8734,
-ISO 286, IEC 60086-2) were not consulted: the values come from the public tables and
+ISO 286, JIS B 1301, IEC 60086-2) were not consulted: the values come from the public tables and
 datasheets listed, which reproduce them. A cell's nominal size is the
 datasheet's maximum, as its industry standard dimensions give it; instances
 are drawn down to the datasheet's minimum.
+
+The pegs and holes of the NIST task board take the sizes NVIDIA's Factory and
+IndustReal simulate (their asset tables, BSD-licensed, values only), and
+their tolerances from the stock parts those sizes match: a g6 rod (Misumi
+RGOCG) and parallel key steel (Misumi KET, JIS B 1301).
 
 The table is written from `quincaillerie/sources.py`
 (`python -m quincaillerie.sources`).
@@ -783,6 +788,56 @@ The table is written from `quincaillerie/sources.py`
 | `HOLE_LIMITS.F8.10-18.upper` | 43 | µm |  | [iso286_bossard](#iso286_bossard) |
 | `HOLE_LIMITS.F8.18-30.lower` | 20 | µm |  | [iso286_bossard](#iso286_bossard) |
 | `HOLE_LIMITS.F8.18-30.upper` | 53 | µm |  | [iso286_bossard](#iso286_bossard) |
+| `ROUND_PEGS.4.hole` | 4.1 | mm |  | [factory_pegs](#factory_pegs) |
+| `ROUND_PEGS.8.hole` | 8.1 | mm |  | [factory_pegs](#factory_pegs) |
+| `ROUND_PEGS.12.hole` | 12.2 | mm |  | [factory_pegs](#factory_pegs) |
+| `ROUND_PEGS.16.hole` | 16.5 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.4.b` | 4 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.4.h` | 4 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.4.b_tol` | 0.03 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.4.h_tol` | 0.03 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.4.c.min` | 0.16 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.4.c.max` | 0.25 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.4.hole.width` | 4.11 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.4.hole.thickness` | 4.11 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.8.b` | 8 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.8.h` | 7 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.8.b_tol` | 0.036 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.8.h_tol` | 0.09 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.8.c.min` | 0.25 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.8.c.max` | 0.4 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.8.hole.width` | 8.1444 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.8.hole.thickness` | 7.134 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.12.b` | 12 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.12.h` | 8 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.12.b_tol` | 0.043 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.12.h_tol` | 0.09 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.12.c.min` | 0.4 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.12.c.max` | 0.6 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.12.hole.width` | 12.1778 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.12.hole.thickness` | 8.1374 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.16.b` | 16 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.16.h` | 10 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.16.b_tol` | 0.043 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.16.h_tol` | 0.09 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.16.c.min` | 0.4 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.16.c.max` | 0.6 | mm |  | [misumi_ket](#misumi_ket) |
+| `RECT_PEGS.16.hole.width` | 16.2182 | mm |  | [factory_pegs](#factory_pegs) |
+| `RECT_PEGS.16.hole.thickness` | 10.1576 | mm |  | [factory_pegs](#factory_pegs) |
+| `PEG_G6.3-6.lower` | -12 | µm |  | [iso286_g6](#iso286_g6) |
+| `PEG_G6.3-6.upper` | -4 | µm |  | [iso286_g6](#iso286_g6) |
+| `PEG_G6.6-10.lower` | -14 | µm |  | [iso286_g6](#iso286_g6) |
+| `PEG_G6.6-10.upper` | -5 | µm |  | [iso286_g6](#iso286_g6) |
+| `PEG_G6.10-18.lower` | -17 | µm |  | [iso286_g6](#iso286_g6) |
+| `PEG_G6.10-18.upper` | -6 | µm |  | [iso286_g6](#iso286_g6) |
+| `PEG_LENGTH` | 50 | mm |  | [factory_pegs](#factory_pegs) |
+| `ROUND_PEG_LENGTH_TOL` | 0.3 | mm |  | [misumi_rgocg](#misumi_rgocg) |
+| `RECT_PEG_LENGTH_TOL.lower` | -0.25 | mm |  | [misumi_key_length](#misumi_key_length) |
+| `RECT_PEG_LENGTH_TOL.upper` | 0 | mm |  | [misumi_key_length](#misumi_key_length) |
+| `ROUND_PEG_CHAMFER` | 0.5 | mm |  | [misumi_rgocg](#misumi_rgocg) |
+| `PEG_HOLE_SIDE` | 40 | mm |  | [industreal_pegs](#industreal_pegs) |
+| `PEG_HOLE_HEIGHT` | 28 | mm |  | [industreal_pegs](#industreal_pegs) |
+| `PEG_HOLE_DEPTH` | 23 | mm |  | [industreal_pegs](#industreal_pegs) |
 
 ### Sources
 
@@ -824,6 +879,12 @@ The table is written from `quincaillerie/sources.py`
 - <a id="pin_chamfer"></a>**pin_chamfer** (datasheet): Pinstructure, ISO 8734 hardened dowel pins: 15 degree chamfers, m6 tolerance band per diameter step. <https://www.pinstructure.com/ProductGrp/ISO8734-C1_Stainless_Hardened_Dowel_Pins>
 - <a id="iso286_bossard"></a>**iso286_bossard** (standard table): Bossard, technical information F-082, ISO 286 tolerance fields: m6 (shafts), F8, H7 (holes) per diameter step. <https://www.bossard.com/-/media/bossard-group/website/documents/technical-resources/en/f-082-en.pdf>
 - <a id="iso286_b42"></a>**iso286_b42** (standard table): ANSI B4.2 (the metric limits and fits of ISO 286), preferred shaft basis fits, table 14: the F8, G7 and H7 hole limits at 2, 3, 4, 5, 6, 8, 10, 12, 16 and 20 mm. G7's lower deviation also follows ISO 286's formula for G, 2.5 D^0.34 µm, from 3 mm up. <https://faculty.ksu.edu.sa/sites/default/files/2_-_n7h6_ansi_b4_2_fit.pdf>
+- <a id="factory_pegs"></a>**factory_pegs** (datasheet): NVIDIA Factory (IsaacGymEnvs, BSD 3-Clause), asset table of the NIST task board's insertion parts: each peg at both ends of its tolerance ('tight' and 'loose': round 8 mm 7.995 and 7.986, rectangular 8 mm 8 x 7 and 7.964 x 6.910), its length (50 mm) and its hole (round 8 mm: 8.1; rectangular 8 mm: 8.1444 x 7.1340). The values only, read from the table. <https://github.com/isaac-sim/IsaacGymEnvs/blob/aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3/assets/factory/yaml/factory_asset_info_insertion.yaml>
+- <a id="industreal_pegs"></a>**industreal_pegs** (datasheet): NVIDIA IndustReal (IsaacGymEnvs, BSD 3-Clause), asset table and meshes of the same pegs: the holes are blind, 23 mm deep ('depth') in a part 28 mm high ('height'), the part 40 x 40 mm (its mesh's bounds). <https://github.com/isaac-sim/IsaacGymEnvs/blob/aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3/assets/industreal/yaml/industreal_asset_info_pegs.yaml>, <https://github.com/isaac-sim/IsaacGymEnvs/tree/aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3/assets/industreal/mesh/industreal_pegs>
+- <a id="misumi_rgocg"></a>**misumi_rgocg** (datasheet): Misumi, precision rods RGOCG (S45C, g6): the length's tolerance, ±0.3 mm from 31 to 120 mm, and the end chamfer C0.5 for D 3 to 16. <https://in.misumi-ec.com/pdf/fa/2014/p2_307.pdf>
+- <a id="iso286_g6"></a>**iso286_g6** (standard table): Simply Bearings and Misumi, ISO 286 shaft limits: g6 is -4 / -12 µm over 3 to 6 mm, -5 / -14 over 6 to 10, -6 / -17 over 10 to 18 (Factory's tight and loose round pegs are these limits). <https://simplybearings.co.uk/shop/Info-Pages-ISO-Limits/c4746_4779/index.html>, <https://uk.misumi-ec.com/files/images/techblog/1_general-tolerances/tolerance-tables-according-to-ji.pdf>
+- <a id="misumi_ket"></a>**misumi_ket** (datasheet): Misumi, parallel keys KET (JIS B 1301): width B in h9 (4: 0/-0.030, 8: 0/-0.036, 12 and 16: 0/-0.043), thickness H (4: 0/-0.030, 7, 8 and 10: 0/-0.090) and the edge chamfer C (4: 0.16 to 0.25, 8: 0.25 to 0.40, 12 and 16: 0.40 to 0.60); Miki Pulley's excerpt of JIS B 1301 gives the same. <https://mx.misumi-ec.com/en/pdf/fa/2012/p2_0237.pdf>, <https://www.mikipulley.co.jp/EN/Services/Tech_data/tech03.html>
+- <a id="misumi_key_length"></a>**misumi_key_length** (datasheet): Misumi, parallel keys: the length's tolerance, 0 / -0.25 mm from 31 to 50 mm. <https://de.misumi-ec.com/files/images/products/docs/machinekeys.pdf>
 
 ### Numbers that are not physical values
 
@@ -835,7 +896,9 @@ The table is written from `quincaillerie/sources.py`
 - `dowels.PIN_HULL_SIDES, HOLE_SECTORS`: collision resolution: the pin's hull is inside its circle by at most 0.008 % of its radius, the hole's sectors touch its circle.
 - `variation.Sampler.pin (tolerance off)`: a pin with no tolerance drawn takes the middle of m6, a block the middle of its class: neither is made to its nominal size.
 - `batteries.FLOOR_T`: the thickness of the holders' floor: Quincaillerie's own holder design.
-- `batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET, dowels.CONTACT_OFFSET`: the distance at which contacts are generated: a simulation setting.
+- `variation.Sampler.peg (tolerance off)`: a peg with no tolerance drawn takes the middle of each class: g6, h9 and h11, the edge chamfer's range and the length's tolerance.
+- `pegs.PEG_HULL_SIDES, HOLE_SECTORS`: collision resolution: a round peg's hull is inside its circle by at most 0.008 % of its radius, the hole's sectors touch its circle.
+- `batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET, dowels.CONTACT_OFFSET, pegs.CONTACT_OFFSET`: the distance at which contacts are generated: a simulation setting.
 - `fits.SIM_FLOOR_MM`: the least clearance generated, so that the collision pieces can slide: a simulation setting (contract, docs/physics.md).
 - `fasteners.DETAIL, SEG_DEG`: mesh resolution.
 - `materials.MATERIALS`: render appearance (colour, roughness), not a physical property.

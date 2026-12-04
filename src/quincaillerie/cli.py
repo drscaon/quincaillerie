@@ -23,10 +23,17 @@ from .catalog import (
     KINDS,
     LENGTHS,
     METRIC,
+    PEG_HOLE_DEPTH,
+    PEG_HOLE_HEIGHT,
+    PEG_HOLE_SIDE,
+    PEG_LENGTH,
+    PEG_SIZES,
     PIN_LENGTHS,
     PINS,
     PROPERTY_CLASSES,
+    RECT_PEGS,
     RELATED,
+    ROUND_PEGS,
     SIZES,
 )
 from .contract import ENGINES, engine_list
@@ -90,6 +97,17 @@ def cmd_list(args):
         lengths = [x for x in PIN_LENGTHS if lo <= x <= hi]
         print(f"  {d:3d}  {lengths[0]} to {lengths[-1]}, chamfer {p['c']:g}  ISO8734_{d}x{DEFAULT_PIN_LENGTH[d]}")
     print("  hole classes (pin_block):", " ".join(HOLE_CLASSES), f"(default {DEFAULT_HOLE_CLASS})")
+    print(f"NIST task board pegs (Factory sizes, {PEG_LENGTH:g} mm long) and their blind holes (peg, peg_hole):")
+    for d in PEG_SIZES:
+        r = RECT_PEGS[d]
+        print(
+            f"  round_{d:<3d} g6 rod, hole {ROUND_PEGS[d]['hole']:<6g}  "
+            f"rect_{d:<3d} {r['b']} x {r['h']} key steel, hole {r['hole'][0]:g} x {r['hole'][1]:g}"
+        )
+    print(
+        f"  holes {PEG_HOLE_DEPTH:g} mm deep in a block of {PEG_HOLE_SIDE:g} x {PEG_HOLE_SIDE:g}"
+        f" x {PEG_HOLE_HEIGHT:g} mm"
+    )
     print("Cells and holders, formats:")
     for f, c in CELLS.items():
         dims = (
@@ -114,7 +132,7 @@ def cmd_generate(args):
         if not args.key:
             print(
                 "generate: give a size (screw, bolt, cap_screw, nut, washer), a cell format (cell, holder) "
-                "or a pin diameter (pin, pin_block)",
+                "a pin diameter (pin, pin_block) or a peg (peg, peg_hole: round_8, rect_12...)",
                 file=sys.stderr,
             )
             return 2
@@ -208,7 +226,8 @@ def build_parser():
         "key",
         nargs="?",
         help="size (M3..M12, M16, M20) for screw/bolt/cap_screw/nut/washer, "
-        "format (AA, 18650, CR2032...) for cell/holder, diameter (2..20 mm) for pin/pin_block",
+        "format (AA, 18650, CR2032...) for cell/holder, diameter (2..20 mm) for pin/pin_block, "
+        "round_4..16 or rect_4..16 for peg/peg_hole",
     )
     g.add_argument("--length", type=float, help="screw, bolt, cap screw or pin length in mm (default: per size)")
     g.add_argument(
@@ -226,7 +245,7 @@ def build_parser():
         "--with",
         dest="with_",
         metavar="KINDS",
-        help="related elements, comma-separated: nut,washer / holder / cell / pin_block / pin",
+        help="related elements, comma-separated: nut,washer / holder / cell / pin_block / pin / peg_hole / peg",
     )
     g.add_argument("--count", type=int, default=1, help="distinct instances of each part (default 1)")
     g.add_argument(
@@ -258,7 +277,7 @@ def build_parser():
     g.add_argument(
         "--finish",
         choices=FINISHES,
-        help="finish of every part (default: zinc_clear for fasteners, steel_plain for pins and blocks)",
+        help="finish of every part (default: zinc_clear for fasteners, steel_plain for pins, pegs and blocks)",
     )
     g.add_argument("--seed", type=int, default=1)
     g.add_argument("--out", default="output")

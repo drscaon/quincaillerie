@@ -202,6 +202,53 @@ Notes:
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
 | `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
 
+### peg (round)
+
+| Column | Aspect | Drawn as |
+|---|---|---|
+| `variation:shape` | tolerance | always `round` |
+| `variation:diameter_dmm` | tolerance | uniform over the tolerance its standard or datasheet allows ([sources](sources.md)) |
+| `variation:length_dmm` | tolerance | uniform over the tolerance its standard or datasheet allows ([sources](sources.md)) |
+| `variation:defect` | defect | always `none` |
+| `variation:scratches` | wear | 35 %: uniform, 0 to 0.15; 65 %: uniform, 0.2 to 0.8 |
+| `variation:rust` | wear | 85 %: always `0`; 15 %: uniform, 0.2 to 0.9 |
+| `variation:oil` | wear | 85 %: always `0`; 15 %: uniform, 0.4 to 1 |
+| `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
+| `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
+| `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
+| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+
+### peg (rect)
+
+| Column | Aspect | Drawn as |
+|---|---|---|
+| `variation:shape` | tolerance | always `rect` |
+| `variation:width_dmm` | tolerance | uniform over the tolerance its standard or datasheet allows ([sources](sources.md)) |
+| `variation:thickness_dmm` | tolerance | uniform over the tolerance its standard or datasheet allows ([sources](sources.md)) |
+| `variation:edge_chamfer_mm` | tolerance | uniform over the tolerance its standard or datasheet allows ([sources](sources.md)) |
+| `variation:length_dmm` | tolerance | uniform over the tolerance its standard or datasheet allows ([sources](sources.md)) |
+| `variation:defect` | defect | always `none` |
+| `variation:scratches` | wear | 35 %: uniform, 0 to 0.15; 65 %: uniform, 0.2 to 0.8 |
+| `variation:rust` | wear | 85 %: always `0`; 15 %: uniform, 0.2 to 0.9 |
+| `variation:oil` | wear | 85 %: always `0`; 15 %: uniform, 0.4 to 1 |
+| `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
+| `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
+| `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
+| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+
+### peg_hole
+
+| Column | Aspect | Drawn as |
+|---|---|---|
+| `variation:defect` | defect | always `none` |
+| `variation:scratches` | wear | 35 %: uniform, 0 to 0.15; 65 %: uniform, 0.2 to 0.8 |
+| `variation:rust` | wear | 85 %: always `0`; 15 %: uniform, 0.2 to 0.9 |
+| `variation:oil` | wear | 85 %: always `0`; 15 %: uniform, 0.4 to 1 |
+| `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
+| `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
+| `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
+| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+
 ### holder
 
 | Column | Aspect | Drawn as |

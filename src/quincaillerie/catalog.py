@@ -1,5 +1,5 @@
-"""What Quincaillerie can generate: metric fasteners, dowel pins and their blocks, battery cells and their
-holders.
+"""What Quincaillerie can generate: metric fasteners, dowel pins and their blocks, the pegs and holes of
+the NIST task board, battery cells and their holders.
 
 Every physical value here names its source in sources.py (docs/sources.md): fastener dimensions and
 their tolerances from public tables of ISO 4017, ISO 4032 and ISO 7089 (the standards themselves
@@ -385,6 +385,57 @@ def pin_key(key) -> int:
     return int(d)
 
 
+# The pegs and holes of the NIST Assembly Task Board 1, at the sizes NVIDIA's Factory and IndustReal
+# simulate them (their asset tables, docs/sources.md), in mm. A round peg is a ground g6 rod (both
+# ends of Factory's tolerance are g6's limits), chamfered C0.5 at both ends (Misumi RGOCG); a
+# rectangular peg is parallel key steel, width b in h9 and thickness h in h11 (h9 for the square
+# 4 x 4), its long edges chamfered by `c` (the JIS B 1301 key table; Factory's loose pegs are
+# these classes' lower limits), its ends square, as cut. Each hole has one size (Factory's), blind,
+# DEPTH deep in a block of SIDE x SIDE x HEIGHT (IndustReal's insert).
+PEG_SIZES = (4, 8, 12, 16)
+PEG_SHAPES = ("round", "rect")
+ROUND_PEGS = {4: dict(hole=4.1), 8: dict(hole=8.1), 12: dict(hole=12.2), 16: dict(hole=16.5)}
+RECT_PEGS = {
+    4: dict(b=4, h=4, b_tol=0.030, h_tol=0.030, c=(0.16, 0.25), hole=(4.11, 4.11)),
+    8: dict(b=8, h=7, b_tol=0.036, h_tol=0.090, c=(0.25, 0.40), hole=(8.1444, 7.1340)),
+    12: dict(b=12, h=8, b_tol=0.043, h_tol=0.090, c=(0.40, 0.60), hole=(12.1778, 8.1374)),
+    16: dict(b=16, h=10, b_tol=0.043, h_tol=0.090, c=(0.40, 0.60), hole=(16.2182, 10.1576)),
+}
+PEG_G6 = {(3, 6): (-12, -4), (6, 10): (-14, -5), (10, 18): (-17, -6)}  # ISO 286 g6, µm
+PEG_LENGTH = 50.0
+ROUND_PEG_LENGTH_TOL = 0.3  # ± (Misumi RGOCG, 31 to 120 mm)
+RECT_PEG_LENGTH_TOL = (-0.25, 0.0)  # (Misumi parallel keys, 31 to 50 mm)
+ROUND_PEG_CHAMFER = 0.5
+PEG_HOLE_SIDE, PEG_HOLE_HEIGHT, PEG_HOLE_DEPTH = 40.0, 28.0, 23.0
+
+
+def peg_key(key) -> tuple[str, int]:
+    """A peg's shape and size from a part key: "round_8", "rect_12"."""
+    shape, _, size = str(key).partition("_")
+    try:
+        d = int(float(size))
+    except ValueError:
+        d = None
+    if shape not in PEG_SHAPES or d not in PEG_SIZES:
+        keys = ", ".join(f"{s}_{d}" for s in PEG_SHAPES for d in PEG_SIZES)
+        raise ValueError(f"unknown peg {key!r}; expected one of {keys}")
+    return shape, d
+
+
+def round_peg_limits_mm(d: int) -> tuple[float, float]:
+    """(smallest, largest) diameter of a round peg (g6, mm)."""
+    lo, hi = PEG_G6[iso286_step(d)]
+    return d + lo / 1000, d + hi / 1000
+
+
+def peg_hole_mm(key) -> tuple[float, float]:
+    """The hole of a peg (mm): (diameter, diameter) for a round one, (width, thickness) otherwise."""
+    shape, d = peg_key(key)
+    if shape == "round":
+        return ROUND_PEGS[d]["hole"], ROUND_PEGS[d]["hole"]
+    return RECT_PEGS[d]["hole"]
+
+
 # Battery cells. kind: 'cradle' (cylindrical cell in a cradle with a coil spring), 'nine_volt'
 # (PP3 block, keyed terminal block), 'coin' (coin and button cells under a hinged leaf-spring clip).
 # Lengths in mm (L includes the + button), mass in g, F the contact force when seated (N),
@@ -436,9 +487,11 @@ def label_9v_size(c: dict) -> tuple[float, float]:
     return 0.7 * c["L"], c["T"] - 4.0
 
 
-KINDS = ("screw", "bolt", "cap_screw", "nut", "washer", "cell", "holder", "pin", "pin_block")
+KINDS = ("screw", "bolt", "cap_screw", "nut", "washer", "cell", "holder", "pin", "pin_block", "peg", "peg_hole")
 # a dowel pin (ISO 8734) and the block it goes into
 DOWELS = ("pin", "pin_block")
+# a peg of the NIST task board and its hole
+PEGS = ("peg", "peg_hole")
 # the fasteners with an external thread: an ISO 4017 screw (threaded to the head), an ISO 4014 bolt,
 # an ISO 4762 socket head cap screw
 THREADED = ("screw", "bolt", "cap_screw")
@@ -454,6 +507,8 @@ RELATED = {
     "holder": ("cell",),
     "pin": ("pin_block",),
     "pin_block": ("pin",),
+    "peg": ("peg_hole",),
+    "peg_hole": ("peg",),
 }
 
 
@@ -485,6 +540,16 @@ def pin_block_name(d, hole_class: str = DEFAULT_HOLE_CLASS) -> str:
     return f"PinBlock_{pin_key(d)}{hole_class}"
 
 
+def peg_name(key) -> str:
+    shape, d = peg_key(key)
+    return f"NIST_{shape}_peg_{d}"
+
+
+def peg_hole_name(key) -> str:
+    shape, d = peg_key(key)
+    return f"NIST_{shape}_hole_{d}"
+
+
 def asset_name(kind: str, size_or_format: str, length: float | None = None, hole_class: str | None = None) -> str:
     if kind == "screw":
         return screw_name(size_or_format, length or DEFAULT_LENGTH[size_or_format])
@@ -504,4 +569,8 @@ def asset_name(kind: str, size_or_format: str, length: float | None = None, hole
         return pin_name(size_or_format, length or DEFAULT_PIN_LENGTH[pin_key(size_or_format)])
     if kind == "pin_block":
         return pin_block_name(size_or_format, hole_class or DEFAULT_HOLE_CLASS)
+    if kind == "peg":
+        return peg_name(size_or_format)
+    if kind == "peg_hole":
+        return peg_hole_name(size_or_format)
     raise ValueError(f"unknown kind {kind!r}, expected one of {KINDS}")

@@ -12,7 +12,7 @@ import numpy as np
 from pxr import Usd, UsdGeom, UsdPhysics, UsdSemantics
 
 from .batteries import FLOOR_T, holder_design
-from .catalog import BLOCK_SIDE, CELLS, METRIC
+from .catalog import BLOCK_SIDE, CELLS, METRIC, PEG_HOLE_SIDE
 from .contract import set_group
 from .ground import GROUND_MARGIN, ground, physics_scene
 from .usd import NS, create_stage, place, quat_axis_angle
@@ -101,6 +101,10 @@ def footprint(kind, key, length=None):
     if kind == "pin_block":
         side = BLOCK_SIDE * float(key) * MM
         return side * 1.1, side * 1.1
+    if kind == "peg":
+        return 0.02, 0.02
+    if kind == "peg_hole":
+        return PEG_HOLE_SIDE * MM * 1.1, PEG_HOLE_SIDE * MM * 1.1
     if kind in ("screw", "bolt", "cap_screw", "nut", "washer"):
         t = METRIC[key]
         s = max(t["s"], t["washer"][1]) * MM
@@ -185,6 +189,14 @@ def pin_in_hole(pin_file, block_file) -> float:
     tan = np.tan(np.radians(PIN_CHAMFER_DEG))
     # the pin's chamfer rests on the hole's edge, where the entry chamfer ends
     return T - attr(block_file, "holeChamfer") - min(c, (hole / 2 - d / 2 + c * tan) / tan)
+
+
+def peg_in_hole(block_file) -> float:
+    """Height (m) of a peg's lower end standing in its block's blind hole, the block on the floor:
+    on the hole's floor (every peg has clearance)."""
+    st = Usd.Stage.Open(str(block_file))
+    root = st.GetDefaultPrim()
+    return float(root.GetAttribute(f"{NS}:height").Get()) - float(root.GetAttribute(f"{NS}:holeDepth").Get())
 
 
 def save(st):

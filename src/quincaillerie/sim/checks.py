@@ -20,6 +20,10 @@ converts it to MuJoCo with ``mujoco_model.convert`` and simulates it on CPU.
   clearance (zero or more, from the drawn pin and hole) it drops through to the floor, upright;
   with interference it stops at the hole's entry, past its chamfer by at most a quarter of the
   block's thickness (a rigid body cannot be pressed in).
+* peg_in_hole: a NIST peg held 0.5 mm above its block's blind hole, aligned, then released: it drops
+  to the hole's floor (within 0.35 mm), upright (tilt below 2 degrees), centred (0.5 mm). A
+  rectangular peg also keeps its yaw within the hole's play; turned by 10 degrees, it cannot enter
+  and rests on the block's top.
 * screwing (optional, slow): a nut turned on a fixed screw advances one pitch per turn within 5 %.
 """
 
@@ -48,7 +52,7 @@ from ..scenes import (
     seated_overrides,
     under_head,
 )
-from ..usd import place, q2m, qmul
+from ..usd import place, q2m, qmul, quat_axis_angle
 from .mujoco_model import convert, scene
 
 MM = 1e-3
@@ -100,6 +104,8 @@ def _threaded(items):
 
 # ------------------------------------------------------------------ test scenes
 PIN_PAIRS = 8  # pin-in-block scenes per diameter, at most
+PEG_PAIRS = 4  # peg-in-hole scenes per peg, at most
+PEG_TURNED_DEG = 10.0  # the yaw of a rectangular peg that cannot enter its hole
 
 
 def build_test_scenes(set_dir, pairs=2):
@@ -165,6 +171,32 @@ def build_test_scenes(set_dir, pairs=2):
                 clearance=(ba["attrs"]["holeDiameter"] - pa["attrs"]["diameter"]) / 2,
             )
             out.append((tag, "pin_in_block", save(st), info))
+    pegs = sorted({(a["attrs"]["shape"], a["key"]) for a in inv.values() if a["kind"] == "peg"})
+    for shape, d in pegs:
+        ps = [(n, a) for n, a in inv.items() if a["kind"] == "peg" and (a["attrs"]["shape"], a["key"]) == (shape, d)]
+        hs = [
+            (n, a) for n, a in inv.items() if a["kind"] == "peg_hole" and (a["attrs"]["shape"], a["key"]) == (shape, d)
+        ]
+        pairs = [(p, h, 0.0) for p in ps for h in hs][:PEG_PAIRS]
+        if shape == "rect" and pairs:  # turned, it does not fit
+            pairs.append((pairs[0][0], pairs[0][1], PEG_TURNED_DEG))
+        for (pn, pa), (hn, ha), yaw in pairs:
+            tag = f"peg_in_hole_{pn}_{hn.removeprefix('NIST_')}" + (f"_turned{yaw:g}" if yaw else "")
+            st = new(tag)
+            H = ha["attrs"]["height"]
+            add_ref(st, "block", ha["file"], (0, 0, 0))
+            q = quat_axis_angle((0, 0, 1), np.radians(yaw))
+            add_ref(st, "peg", pa["file"], (0, 0, H + 0.5 * MM), q)  # 0.5 mm above the hole's entry
+            info = dict(peg=pn, block=hn, shape=shape, height=H, floor=H - ha["attrs"]["holeDepth"], yaw=yaw)
+            if shape == "round":
+                info["clearance"] = (ha["attrs"]["holeDiameter"] - pa["attrs"]["diameter"]) / 2
+            else:
+                gw = ha["attrs"]["holeWidth"] - pa["attrs"]["width"]
+                gt = ha["attrs"]["holeThickness"] - pa["attrs"]["thickness"]
+                info["clearance"] = min(gw, gt) / 2
+                # the yaw the hole lets a centred peg take: its corner reaches the wall first
+                info["play_deg"] = float(np.degrees(min(gw / pa["attrs"]["thickness"], gt / pa["attrs"]["width"])))
+            out.append((tag, "peg_in_hole", save(st), info))
     for fmt in CELLS:
         holders = [(n, a) for n, a in inv.items() if a["kind"] == "holder" and a["key"] == fmt]
         # sound cells: a dent or a corrosion crust is in the colliders and changes how a cell seats
@@ -260,7 +292,7 @@ def check_scene(name, kind, path, info):
     init = initial_positions(st)
     fast = kind == "nut_on_screw" or (kind == "drop" and info["part"].startswith("ISO"))
     dt = 1e-4 if fast else 5e-4
-    T = {"drop": 1.5, "nut_on_screw": 1.0, "holder": 1.0, "seated": 1.0, "pin_in_block": 1.0}[kind]
+    T = {"drop": 1.5, "nut_on_screw": 1.0, "holder": 1.0, "seated": 1.0, "pin_in_block": 1.0, "peg_in_hole": 1.0}[kind]
     if kind == "drop" and fast:
         T = 1.2
     r = run_mujoco(path, T, dt)
@@ -308,6 +340,25 @@ def check_scene(name, kind, path, info):
             ok = T - c - 0.25 * T < low < T + 0.05 and tilt < 2.0
             msg = f"interference {gap:+.1f} µm: pin stopped {T - low:.3f} mm into the hole (chamfer {c:g} mm)"
         return ok and off < 0.5, msg, r["wall"]
+    if kind == "peg_in_hole":
+        pp, qp = r["final"]["peg"]
+        pb, qb = r["final"]["block"]
+        low = ((pts["peg"] @ q2m(qp).T) + pp)[:, 2].min() / MM
+        R = q2m(qb).T @ q2m(qp)  # the peg in the block's frame
+        tilt = np.degrees(np.arccos(np.clip(R[2, 2], -1, 1)))
+        yaw = np.degrees(np.arctan2(R[1, 0], R[0, 0]))
+        off = np.hypot(*(pp - pb)[:2]) / MM
+        H, F, gap = info["height"] / MM, info["floor"] / MM, info["clearance"] / MM * 1000
+        if info["yaw"]:
+            ok = abs(low - H) < 0.35 and tilt < 2.0
+            msg = f"turned {info['yaw']:g}°: peg stayed on the block's top, its end {low - H:+.3f} mm from it"
+            return ok, msg, r["wall"]
+        ok = abs(low - F) < 0.35 and tilt < 2.0 and off < 0.5
+        msg = f"clearance {gap:.0f} µm: peg went in, its end {low - F:+.3f} mm from the hole's floor, tilt {tilt:.2f}°"
+        if info["shape"] == "rect":
+            ok = ok and abs(yaw) <= info["play_deg"] + 0.05
+            msg += f", yaw {yaw:+.2f}° (play {info['play_deg']:.2f}°)"
+        return ok, msg, r["wall"]
     if kind == "holder":
         mover = "spring_plate" if "spring_plate" in r["final"] else "clip"
         pb, qb = r["final"]["base"]
