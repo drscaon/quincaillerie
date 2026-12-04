@@ -183,7 +183,8 @@ def pin_in_hole(pin_file, block_file) -> float:
     if hole >= d:
         return 0.0
     tan = np.tan(np.radians(PIN_CHAMFER_DEG))
-    return T - min(c, (hole / 2 - d / 2 + c * tan) / tan)
+    # the pin's chamfer rests on the hole's edge, where the entry chamfer ends
+    return T - attr(block_file, "holeChamfer") - min(c, (hole / 2 - d / 2 + c * tan) / tan)
 
 
 def save(st):

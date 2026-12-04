@@ -37,6 +37,7 @@ from .catalog import (
     DEFAULT_BOLT_LENGTH,
     DEFAULT_LENGTH,
     DEFAULT_PIN_LENGTH,
+    HOLE_CHAMFER_MM,
     METRIC,
     THREADED,
     TOLERANCES,
@@ -254,6 +255,7 @@ class BlockVariation:
 
     hole_class: str = ""
     hole_dmm: float = 0.0  # change of the hole diameter from the nominal size (mm)
+    hole_chamfer_mm: float = 0.3  # the hole's 45 degree entry chamfer (mm)
     defect: str = "none"
     rust: float = 0.0
     oil: float = 0.0
@@ -416,6 +418,8 @@ class Sampler:
         r = self.rng("tolerance", "pin_block")
         u = r.uniform(0.0, 1.0) if self.on("tolerance") else 0.5
         v.hole_dmm = float(lo + u * (hi - lo))
+        lo, hi = HOLE_CHAMFER_MM
+        v.hole_chamfer_mm = float(lo + r.uniform(0.0, 1.0) * (hi - lo)) if self.on("tolerance") else (lo + hi) / 2
         return self._surface(v, "pin_block", finish)
 
     # ------------------------------------------------------------------ cells and holders

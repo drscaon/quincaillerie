@@ -270,19 +270,20 @@ def length_tolerance(length_mm: float) -> float:
 # Dowel pins, ISO 8734 (parallel pins of hardened steel and martensitic stainless steel, nominal
 # diameter in m6), d from 2 to 20 mm (the standard also has 1, 1.5 and 2.5 mm), in mm: the chamfer c
 # at the leading end (the tables give it as approximate, "c ≈") and the shortest and longest
-# commercial nominal lengths. The other end is crowned, radius about d (DIN 6325, which ISO 8734
-# replaced); the chamfer is cut at 15 degrees to the axis.
+# commercial nominal lengths. The other end is crowned: radius about d, over an axial length `crown`
+# (DIN 6325, which ISO 8734 replaced: ISO 8734's own crown is not in a public table). The chamfer is
+# cut at 15 degrees to the axis.
 PINS = {
-    2: dict(c=0.35, lengths=(5, 20)),
-    3: dict(c=0.5, lengths=(8, 30)),
-    4: dict(c=0.63, lengths=(10, 40)),
-    5: dict(c=0.8, lengths=(12, 50)),
-    6: dict(c=1.2, lengths=(14, 60)),
-    8: dict(c=1.6, lengths=(18, 80)),
-    10: dict(c=2.0, lengths=(22, 100)),
-    12: dict(c=2.5, lengths=(26, 100)),
-    16: dict(c=3.0, lengths=(40, 100)),
-    20: dict(c=3.5, lengths=(50, 100)),
+    2: dict(c=0.35, crown=0.18, lengths=(5, 20)),
+    3: dict(c=0.5, crown=0.3, lengths=(8, 30)),
+    4: dict(c=0.63, crown=0.4, lengths=(10, 40)),
+    5: dict(c=0.8, crown=0.5, lengths=(12, 50)),
+    6: dict(c=1.2, crown=0.6, lengths=(14, 60)),
+    8: dict(c=1.6, crown=0.8, lengths=(18, 80)),
+    10: dict(c=2.0, crown=1, lengths=(22, 100)),
+    12: dict(c=2.5, crown=1.3, lengths=(26, 100)),
+    16: dict(c=3.0, crown=1.7, lengths=(40, 100)),
+    20: dict(c=3.5, crown=2, lengths=(50, 100)),
 }
 PIN_DIAMETERS = tuple(PINS)
 PIN_CHAMFER_DEG = 15.0
@@ -337,6 +338,8 @@ HOLE_LIMITS = {
 }
 HOLE_CLASSES = tuple(HOLE_LIMITS)
 DEFAULT_HOLE_CLASS = "F8"
+# the 45 degree chamfer at the entry of a block's hole (mm): dowel hole design guides, not a standard
+HOLE_CHAMFER_MM = (0.2, 0.4)
 # the block a pin goes into: a steel square of 4 d, 1.5 d thick, with one reamed through hole (a
 # choice, see sources.NOT_PHYSICAL): a pin of the default length stands half in it, on the floor
 BLOCK_SIDE = 4.0

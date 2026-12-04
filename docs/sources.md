@@ -666,36 +666,48 @@ The table is written from `quincaillerie/sources.py`
 | `fits.DIAMETER_STEPS.11.2-22.4` | 22.4 | mm |  | [iso965](#iso965) |
 | `fits.DIAMETER_STEPS.22.4-45.0` | 45 | mm |  | [iso965](#iso965) |
 | `PINS.2.c` | 0.35 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.2.crown` | 0.18 | mm |  | [din6325_crown](#din6325_crown) |
 | `PINS.2.lengths.min` | 5 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.2.lengths.max` | 20 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.3.c` | 0.5 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.3.crown` | 0.3 | mm |  | [din6325_crown](#din6325_crown) |
 | `PINS.3.lengths.min` | 8 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.3.lengths.max` | 30 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.4.c` | 0.63 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.4.crown` | 0.4 | mm |  | [din6325_crown](#din6325_crown) |
 | `PINS.4.lengths.min` | 10 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.4.lengths.max` | 40 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.5.c` | 0.8 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.5.crown` | 0.5 | mm |  | [din6325_crown](#din6325_crown) |
 | `PINS.5.lengths.min` | 12 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.5.lengths.max` | 50 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.6.c` | 1.2 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.6.crown` | 0.6 | mm |  | [din6325_crown](#din6325_crown) |
 | `PINS.6.lengths.min` | 14 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.6.lengths.max` | 60 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.8.c` | 1.6 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.8.crown` | 0.8 | mm |  | [din6325_crown](#din6325_crown) |
 | `PINS.8.lengths.min` | 18 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.8.lengths.max` | 80 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.10.c` | 2 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.10.crown` | 1 | mm |  | [din6325_crown](#din6325_crown) |
 | `PINS.10.lengths.min` | 22 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.10.lengths.max` | 100 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.12.c` | 2.5 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.12.crown` | 1.3 | mm |  | [din6325_crown](#din6325_crown) |
 | `PINS.12.lengths.min` | 26 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.12.lengths.max` | 100 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.16.c` | 3 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.16.crown` | 1.7 | mm |  | [din6325_crown](#din6325_crown) |
 | `PINS.16.lengths.min` | 40 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.16.lengths.max` | 100 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.20.c` | 3.5 | mm |  | [iso8734_ita](#iso8734_ita) |
+| `PINS.20.crown` | 2 | mm |  | [din6325_crown](#din6325_crown) |
 | `PINS.20.lengths.min` | 50 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PINS.20.lengths.max` | 100 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PIN_CHAMFER_DEG` | 15 | ° |  | [pin_chamfer](#pin_chamfer) |
+| `HOLE_CHAMFER_MM.min` | 0.2 | mm |  | [hole_chamfer](#hole_chamfer) |
+| `HOLE_CHAMFER_MM.max` | 0.4 | mm |  | [hole_chamfer](#hole_chamfer) |
 | `dowels.crown_radius / d` | 1 |  |  | [din6325](#din6325) |
 | `PIN_LENGTHS.3` | 3 | mm |  | [iso8734_ita](#iso8734_ita) |
 | `PIN_LENGTHS.4` | 4 | mm |  | [iso8734_ita](#iso8734_ita) |
@@ -807,6 +819,8 @@ The table is written from `quincaillerie/sources.py`
 - <a id="iso8734_ita"></a>**iso8734_ita** (standard table): ITA Fasteners, solid dowel pins, table according to ISO 8734: c per diameter, the nominal lengths with their limits, and which lengths each diameter is made in. <https://itafasteners.com/products-pins-solid-dowel.php>
 - <a id="iso8734_ee"></a>**iso8734_ee** (standard table): Engineers Edge, ISO metric dowel pins per DIN EN ISO 8734: c per diameter and the length limits (±0.25 mm to 10 mm, ±0.5 mm to 50 mm, ±0.75 mm to 100 mm). Its m6 column prints +0.009 for d up to 3 mm and +0.021 for 16 mm, where ISO 286's m6 is +0.008 and +0.018 (Bossard, Fuller): the m6 values come from the ISO 286 tables. <https://www.engineersedge.com/hardware/iso_metric_dowel_pins_13805.htm>
 - <a id="din6325"></a>**din6325** (standard table): OPAC and Fuller Fasteners, DIN 6325 (the German standard ISO 8734 replaced): the crowned end's radius r, about d, and the m6 limits per diameter (e.g. 6.004 to 6.012 mm). <https://www.opac.net/en/producto-165-din-6325>, <https://fullerfasteners.com/tech/din-6325-specifications-parallel-pins-with-round-end/>
+- <a id="din6325_crown"></a>**din6325_crown** (datasheet): RS Components, steel parallel dowel pin to DIN 6325 (its 'crown' A), and Brighton-Best, metric DIN 6325 dowel pins (its Z2): the axial length of the crowned end per diameter, about d / 10 (6 mm: 0.6), the two tables alike; ITA Fasteners' legend names it the length of the round end. ISO 8734's own figure is not in a public table. <https://docs.rs-online.com/86e5/0900766b8145c44b.pdf>, <https://www.brightonbest.com/download/pds/PDS_Metric_DIN_6325_Hardened_and_Ground_Dowel_Pins.pdf>
+- <a id="hole_chamfer"></a>**hole_chamfer** (handbook): Dowel hole design guides: a 0.2 to 0.4 mm chamfer at the entry of the receiving hole (Sentao), a 45 degree chamfer of 0.010 to 0.020 in (0.25 to 0.51 mm) so the pin starts straight (Somi). Design practice, not a standard: the block itself is Quincaillerie's own design. <https://sentaogroup.com/industrial-pins-and-dowel-pins-the-complete-guide-to-precision-positioning-components-in-modern-manufacturing/>, <https://www.somicustomparts.com/blog/How-to-Specify-O-Ring-Grooves-Keyways-and-Dowel-Pins-in-CNC-Drawings_b29870>
 - <a id="pin_chamfer"></a>**pin_chamfer** (datasheet): Pinstructure, ISO 8734 hardened dowel pins: 15 degree chamfers, m6 tolerance band per diameter step. <https://www.pinstructure.com/ProductGrp/ISO8734-C1_Stainless_Hardened_Dowel_Pins>
 - <a id="iso286_bossard"></a>**iso286_bossard** (standard table): Bossard, technical information F-082, ISO 286 tolerance fields: m6 (shafts), F8, H7 (holes) per diameter step. <https://www.bossard.com/-/media/bossard-group/website/documents/technical-resources/en/f-082-en.pdf>
 - <a id="iso286_b42"></a>**iso286_b42** (standard table): ANSI B4.2 (the metric limits and fits of ISO 286), preferred shaft basis fits, table 14: the F8, G7 and H7 hole limits at 2, 3, 4, 5, 6, 8, 10, 12, 16 and 20 mm. G7's lower deviation also follows ISO 286's formula for G, 2.5 D^0.34 µm, from 3 mm up. <https://faculty.ksu.edu.sa/sites/default/files/2_-_n7h6_ansi_b4_2_fit.pdf>

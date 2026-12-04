@@ -212,6 +212,10 @@ H7 is the seat a dowel pin is pressed into; F8 is the class to use when the
 pin must go in by hand. Real production runs cluster around the middle of
 their band, which makes interference with G7 rarer than the table says.
 
+The hole's entry has a 45° chamfer, drawn across 0.2 to 0.4 mm (dowel hole
+design guides), so a pin with interference stops where that chamfer ends,
+0.2 to 0.4 mm below the block's top.
+
 The collision keeps the micrometres. The pin is one convex hull of 256 sides
 on its drawn circle (inside it by at most 0.008 % of the radius). The block
 is 24 convex sectors around the hole, each with one flat inner face touching

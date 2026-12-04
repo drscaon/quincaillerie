@@ -37,8 +37,8 @@ Part of the [Quincaillerie](../README.md) documentation.
 | Hex head bolt, ISO 4014 (plain shank under the head) | M3 to M12, M16, M20, the lengths of each size's table (M3: 20 to 30 mm, M20: 80 to 120 mm) | M3×25: 1.56 · M8×50: 23.4 · M12×70: 71.9 · M16×90: 168 | plain shank + core + head + bearing face + fillet + thread pieces over the threaded part |
 | Hex nut, ISO 4032 | M3 to M12, M16, M20 | M3: 0.38 · M8: 5.55 · M12: 15.7 · M16: 37.7 · M20: 71.8 | ≈ 200 pieces (ridge + ring sectors) |
 | Plain washer, ISO 7089 | M3 to M12, M16, M20 | M3: 0.12 · M8: 1.81 · M12: 6.19 · M20: 17.0 | 24 ring sectors, their inner faces on the bore's circle |
-| Dowel pin, ISO 8734 (hardened, m6; chamfered end, crowned end) | 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 mm, the lengths of each diameter's table (2 mm: 5 to 20, 20 mm: 50 to 100); default 3 × d | 2×6: 0.14 · 6×18: 3.89 · 10×30: 18.0 · 20×60: 144 | one convex hull of its drawn size |
-| Pin block (4 d square, 1.5 d thick, one reamed through hole, H7, G7 or F8) | the same diameters | 2: 1.4 · 6: 38.7 · 10: 179 · 20: 1433 | 24 ring sectors, their inner faces on the hole's circle |
+| Dowel pin, ISO 8734 (hardened, m6; chamfered end, crowned end of radius d over about d / 10, DIN 6325) | 2, 3, 4, 5, 6, 8, 10, 12, 16, 20 mm, the lengths of each diameter's table (2 mm: 5 to 20, 20 mm: 50 to 100); default 3 × d | 2×6: 0.14 · 6×18: 3.89 · 10×30: 18.0 · 20×60: 144 | one convex hull of its drawn size |
+| Pin block (4 d square, 1.5 d thick, one reamed through hole, H7, G7 or F8, with a 45° entry chamfer of 0.2 to 0.4 mm) | the same diameters | 2: 1.4 · 6: 38.7 · 10: 179 · 20: 1433 | 24 ring sectors, their inner faces on the hole's circle |
 | Cylindrical cell + cradle | AAA, AA, C, D, CR123A, 18650, 21700 | 11.5 to 139 (typical, [sources](sources.md)) | can + button cylinders; holder: boxes, spring plate on a prismatic joint |
 | 9 V block + keyed holder | 9V (6LR61) | 45.6 | box + two snap cylinders; terminal slots sized to the snaps |
 | Coin / button cell + clip | CR2032, LR44 | 3.0, 1.9 | can + cap cylinders; clip on a revolute joint |

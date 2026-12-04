@@ -44,8 +44,10 @@ Part of the [Quincaillerie](../README.md) documentation.
   hole's entry, and Bullet (Blender) resolves the fit to about a micrometre
   only: a pin with interference may go in there, and `blender-test` judges
   only the pairs with at least 1 µm of clearance. The block is
-  Quincaillerie's own design (4 d square, 1.5 d thick, a through hole without
-  an entry chamfer), not a standard part; the pin's chamfer (`c ≈` in the
+  Quincaillerie's own design (4 d square, 1.5 d thick, a through hole with a
+  45° entry chamfer from design guides), not a standard part; the pin's
+  crowned end follows DIN 6325, whose numbers are public, where ISO 8734's are
+  not; the pin's chamfer (`c ≈` in the
   tables) is not varied, and pins have no defects yet. ISO 2338 (unhardened,
   h8) pins are not made.
 - **Simplified holders.** Generic designs (ABS boxes, a flat spring plate),

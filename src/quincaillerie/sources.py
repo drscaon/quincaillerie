@@ -23,6 +23,7 @@ from .catalog import (
     CAP_SCREW,
     CELL_MIN,
     CELLS,
+    HOLE_CHAMFER_MM,
     HOLE_LIMITS,
     LENGTH_TOLERANCE,
     LENGTHS,
@@ -265,6 +266,27 @@ SOURCES = {
             "https://fullerfasteners.com/tech/din-6325-specifications-parallel-pins-with-round-end/",
         ),
     ),
+    "din6325_crown": Source(
+        "datasheet",
+        "RS Components, steel parallel dowel pin to DIN 6325 (its 'crown' A), and Brighton-Best, metric DIN 6325 "
+        "dowel pins (its Z2): the axial length of the crowned end per diameter, about d / 10 (6 mm: 0.6), the two "
+        "tables alike; ITA Fasteners' legend names it the length of the round end. ISO 8734's own figure is not "
+        "in a public table",
+        (
+            "https://docs.rs-online.com/86e5/0900766b8145c44b.pdf",
+            "https://www.brightonbest.com/download/pds/PDS_Metric_DIN_6325_Hardened_and_Ground_Dowel_Pins.pdf",
+        ),
+    ),
+    "hole_chamfer": Source(
+        "handbook",
+        "Dowel hole design guides: a 0.2 to 0.4 mm chamfer at the entry of the receiving hole (Sentao), a 45 degree "
+        "chamfer of 0.010 to 0.020 in (0.25 to 0.51 mm) so the pin starts straight (Somi). Design practice, not a "
+        "standard: the block itself is Quincaillerie's own design",
+        (
+            "https://sentaogroup.com/industrial-pins-and-dowel-pins-the-complete-guide-to-precision-positioning-components-in-modern-manufacturing/",
+            "https://www.somicustomparts.com/blog/How-to-Specify-O-Ring-Grooves-Keyways-and-Dowel-Pins-in-CNC-Drawings_b29870",
+        ),
+    ),
     "pin_chamfer": Source(
         "datasheet",
         "Pinstructure, ISO 8734 hardened dowel pins: 15 degree chamfers, m6 tolerance band per diameter step",
@@ -427,10 +449,13 @@ def _dowels() -> list[Value]:
     for d, p in PINS.items():
         out += [
             Value(f"PINS.{d}.c", p["c"], "mm", "iso8734_ita"),
+            Value(f"PINS.{d}.crown", p["crown"], "mm", "din6325_crown"),
             Value(f"PINS.{d}.lengths.min", p["lengths"][0], "mm", "iso8734_ita"),
             Value(f"PINS.{d}.lengths.max", p["lengths"][1], "mm", "iso8734_ita"),
         ]
     out.append(Value("PIN_CHAMFER_DEG", PIN_CHAMFER_DEG, "°", "pin_chamfer"))
+    out.append(Value("HOLE_CHAMFER_MM.min", HOLE_CHAMFER_MM[0], "mm", "hole_chamfer"))
+    out.append(Value("HOLE_CHAMFER_MM.max", HOLE_CHAMFER_MM[1], "mm", "hole_chamfer"))
     out.append(Value("dowels.crown_radius / d", 1.0, "", "din6325"))
     out += [Value(f"PIN_LENGTHS.{length}", length, "mm", "iso8734_ita") for length in PIN_LENGTHS]
     out += [Value(f"PIN_LENGTH_TOLERANCE.{longest}", tol, "mm", "iso8734_ee") for longest, tol in PIN_LENGTH_TOLERANCE]
