@@ -59,6 +59,13 @@ forces are typical orders of magnitude. The labels on the cells are generic
 *Dowel pins (ISO 8734) of 3, 5, 8, 12 and 20 mm, each standing in its block's
 F8 hole, half inside, and the same pins lying in front, rendered in Blender.*
 
+![NIST task board pegs: round pegs of 4, 8, 12 and 16 mm at the back and rectangular pegs in the middle row, each standing in its blind hole (black oxide blocks), the same eight pegs lying in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/pegs.jpg)
+
+*The NIST task board pegs: round pegs of 4, 8, 12 and 16 mm at the back and
+rectangular pegs of 4 x 4, 8 x 7, 12 x 8 and 16 x 10 mm in the middle row,
+each standing on the floor of its blind hole, 23 mm deep, and the same pegs
+lying in front, rendered in Blender.*
+
 ![Cells and their holders, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/cells.jpg)
 
 *Every cell format, and AA, 18650, 9 V and CR2032 cells seated in their

@@ -1,10 +1,10 @@
-"""Build the README images: logo, fastener, dowel pin and cell renders, GitHub social preview.
+"""Build the README images: logo, fastener, dowel pin, NIST peg and cell renders, GitHub social preview.
 
 Development tool, not part of the package. Needs the dev extras, MuJoCo (loose parts are dropped in
 MuJoCo so that they rest as they would), cairosvg for the logo PNG, and Blender as a Python module
 (`pip install bpy`, Python 3.13) for the Cycles renders:
 
-    python scripts/readme_images.py [--samples 128] [--out docs/images] [--only fasteners,dowels,cells,social]
+    python scripts/readme_images.py [--samples 128] [--out docs/images] [--only fasteners,dowels,pegs,cells,social]
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import numpy as np
 from quincaillerie import catalog_parts, generate
 from quincaillerie.catalog import CELLS, DEFAULT_HOLE_CLASS, DEFAULT_PIN_LENGTH, METRIC, SIZES
 from quincaillerie.materials import FINISHES
-from quincaillerie.scenes import add_ref, new_scene, origin_for, pin_in_hole, place_seated, save
+from quincaillerie.scenes import add_ref, new_scene, origin_for, peg_in_hole, pin_in_hole, place_seated, save
 from quincaillerie.usd import place, qmul, quat_axis_angle
 
 HERE = Path(__file__).resolve().parent
@@ -128,6 +128,30 @@ def dowels_scene(assets, path):
     save(loose)
     settle(path.with_name("loose_pins.usda"))
     st.GetRootLayer().subLayerPaths.append("./loose_pins.usda")
+    return save(st)
+
+
+def pegs_scene(assets, path):
+    """The NIST task board pegs: at the back the round ones standing in their blocks, in the middle
+    row the rectangular ones; in front, the same pegs lying."""
+    loose = new_scene(path.with_name("loose_pegs.usda"))
+    st = new_scene(path)
+    side, gap = 0.040, 0.012
+    for row, (shape, y) in enumerate((("round", 0.105), ("rect", 0.045))):
+        for i, d in enumerate((4, 8, 12, 16)):
+            x = -1.5 * (side + gap) + i * (side + gap)
+            block = assets / f"NIST_{shape}_hole_{d}.usda"
+            peg = assets / f"NIST_{shape}_peg_{d}.usda"
+            yaw = quat_axis_angle((0, 0, 1), 0.08 * ((i + row) % 3) - 0.08)
+            add_ref(st, f"block_{shape}_{d}", block, (x, y, 0), yaw, "black_oxide")
+            add_ref(st, f"peg_{shape}_{d}", peg, (x, y, peg_in_hole(block)), yaw, "steel_plain")
+            k = 2 * i + row
+            lie = qmul(quat_axis_angle((0, 0, 1), 1.35 + 0.05 * (k % 3)), quat_axis_angle((0, 1, 0), np.pi / 2))
+            fin = ("steel_plain", "stainless_a2")[k % 2]
+            add_ref(loose, f"lpeg_{shape}_{d}", peg, (-0.091 + 0.026 * k, -0.035, 0.012), lie, fin)
+    save(loose)
+    settle(path.with_name("loose_pegs.usda"))
+    st.GetRootLayer().subLayerPaths.append("./loose_pegs.usda")
     return save(st)
 
 
@@ -390,7 +414,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--samples", type=int, default=128)
     ap.add_argument("--out", default="docs/images")
-    ap.add_argument("--only", default="logo,fasteners,dowels,cells,variation,social")
+    ap.add_argument("--only", default="logo,fasteners,dowels,pegs,cells,variation,social")
     args = ap.parse_args(argv)
     out = Path(args.out)
     only = args.only.split(",")
@@ -415,6 +439,11 @@ def main(argv=None):
             sc = dowels_scene(assets, tmp / "catalog" / "dowels.usda")
             blender(
                 sc, out / "dowels.jpg.png", (1600, 900), (0.01, -0.32, 0.19, 0.01, 0.004, 0.012), 44, 0, args.samples
+            )
+        if "pegs" in only:
+            sc = pegs_scene(assets, tmp / "catalog" / "pegs.usda")
+            blender(
+                sc, out / "pegs.jpg.png", (1600, 900), (0.0, -0.26, 0.30, 0.0, 0.045, 0.0), 41, 16, args.samples
             )
         if "cells" in only:
             sc = cells_scene(assets, tmp / "catalog" / "cells.usda")
@@ -450,7 +479,7 @@ def main(argv=None):
         for png in (out / "variants").glob("*.jpg.png") if (out / "variants").exists() else ():
             Image.open(png).convert("RGB").save(png.with_suffix(""), quality=90)
             png.unlink()
-        for name in ("fasteners", "dowels", "cells", "variation"):
+        for name in ("fasteners", "dowels", "pegs", "cells", "variation"):
             png = out / f"{name}.jpg.png"
             if png.exists():
                 Image.open(png).convert("RGB").save(out / f"{name}.jpg", quality=90)

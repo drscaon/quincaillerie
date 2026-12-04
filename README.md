@@ -139,6 +139,8 @@ All three are rendered in Blender (Cycles) from the generated OpenUSD files:
   drawn in their classes: a g6 rod chamfered C0.5, parallel key steel (h9 x
   h11) with chamfered edges. In MuJoCo and Blender every peg drops to its
   hole's floor, and a rectangular peg turned by 10° stays on top.
+
+  ![NIST task board pegs: round pegs of 4, 8, 12 and 16 mm at the back and rectangular pegs in the middle row, each standing in its blind hole (black oxide blocks), the same eight pegs lying in front, rendered in Blender](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/pegs.jpg)
 - **Cells and holders**: AAA, AA, C, D, CR123A, 18650, 21700 in cradles with
   a coil spring; the 9 V block in a holder whose terminal slots are keyed;
   CR2032 and LR44 under a hinged leaf-spring clip. The spring stiffness and
