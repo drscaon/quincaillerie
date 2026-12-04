@@ -212,7 +212,7 @@ quincaillerie generate bolt M10 --length 60 --with nut      # ISO 4014: plain sh
 quincaillerie generate cap_screw M6 --property-class 10.9   # ISO 4762, hex socket, 6g thread
 quincaillerie generate nut M10 --nominal                    # the reference part
 quincaillerie generate holder 9V --with cell --no-physics   # visuals only
-quincaillerie generate all --nominal                        # the whole catalogue (65 assets)
+quincaillerie generate all --nominal                        # the whole catalogue (101 assets)
 quincaillerie sim-test output/ISO4017_M8x30 --defects       # MuJoCo checks (+ crushed threads jam)
 quincaillerie blender-test output/catalog                   # the same in Blender
 quincaillerie blender-addon                                 # quincaillerie_physics.zip
