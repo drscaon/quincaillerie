@@ -65,7 +65,7 @@ rendered with Cycles.*
 <!-- carousel: start -->
 | | |
 |---|---|
-| ![Ten drawn instances of an M10 cap screw, nut and washer, eight AA cells and three 9V blocks: each part a distinct file, with its own wear, defects and, invisible here, its own thread fit, density, friction and spring](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variation.jpg) | ![Rust 0, 0.3, 0.6 and 0.9 (left to right) on clear zinc, yellow zinc, black oxide and plain steel (top to bottom): stainless and brass never rust](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variants/rust.jpg) |
+| ![Ten drawn instances of an M10 cap screw, nut and washer, eight AA cells, three 9V blocks, two NIST task board pegs and a dowel pin in their blocks, and six dowel pins: each part a distinct file, with its own wear, defects and, invisible here, its own fit, density, friction and spring](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variation.jpg) | ![Rust 0, 0.3, 0.6 and 0.9 (left to right) on clear zinc, yellow zinc, black oxide and plain steel (top to bottom): stainless and brass never rust](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variants/rust.jpg) |
 | ![The five wear states, new, used, oily, dirty and rusty (left to right), on stainless (back) and clear zinc (front) cap screws and nuts: the same draws, but stainless does not rust](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variants/wear.jpg) | ![AA cells, label wear and grime from none to the most drawn: scuffs, fading and dirt on the printed wrapper](https://raw.githubusercontent.com/drscaon/quincaillerie/main/docs/images/variants/labels.jpg) |
 <!-- carousel: end -->
 

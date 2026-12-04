@@ -252,7 +252,9 @@ def showcase_scene(assets, path):
 
 
 def variation_scene(tmp, path, seed=4):
-    """Ten drawn instances of an M10 cap screw, nut and washer, eight AA cells and three 9V blocks."""
+    """Ten drawn instances of an M10 cap screw, nut and washer, eight AA cells, three 9V blocks, and
+    at the right the newest parts: NIST task board pegs standing in their holes, a dowel pin in
+    its block, and loose dowel pins, all drawn too."""
     from quincaillerie import resolve
 
     a = generate(
@@ -271,15 +273,15 @@ def variation_scene(tmp, path, seed=4):
     for i in range(10):
         y = -0.09 + 0.02 * i
         q = qmul(quat_axis_angle((0, 0, 1), 0.08 * (i - 5)), quat_axis_angle((0, 1, 0), np.pi / 2))
-        lay(st, f"s{i}", A / f"ISO4762_M10x35_{i:03d}.usdc", (-0.075, y, 0.0085), q)
-        lay(st, f"n{i}", A / f"ISO4032_M10_{i:03d}.usdc", (-0.025, y, 0), quat_axis_angle((0, 0, 1), 0.4 * i))
-        lay(st, f"w{i}", A / f"ISO7089_M10_{i:03d}.usda", (0.003, y, 0), (1, 0, 0, 0))
+        lay(st, f"s{i}", A / f"ISO4762_M10x35_{i:03d}.usdc", (-0.095, y, 0.0085), q)
+        lay(st, f"n{i}", A / f"ISO4032_M10_{i:03d}.usdc", (-0.022, y, 0), quat_axis_angle((0, 0, 1), 0.4 * i))
+        lay(st, f"w{i}", A / f"ISO7089_M10_{i:03d}.usda", (0.012, y, 0), (1, 0, 0, 0))
     for i in range(8):
         lay(
             st,
             f"c{i}",
             Path(c.out_dir) / "assets" / f"Cell_AA_{i:03d}.usda",
-            (0.05, -0.085 + 0.019 * i, 0.00725),
+            (0.065, -0.085 + 0.019 * i, 0.00725),
             quat_axis_angle((0, 0, 1), 0.03 * i + (np.pi if i % 2 else 0)),
         )
     for i in range(3):
@@ -287,8 +289,33 @@ def variation_scene(tmp, path, seed=4):
             st,
             f"b{i}",
             Path(n.out_dir) / "assets" / f"Cell_9V_{i:03d}.usda",
-            (0.115, -0.06 + 0.045 * i, 0.00875),
+            (0.135, -0.06 + 0.045 * i, 0.00875),
             quat_axis_angle((0, 0, 1), np.pi * (i % 2)),
+        )
+    pg = {
+        k: generate(resolve("peg", k, None, ["peg_hole"]), str(tmp), f"var_{k}", count=1, seed=seed, scene=False)
+        for k in ("round_12", "rect_16")
+    }
+    for j, (k, res) in enumerate(pg.items()):
+        P = Path(res.out_dir) / "assets"
+        shape, d = k.split("_")
+        x, y = 0.215, 0.035 + 0.05 * j
+        block = P / f"NIST_{shape}_hole_{d}_000.usda"
+        add_ref(st, f"h{j}", block, (x, y, 0), (1, 0, 0, 0), "black_oxide")
+        add_ref(st, f"p{j}", P / f"NIST_{shape}_peg_{d}_000.usda", (x, y, peg_in_hole(block)))
+    pb = generate(resolve("pin", "8", None, ["pin_block"]), str(tmp), "var_pin", count=1, seed=seed, scene=False)
+    P = Path(pb.out_dir) / "assets"
+    blk, pin = P / "PinBlock_8F8_000.usda", P / "ISO8734_8x24_000.usda"
+    add_ref(st, "pb", blk, (0.215, -0.015, 0), (1, 0, 0, 0), "black_oxide")
+    add_ref(st, "pp", pin, (0.215, -0.015, pin_in_hole(pin, blk)))
+    pins = generate(resolve("pin", "8"), str(tmp), "var_pins", count=6, seed=seed + 1, scene=False)
+    for i in range(6):
+        lay(
+            st,
+            f"d{i}",
+            Path(pins.out_dir) / "assets" / f"ISO8734_8x24_{i:03d}.usda",
+            (0.215, -0.095 + 0.0115 * i, 0.004),
+            qmul(quat_axis_angle((0, 0, 1), 0.05 * (i - 3)), quat_axis_angle((0, 1, 0), np.pi / 2)),
         )
     return save(st)
 
@@ -452,7 +479,13 @@ def main(argv=None):
             sc = variation_scene(tmp, tmp / "variation.usda")
             os.environ["EXPOSURE"] = "-1.5"
             blender(
-                sc, out / "variation.jpg.png", (1600, 900), (0.02, -0.25, 0.20, 0.02, -0.004, 0.0), 42, 0, args.samples
+                sc,
+                out / "variation.jpg.png",
+                (1600, 900),
+                (0.072, -0.36, 0.29, 0.072, -0.004, 0.0),
+                40,
+                0,
+                args.samples,
             )
             os.environ.pop("EXPOSURE")
         if "social" in only:
