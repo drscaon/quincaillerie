@@ -192,6 +192,7 @@ Notes:
 |---|---|---|
 | `variation:hole_class` | tolerance | always `F8` |
 | `variation:hole_dmm` | tolerance | uniform over the tolerance its standard or datasheet allows ([sources](sources.md)) |
+| `variation:hole_chamfer_mm` | tolerance | uniform, 0.2 to 0.4 |
 | `variation:defect` | defect | always `none` |
 | `variation:scratches` | wear | 35 %: uniform, 0 to 0.15; 65 %: uniform, 0.2 to 0.8 |
 | `variation:rust` | wear | 85 %: always `0`; 15 %: uniform, 0.2 to 0.9 |

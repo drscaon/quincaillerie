@@ -89,12 +89,14 @@ def test_every_number_of_the_catalogue_names_its_source():
         "batteries.G_STEEL",
         "batteries.ABS_DENSITY",
         "batteries.FRICTION",
-        *(f"PINS.{d}.{n}" for d in PINS for n in ("c", "lengths.min", "lengths.max")),
+        *(f"PINS.{d}.{n}" for d in PINS for n in ("c", "crown", "lengths.min", "lengths.max")),
         *(f"PIN_LENGTHS.{length}" for length in PIN_LENGTHS),
         *(f"PIN_LENGTH_TOLERANCE.{longest}" for longest, _ in PIN_LENGTH_TOLERANCE),
         *(f"PIN_M6.{lo}-{hi}.{n}" for lo, hi in PIN_M6 for n in ("lower", "upper")),
         *(f"HOLE_LIMITS.{k}.{lo}-{hi}.{n}" for k, t in HOLE_LIMITS.items() for lo, hi in t for n in ("lower", "upper")),
         "PIN_CHAMFER_DEG",
+        "HOLE_CHAMFER_MM.min",
+        "HOLE_CHAMFER_MM.max",
     ]
     missing = [path for path in expected if path not in BY_PATH]
     assert not missing, f"no source for {missing}"

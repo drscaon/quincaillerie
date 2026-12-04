@@ -156,6 +156,7 @@ DECLARED = {
     "pin_block": [
         ("hole_class", "tolerance", ("constant", "F8"), ""),
         ("hole_dmm", "tolerance", ("cited",), ""),
+        ("hole_chamfer_mm", "tolerance", ("uniform", 0.2, 0.4), ""),  # the 45° entry chamfer (sources.py)
         ("defect", "defect", ("constant", "none"), ""),
         *WEAR,
         ("density", "physics", ("relative", ("normal", 1.0, 0.005)), ""),

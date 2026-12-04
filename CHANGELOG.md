@@ -6,6 +6,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Dowel pins: the crowned end follows DIN 6325's published dimensions, a sphere of radius d over an axial length of about d / 10 (6 mm: 0.6), joined to the cylinder by a line tangent to it; it was the whole sphere, over 0.13 d (RS and Brighton-Best datasheets, docs/sources.md).
+- Pin blocks: the hole's entry has a 45° chamfer, drawn across 0.2 to 0.4 mm (`variation:hole_chamfer_mm`, `quincaillerie:holeChamfer`), from dowel hole design guides; the collision pieces follow it. A block's draws after its hole diameter change with the same seed.
+
 ## [0.8.0b1] - 2026-12-03 (beta)
 
 ### Added
