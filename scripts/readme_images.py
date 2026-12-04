@@ -442,9 +442,7 @@ def main(argv=None):
             )
         if "pegs" in only:
             sc = pegs_scene(assets, tmp / "catalog" / "pegs.usda")
-            blender(
-                sc, out / "pegs.jpg.png", (1600, 900), (0.0, -0.26, 0.30, 0.0, 0.045, 0.0), 41, 16, args.samples
-            )
+            blender(sc, out / "pegs.jpg.png", (1600, 900), (0.0, -0.26, 0.30, 0.0, 0.045, 0.0), 41, 16, args.samples)
         if "cells" in only:
             sc = cells_scene(assets, tmp / "catalog" / "cells.usda")
             blender(
