@@ -43,6 +43,7 @@ referenced and a floor at z = 0, saved under `sim_test/scenes/`:
 | seated | a cell in its holder, on the floor | relative to the holder, the cell stays within the holder's side play (+0.6 mm), the contact moves less than 0.3 mm |
 | insertion (MuJoCo) | a cell carried into its holder and released, then the same reversed | seated (at rest: below 1 mm/s on average over the last 0.2 s, level, against the + contact, its centre shifted by half its own length deficit; on the bed, or, for a cell thinner than nominal down to its datasheet's minimum, held by its contacts up to 1 mm above it), spring at the compression *this* holder should get from *this* cell (its drawn preload and the cell's drawn length), force (its mean over the last 0.2 s) within 10 % (coin clips: 15 %, the contact point is estimated); reversed: wrong polarity, or refused by the keying (9 V) |
 | pin_in_block | a dowel pin held 0.5 mm above its block's hole, aligned, then released (every pin with every block of its diameter, up to 8 pairs) | with clearance (zero or more, from the drawn sizes): it drops through to the floor, upright (tilt below 2°); with interference: it stops at the entry, past its chamfer by at most a quarter of the block's thickness. Blender judges the pairs with at least 1 µm of clearance and skips the others, see [Dowel pins](#dowel-pins) |
+| peg_in_hole | a NIST task board peg held 0.5 mm above its block's blind hole, aligned, then released (every peg with every hole of its size, up to 4 pairs); a rectangular peg also turned by 10° | it drops to the hole's floor (within 0.35 mm), upright (tilt below 2°), centred (0.5 mm), a rectangular peg's yaw within the hole's play; turned by 10°, it rests on the block's top. See [NIST task board pegs](#nist-task-board-pegs) |
 | screwing (MuJoCo, `--screwing`) | a nut driven 1 turn/s on a fixed screw, then back | advance per turn within 5 % of the pitch |
 | jam (MuJoCo, `--defects`) | a sound nut driven with a light torque towards the crushed thread of a screw, and the same on a sound screw | it stops at the damage: it travels at least a quarter pitch less than on the sound screw |
 
@@ -237,3 +238,36 @@ the fit, and pins with clearance stuck). Even so, a pin with interference
 sometimes stops at the entry and sometimes goes in, and one with less than
 a micrometre of clearance may stick: `blender-test` judges the pairs with at
 least 1 µm of clearance and lists the others as skipped.
+
+## NIST task board pegs
+
+The round and rectangular pegs of the NIST Assembly Task Board 1 are
+generated at the sizes NVIDIA's Factory and IndustReal simulate, and their
+tolerances come from the stock parts those sizes are: Factory gives each peg
+twice, "tight" and "loose", and the two are the limits of g6 for a round
+peg (8 mm: 7.986 to 7.995) and of h9 by h11 for a rectangular one (8 x 7:
+7.964 to 8 by 6.910 to 7), the classes of a ground rod (Misumi RGOCG) and
+of parallel key steel (JIS B 1301). Each peg draws its sizes uniformly across
+those classes; a rectangular peg also draws the chamfer of its long edges
+within the key table's range, and keeps its ends square, as cut. A round
+peg is chamfered C0.5 at both ends. Both are 50 mm long.
+
+A hole has one size, Factory's, and is blind: 23 mm deep in a 40 x 40 x 28 mm
+block, as IndustReal's. The clearance per side, in µm:
+
+| Peg | Round | Rectangular (narrowest side) |
+|---|---|---|
+| 4 | 52 to 56 | 55 to 70 |
+| 8 | 52.5 to 57 | 67 to 90.2 |
+| 12 | 103 to 108.5 | 68.7 to 110.4 |
+| 16 | 253 to 258.5 | 78.8 to 123.8 |
+
+Every peg goes in, so the check is that the collision keeps the hole open and
+the peg straight: a round peg's hull has 256 sides on its drawn circle, the
+block is a floor and 24 sectors tangent to the hole's circle, or a floor
+and four slabs on the rectangle's sides. A rectangular peg keeps its yaw
+within the hole's play (0.6° to 1.9°, from the drawn sizes), and one turned
+by 10° cannot enter. MuJoCo and Blender pass every case; the pegs and holes
+ask for contacts from 10 µm, which leaves Bullet's margin (1 µm) far below
+the clearance.
+

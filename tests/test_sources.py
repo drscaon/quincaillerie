@@ -24,10 +24,13 @@ from quincaillerie.catalog import (
     LENGTH_TOLERANCE,
     LENGTHS,
     METRIC,
+    PEG_G6,
     PIN_LENGTH_TOLERANCE,
     PIN_LENGTHS,
     PIN_M6,
     PINS,
+    RECT_PEGS,
+    ROUND_PEGS,
     TOLERANCES,
     UNDER_HEAD,
 )
@@ -97,6 +100,21 @@ def test_every_number_of_the_catalogue_names_its_source():
         "PIN_CHAMFER_DEG",
         "HOLE_CHAMFER_MM.min",
         "HOLE_CHAMFER_MM.max",
+        *(f"ROUND_PEGS.{d}.hole" for d in ROUND_PEGS),
+        *(
+            f"RECT_PEGS.{d}.{n}"
+            for d in RECT_PEGS
+            for n in ("b", "h", "b_tol", "h_tol", "c.min", "c.max", "hole.width", "hole.thickness")
+        ),
+        *(f"PEG_G6.{lo}-{hi}.{n}" for lo, hi in PEG_G6 for n in ("lower", "upper")),
+        "PEG_LENGTH",
+        "ROUND_PEG_LENGTH_TOL",
+        "RECT_PEG_LENGTH_TOL.lower",
+        "RECT_PEG_LENGTH_TOL.upper",
+        "ROUND_PEG_CHAMFER",
+        "PEG_HOLE_SIDE",
+        "PEG_HOLE_HEIGHT",
+        "PEG_HOLE_DEPTH",
     ]
     missing = [path for path in expected if path not in BY_PATH]
     assert not missing, f"no source for {missing}"

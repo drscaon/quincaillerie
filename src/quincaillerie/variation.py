@@ -39,6 +39,10 @@ from .catalog import (
     DEFAULT_PIN_LENGTH,
     HOLE_CHAMFER_MM,
     METRIC,
+    PEG_LENGTH,
+    RECT_PEG_LENGTH_TOL,
+    RECT_PEGS,
+    ROUND_PEG_LENGTH_TOL,
     THREADED,
     TOLERANCES,
     UNDER_HEAD,
@@ -46,10 +50,12 @@ from .catalog import (
     has_plain_shank,
     hole_limits_mm,
     length_tolerance,
+    peg_key,
     pin_key,
     pin_length_tolerance,
     pin_limits_mm,
     plain_range,
+    round_peg_limits_mm,
     socket_s_max,
 )
 
@@ -117,6 +123,24 @@ def tolerance_range(
         d, hole_class = pin_key(key[:-2]), key[-2:]
         lo, hi = hole_limits_mm(d, hole_class)
         return lo - d, hi - d
+    if kind == "peg":  # the NIST pegs: a g6 rod, or key steel in h9 (width) and h11 (thickness)
+        shape, d = peg_key(key)
+        if shape == "round":
+            if column == "diameter_dmm":
+                lo, hi = round_peg_limits_mm(d)
+                return lo - d, hi - d
+            if column == "length_dmm":
+                return -ROUND_PEG_LENGTH_TOL, ROUND_PEG_LENGTH_TOL
+        else:
+            p = RECT_PEGS[d]
+            if column == "width_dmm":
+                return -p["b_tol"], 0.0
+            if column == "thickness_dmm":
+                return -p["h_tol"], 0.0
+            if column == "length_dmm":
+                return RECT_PEG_LENGTH_TOL
+            if column == "edge_chamfer_mm":
+                return p["c"]
     if kind in ("screw", "bolt", "nut", "washer"):
         t, m = TOLERANCES[key], METRIC[key]
         if kind in THREADED and column in UNDER_HEAD_COLUMNS:  # absolute values (mm), not changes
@@ -256,6 +280,48 @@ class BlockVariation:
     hole_class: str = ""
     hole_dmm: float = 0.0  # change of the hole diameter from the nominal size (mm)
     hole_chamfer_mm: float = 0.3  # the hole's 45 degree entry chamfer (mm)
+    defect: str = "none"
+    rust: float = 0.0
+    oil: float = 0.0
+    dirt: float = 0.0
+    scratches: float = 0.0
+    density: float = STEEL_DENSITY
+    friction: float = 0.17
+    seed: int = 0
+
+    def worn(self):
+        return max(self.rust, self.oil, self.dirt, self.scratches) > 0.02
+
+
+@dataclass
+class PegVariation:
+    """A peg of the NIST task board: a round peg's diameter across g6, a rectangular peg's width and
+    thickness across h9 and h11 and the chamfer of its long edges, the length of both within their
+    tolerance. None: a size the peg's shape does not have."""
+
+    shape: str = "round"
+    diameter_dmm: float | None = 0.0  # change of a round peg's diameter (mm, g6: always negative)
+    width_dmm: float | None = None  # change of a rectangular peg's width b (mm, h9)
+    thickness_dmm: float | None = None  # change of its thickness h (mm, h11)
+    edge_chamfer_mm: float | None = None  # the chamfer of its four long edges (mm)
+    length_dmm: float = 0.0
+    defect: str = "none"
+    rust: float = 0.0
+    oil: float = 0.0
+    dirt: float = 0.0
+    scratches: float = 0.0
+    density: float = STEEL_DENSITY
+    friction: float = 0.17
+    seed: int = 0
+
+    def worn(self):
+        return max(self.rust, self.oil, self.dirt, self.scratches) > 0.02
+
+
+@dataclass
+class PegHoleVariation:
+    """The block of a NIST peg: its hole has one size (Factory's), so only its surface varies."""
+
     defect: str = "none"
     rust: float = 0.0
     oil: float = 0.0
@@ -421,6 +487,33 @@ class Sampler:
         lo, hi = HOLE_CHAMFER_MM
         v.hole_chamfer_mm = float(lo + r.uniform(0.0, 1.0) * (hi - lo)) if self.on("tolerance") else (lo + hi) / 2
         return self._surface(v, "pin_block", finish)
+
+    def peg(self, key, finish):
+        """A peg of the NIST task board ("round_8", "rect_12"), its sizes drawn across their classes
+        (the middle of each when tolerances do not vary)."""
+        shape, _ = peg_key(key)
+        v = PegVariation(shape=shape, friction=FRICTION.get(finish, 0.17), density=DENSITY.get(finish, STEEL_DENSITY))
+        cols = (
+            ("diameter_dmm", "length_dmm")
+            if shape == "round"
+            else ("width_dmm", "thickness_dmm", "edge_chamfer_mm", "length_dmm")
+        )
+        if shape == "rect":
+            v.diameter_dmm = None
+        r = self.rng("tolerance", "peg")
+        for col in cols:
+            lo, hi = tolerance_range("peg", col, key, PEG_LENGTH)
+            u = r.uniform(0.0, 1.0) if self.on("tolerance") else 0.5
+            setattr(v, col, float(lo + u * (hi - lo)))
+        if not self.on("tolerance") and shape == "round":
+            v.length_dmm = 0.0  # the nominal length: its tolerance is symmetric
+        return self._surface(v, "peg", finish)
+
+    def peg_hole(self, key, finish):
+        """The block of a NIST peg: one hole size, its surface drawn as a pin block's."""
+        peg_key(key)
+        v = PegHoleVariation(friction=FRICTION.get(finish, 0.17), density=DENSITY.get(finish, STEEL_DENSITY))
+        return self._surface(v, "peg_hole", finish)
 
     # ------------------------------------------------------------------ cells and holders
     def cell(self, fmt, kind):

@@ -50,6 +50,13 @@ Part of the [Quincaillerie](../README.md) documentation.
   not; the pin's chamfer (`c ≈` in the
   tables) is not varied, and pins have no defects yet. ISO 2338 (unhardened,
   h8) pins are not made.
+- **NIST task board pegs: the parts, not the board.** Each hole is a block of
+  its own (IndustReal's 40 x 40 x 28 mm insert), not a hole in the task
+  board's plate, and has one size, Factory's: what tolerance the board's
+  holes are made to is not published. The holes have no entry chamfer
+  (Factory's and IndustReal's tables give none). The pegs have no defects
+  yet. The other parts of the board (gears, connectors, the M16 nut and
+  bolt aside) are not made.
 - **Simplified holders.** Generic designs (ABS boxes, a flat spring plate),
   not a product; no electrical contact model.
 - **Blender springs start at rest.** See [Blender](physics.md#blender): a cell placed

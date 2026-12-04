@@ -21,7 +21,7 @@ MM = 1e-3
 RUN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "run.py")
 # pin_in_block: the pairs Bullet is judged on, those with at least this clearance per side (µm)
 BULLET_MIN_CLEARANCE_UM = 1.0
-SECONDS = {"drop": 3.0, "nut_on_screw": 1.0, "holder": 1.0, "seated": 1.0, "pin_in_block": 1.0}
+SECONDS = {"drop": 3.0, "nut_on_screw": 1.0, "holder": 1.0, "seated": 1.0, "pin_in_block": 1.0, "peg_in_hole": 1.0}
 
 
 def blender_command(blender=None):
@@ -115,6 +115,25 @@ def evaluate(kind, info, D):
             return None, f"fit {gap:+.1f} µm, not resolved by Bullet: pin went {T - low:.3f} mm into the hole"
         ok = abs(low) < 0.35 and tilt < 2.0
         return ok, f"clearance {gap:+.1f} µm: pin went in, its end {low:+.3f} mm from the floor, tilt {tilt:.2f}°"
+    if kind == "peg_in_hole":
+        _, bp = _find(bodies, mode, "peg")
+        _, bb = _find(bodies, mode, "block")
+        if bp is None or bb is None:
+            return False, "peg or block not found"
+        low = bp["lowest"] / MM
+        R = (np.linalg.inv(M(bb, "last")) @ M(bp, "last"))[:3, :3]  # the peg in the block's frame
+        tilt = float(np.degrees(np.arccos(np.clip(R[2, 2], -1, 1))))
+        yaw = float(np.degrees(np.arctan2(R[1, 0], R[0, 0])))
+        H, F, gap = info["height"] / MM, info["floor"] / MM, info["clearance"] / MM * 1000
+        if info["yaw"]:
+            ok = abs(low - H) < 0.35 and tilt < 2.0
+            return ok, f"turned {info['yaw']:g}°: peg stayed on the block's top, its end {low - H:+.3f} mm from it"
+        ok = abs(low - F) < 0.35 and tilt < 2.0
+        msg = f"clearance {gap:.0f} µm: peg went in, its end {low - F:+.3f} mm from the hole's floor, tilt {tilt:.2f}°"
+        if info["shape"] == "rect":
+            ok = ok and abs(yaw) <= info["play_deg"] + 0.05
+            msg += f", yaw {yaw:+.2f}° (play {info['play_deg']:.2f}°)"
+        return ok, msg
     if kind == "holder":
         for sub in ("spring_plate", "clip"):
             name, b = _find(bodies, mode, "holder", sub)

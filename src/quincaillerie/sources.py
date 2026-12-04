@@ -7,7 +7,7 @@ gives a range (a tolerance, a minimum and a maximum), the value and what the gen
 must lie within it; tests/test_sources.py checks both, and that no value is left without a source.
 
 The standards themselves (ISO 4017, ISO 4014, ISO 4762, ISO 4032, ISO 7089, ISO 965-1, ISO 4753, ISO 8734, ISO 286,
-IEC 60086-2) were not consulted:
+JIS B 1301, IEC 60086-2) were not consulted:
 the values come from the public tables and datasheets below, which reproduce them.
 
     python -m quincaillerie.sources     # the tables of docs/sources.md
@@ -28,11 +28,21 @@ from .catalog import (
     LENGTH_TOLERANCE,
     LENGTHS,
     METRIC,
+    PEG_G6,
+    PEG_HOLE_DEPTH,
+    PEG_HOLE_HEIGHT,
+    PEG_HOLE_SIDE,
+    PEG_LENGTH,
     PIN_CHAMFER_DEG,
     PIN_LENGTH_TOLERANCE,
     PIN_LENGTHS,
     PIN_M6,
     PINS,
+    RECT_PEG_LENGTH_TOL,
+    RECT_PEGS,
+    ROUND_PEG_CHAMFER,
+    ROUND_PEG_LENGTH_TOL,
+    ROUND_PEGS,
     TOLERANCES,
     UNDER_HEAD,
 )
@@ -304,6 +314,55 @@ SOURCES = {
         "formula for G, 2.5 D^0.34 µm, from 3 mm up",
         ("https://faculty.ksu.edu.sa/sites/default/files/2_-_n7h6_ansi_b4_2_fit.pdf",),
     ),
+    "factory_pegs": Source(
+        "datasheet",
+        "NVIDIA Factory (IsaacGymEnvs, BSD 3-Clause), asset table of the NIST task board's insertion parts: each "
+        "peg at both ends of its tolerance ('tight' and 'loose': round 8 mm 7.995 and 7.986, rectangular 8 mm "
+        "8 x 7 and 7.964 x 6.910), its length (50 mm) and its hole (round 8 mm: 8.1; rectangular 8 mm: 8.1444 "
+        "x 7.1340). The values only, read from the table",
+        (
+            "https://github.com/isaac-sim/IsaacGymEnvs/blob/aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3/assets/factory/yaml/factory_asset_info_insertion.yaml",
+        ),
+    ),
+    "industreal_pegs": Source(
+        "datasheet",
+        "NVIDIA IndustReal (IsaacGymEnvs, BSD 3-Clause), asset table and meshes of the same pegs: the holes are "
+        "blind, 23 mm deep ('depth') in a part 28 mm high ('height'), the part 40 x 40 mm (its mesh's bounds)",
+        (
+            "https://github.com/isaac-sim/IsaacGymEnvs/blob/aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3/assets/industreal/yaml/industreal_asset_info_pegs.yaml",
+            "https://github.com/isaac-sim/IsaacGymEnvs/tree/aeed298638a1f7b5421b38f5f3cc2d1079b6d9c3/assets/industreal/mesh/industreal_pegs",
+        ),
+    ),
+    "misumi_rgocg": Source(
+        "datasheet",
+        "Misumi, precision rods RGOCG (S45C, g6): the length's tolerance, ±0.3 mm from 31 to 120 mm, and the "
+        "end chamfer C0.5 for D 3 to 16",
+        ("https://in.misumi-ec.com/pdf/fa/2014/p2_307.pdf",),
+    ),
+    "iso286_g6": Source(
+        "standard table",
+        "Simply Bearings and Misumi, ISO 286 shaft limits: g6 is -4 / -12 µm over 3 to 6 mm, -5 / -14 over 6 "
+        "to 10, -6 / -17 over 10 to 18 (Factory's tight and loose round pegs are these limits)",
+        (
+            "https://simplybearings.co.uk/shop/Info-Pages-ISO-Limits/c4746_4779/index.html",
+            "https://uk.misumi-ec.com/files/images/techblog/1_general-tolerances/tolerance-tables-according-to-ji.pdf",
+        ),
+    ),
+    "misumi_ket": Source(
+        "datasheet",
+        "Misumi, parallel keys KET (JIS B 1301): width B in h9 (4: 0/-0.030, 8: 0/-0.036, 12 and 16: "
+        "0/-0.043), thickness H (4: 0/-0.030, 7, 8 and 10: 0/-0.090) and the edge chamfer C (4: 0.16 to 0.25, "
+        "8: 0.25 to 0.40, 12 and 16: 0.40 to 0.60); Miki Pulley's excerpt of JIS B 1301 gives the same",
+        (
+            "https://mx.misumi-ec.com/en/pdf/fa/2012/p2_0237.pdf",
+            "https://www.mikipulley.co.jp/EN/Services/Tech_data/tech03.html",
+        ),
+    ),
+    "misumi_key_length": Source(
+        "datasheet",
+        "Misumi, parallel keys: the length's tolerance, 0 / -0.25 mm from 31 to 50 mm",
+        ("https://de.misumi-ec.com/files/images/products/docs/machinekeys.pdf",),
+    ),
 }
 
 CELL_SOURCE = {
@@ -474,9 +533,42 @@ def _dowels() -> list[Value]:
     return out
 
 
+def _pegs() -> list[Value]:
+    out = []
+    for d, p in ROUND_PEGS.items():
+        out.append(Value(f"ROUND_PEGS.{d}.hole", p["hole"], "mm", "factory_pegs"))
+    for d, p in RECT_PEGS.items():
+        out += [
+            Value(f"RECT_PEGS.{d}.b", p["b"], "mm", "factory_pegs"),
+            Value(f"RECT_PEGS.{d}.h", p["h"], "mm", "factory_pegs"),
+            Value(f"RECT_PEGS.{d}.b_tol", p["b_tol"], "mm", "misumi_ket"),
+            Value(f"RECT_PEGS.{d}.h_tol", p["h_tol"], "mm", "misumi_ket"),
+            Value(f"RECT_PEGS.{d}.c.min", p["c"][0], "mm", "misumi_ket"),
+            Value(f"RECT_PEGS.{d}.c.max", p["c"][1], "mm", "misumi_ket"),
+            Value(f"RECT_PEGS.{d}.hole.width", p["hole"][0], "mm", "factory_pegs"),
+            Value(f"RECT_PEGS.{d}.hole.thickness", p["hole"][1], "mm", "factory_pegs"),
+        ]
+    for (lo, hi), (ei, es) in PEG_G6.items():
+        out += [
+            Value(f"PEG_G6.{lo}-{hi}.lower", ei, "µm", "iso286_g6"),
+            Value(f"PEG_G6.{lo}-{hi}.upper", es, "µm", "iso286_g6"),
+        ]
+    out += [
+        Value("PEG_LENGTH", PEG_LENGTH, "mm", "factory_pegs"),
+        Value("ROUND_PEG_LENGTH_TOL", ROUND_PEG_LENGTH_TOL, "mm", "misumi_rgocg"),
+        Value("RECT_PEG_LENGTH_TOL.lower", RECT_PEG_LENGTH_TOL[0], "mm", "misumi_key_length"),
+        Value("RECT_PEG_LENGTH_TOL.upper", RECT_PEG_LENGTH_TOL[1], "mm", "misumi_key_length"),
+        Value("ROUND_PEG_CHAMFER", ROUND_PEG_CHAMFER, "mm", "misumi_rgocg"),
+        Value("PEG_HOLE_SIDE", PEG_HOLE_SIDE, "mm", "industreal_pegs"),
+        Value("PEG_HOLE_HEIGHT", PEG_HOLE_HEIGHT, "mm", "industreal_pegs"),
+        Value("PEG_HOLE_DEPTH", PEG_HOLE_DEPTH, "mm", "industreal_pegs"),
+    ]
+    return out
+
+
 def values() -> list[Value]:
     """Every physical value of the generator, with its source."""
-    return _fasteners() + _cells() + _materials() + _threads() + _dowels()
+    return _fasteners() + _cells() + _materials() + _threads() + _dowels() + _pegs()
 
 
 # Numbers in the code that are not about the real world, and so have no source: what they are.
@@ -497,8 +589,13 @@ NOT_PHYSICAL = {
     "variation.Sampler.pin (tolerance off)": "a pin with no tolerance drawn takes the middle of m6, a block the "
     "middle of its class: neither is made to its nominal size",
     "batteries.FLOOR_T": "the thickness of the holders' floor: Quincaillerie's own holder design",
-    "batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET, dowels.CONTACT_OFFSET": "the distance at which "
-    "contacts are generated: a simulation setting",
+    "variation.Sampler.peg (tolerance off)": "a peg with no tolerance drawn takes the middle of each class: g6, "
+    "h9 and h11, the edge chamfer's range and the length's tolerance",
+    "pegs.PEG_HULL_SIDES, HOLE_SECTORS": "collision resolution: a round peg's hull is inside its circle by at "
+    "most 0.008 % of its radius, the hole's sectors touch its circle",
+    "batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET, dowels.CONTACT_OFFSET, pegs.CONTACT_OFFSET": (
+        "the distance at which contacts are generated: a simulation setting"
+    ),
     "fits.SIM_FLOOR_MM": "the least clearance generated, so that the collision pieces can slide: a simulation "
     "setting (contract, docs/physics.md)",
     "fasteners.DETAIL, SEG_DEG": "mesh resolution",
