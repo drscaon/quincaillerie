@@ -6,6 +6,12 @@ Part of the [Quincaillerie](../README.md) documentation.
 
 ## Limits
 
+- **Wear is a state, not a process.** Wear, rust, oil, dirt, scratches and
+  defects are drawn per instance when the asset is generated, and written
+  into its visual and collision shapes and its friction: each part comes
+  already worn differently, as parts do off a shelf. They do not evolve during
+  a simulation: no contact or cycle count wears a part further. The
+  distribution of each property is in [variation.md](variation.md).
 - **Nominal, not measured.** Fastener dimensions come from public tables of
   the standards, not from the standards; cell dimensions and masses from one
   manufacturer's datasheet each; the holders' contact forces and spring

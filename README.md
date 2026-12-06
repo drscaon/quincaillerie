@@ -255,6 +255,9 @@ The short version; the full list is in [Limits and roadmap](https://github.com/d
 - A thread is about 1000 convex pieces: exact enough to screw, heavy for
   large scenes. `--collider simple` is light, but then nothing screws or jams.
 - Holders are generic designs, with no electrical contact model.
+- Wear, rust, oil, dirt and defects are drawn per instance when the asset is
+  generated: each part comes already worn differently, and stays as it is.
+  Nothing wears further during a simulation.
 - Checked in MuJoCo and Blender; **not tested in Isaac Sim yet**.
 
 ## Development
