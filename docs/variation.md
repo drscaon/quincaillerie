@@ -49,7 +49,7 @@ Notes:
 | `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
-| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+| `variation:friction` | wear, physics | uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust + 0.3 dirt), kept under 0.6; always within 0.08 to 0.6 |
 
 ### bolt
 
@@ -75,7 +75,7 @@ Notes:
 | `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
-| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+| `variation:friction` | wear, physics | uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust + 0.3 dirt), kept under 0.6; always within 0.08 to 0.6 |
 
 ### cap_screw
 
@@ -103,7 +103,7 @@ Notes:
 | `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
-| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+| `variation:friction` | wear, physics | uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust + 0.3 dirt), kept under 0.6; always within 0.08 to 0.6 |
 
 ### nut
 
@@ -123,7 +123,7 @@ Notes:
 | `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
-| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+| `variation:friction` | wear, physics | uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust + 0.3 dirt), kept under 0.6; always within 0.08 to 0.6 |
 
 ### washer
 
@@ -138,7 +138,7 @@ Notes:
 | `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
-| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+| `variation:friction` | wear, physics | uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust + 0.3 dirt), kept under 0.6; always within 0.08 to 0.6 |
 
 ### cell (cylinder)
 
@@ -184,7 +184,7 @@ Notes:
 | `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
-| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+| `variation:friction` | wear, physics | uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust + 0.3 dirt), kept under 0.6; always within 0.08 to 0.6 |
 
 ### pin_block
 
@@ -200,7 +200,7 @@ Notes:
 | `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
-| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+| `variation:friction` | wear, physics | uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust + 0.3 dirt), kept under 0.6; always within 0.08 to 0.6 |
 
 ### peg (round)
 
@@ -216,7 +216,7 @@ Notes:
 | `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
-| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+| `variation:friction` | wear, physics | uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust + 0.3 dirt), kept under 0.6; always within 0.08 to 0.6 |
 
 ### peg (rect)
 
@@ -234,7 +234,7 @@ Notes:
 | `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
-| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+| `variation:friction` | wear, physics | uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust + 0.3 dirt), kept under 0.6; always within 0.08 to 0.6 |
 
 ### peg_hole
 
@@ -247,7 +247,7 @@ Notes:
 | `variation:dirt` | wear | 65 %: always `0`; 25 %: uniform, 0 to 0.3; 10 %: uniform, 0.2 to 0.8 |
 | `variation:seed` | wear | integer, 0 to 2³¹ − 1 |
 | `variation:density` | physics | divided by the finish's density: normal, mean 1, sd 0.005 |
-| `variation:friction` | wear, physics | finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08); always within 0.06 to 0.5 |
+| `variation:friction` | wear, physics | uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust + 0.3 dirt), kept under 0.6; always within 0.08 to 0.6 |
 
 ### holder
 

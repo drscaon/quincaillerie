@@ -25,6 +25,14 @@ Part of the [Quincaillerie](../README.md) documentation.
   down to the bearing circle; knurled heads, stainless classes and
   countersunk heads are not made yet. Its 5g6g thread narrows the pitch
   diameter's band only: no major diameter is drawn, for any thread.
+- **Friction comes from screw joints.** Each part's friction is drawn across
+  the friction class that VDI 2230 gives its finish and lubrication (the
+  [sources](sources.md)): those classes are measured on threads and under
+  heads while tightening, at high contact pressure. They are the right range
+  for threading, nut running and screwing; for a part sliding on a table they
+  are an approximation. Brass is not in the classes (it takes bright steel's),
+  class E has no upper limit (0.45 is the highest drawn), and how much rust
+  and dirt raise friction is an estimate.
 - **Plausible variation, not measured distributions.** Tolerances are drawn
   uniformly within the limits their sources give; the rest (defect sizes,
   wear, spring scatter) are realistic orders of magnitude. None is a

@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Friction follows the finish's friction class of VDI 2230 (2015), from Bossard's published table: each part draws its friction uniformly across the class of its finish and lubrication, written into its OpenUSD physics material as before. Clear and yellow zinc 0.14 to 0.24 (class C), black oxide 0.08 to 0.16 (B), plain steel and brass 0.14 to 0.24 (C, brass as an estimate), A2 stainless 0.30 to 0.45 (E, open above: 0.45 is the highest drawn); an oily part takes the oiled class (B, stainless D 0.20 to 0.35); rust and dirt raise it as before, within 0.6. It was the finish's single value (0.13 to 0.20), × a normal scatter of 8 %. The same seed gives other friction values; docs/limits.md says what the classes cover.
+
 ## [0.9.0b1] - 2026-12-10 (beta)
 
 ### Added

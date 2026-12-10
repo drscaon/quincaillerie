@@ -79,8 +79,8 @@ picture.*
 |---|---|---|---|
 | **tolerance** | thread clearance per side within the fit class: 6g for screws, 6H for nuts (at M8: 0.015–0.075 mm and 0.015–0.080 mm, see [Thread fit](https://github.com/drscaon/quincaillerie/blob/main/docs/physics.md#thread-fit)), across flats, head and nut height, length | diameter and length under nominal, within the IEC bands | side play of the cradle (0–0.6 mm) |
 | **defect** (`--defect-rate`, 15 %) | crushed thread (crests pushed sideways over 40–140°: jams a nut), bent shank (0.8–3°), burr at the tip; oval or crushed nut; dished washer | dented can, corroded terminal (crust) | |
-| **wear** | new, used, oily, rusty, dirty: rust, oil, grime and scratches baked into the instance's own textures; friction follows (rust ×1.8 at most, oil ×0.6) | scuffed and faded label, grime | grey or black ABS |
-| **physics** | density of the alloy (brass and stainless are solid alloys, the rest plated steel), friction | mass ±3 %, friction | spring stiffness ±8 %, tired springs (preload down to 70 %), clip torque ±10 %, friction |
+| **wear** | new, used, oily, rusty, dirty: rust, oil, grime and scratches baked into the instance's own textures; an oily part takes its finish's lubricated friction class, rust and dirt raise its friction | scuffed and faded label, grime | grey or black ABS |
+| **physics** | density of the alloy (brass and stainless are solid alloys, the rest plated steel), friction across its finish's VDI 2230 class (zinc 0.14–0.24 dry, black oxide and oiled parts 0.08–0.16, stainless 0.30–0.45 dry) | mass ±3 %, friction | spring stiffness ±8 %, tired springs (preload down to 70 %), clip torque ±10 %, friction |
 
 Each aspect has its own random stream: `--no-vary wear` keeps the same
 tolerances and defects with clean parts; the same seed gives the same parts.

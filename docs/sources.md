@@ -653,12 +653,12 @@ The table is written from `quincaillerie/sources.py`
 | `batteries.G_STEEL` | 79 | GPa |  | [music_wire](#music_wire) |
 | `batteries.ABS_DENSITY` | 1050 | kg/m³ | 1040 to 1060 | [abs](#abs) |
 | `batteries.FRICTION` | 0.3 |  |  | [plastic_friction](#plastic_friction) |
-| `variation.FRICTION.zinc_clear` | 0.15 |  | 0.13 to 0.18 | [thread_friction](#thread_friction) |
-| `variation.FRICTION.zinc_yellow` | 0.16 |  | 0.13 to 0.18 | [thread_friction](#thread_friction) |
-| `variation.FRICTION.black_oxide` | 0.13 |  | 0.12 to 0.15 | [thread_friction](#thread_friction) |
-| `variation.FRICTION.stainless_a2` | 0.2 |  |  | [thread_friction_estimate](#thread_friction_estimate) |
-| `variation.FRICTION.steel_plain` | 0.17 |  |  | [thread_friction_estimate](#thread_friction_estimate) |
-| `variation.FRICTION.brass` | 0.18 |  |  | [thread_friction_estimate](#thread_friction_estimate) |
+| `variation.FRICTION.zinc_clear` | 0.19 |  | 0.14 to 0.24 | [friction_classes](#friction_classes) |
+| `variation.FRICTION.zinc_yellow` | 0.19 |  | 0.14 to 0.24 | [friction_classes](#friction_classes) |
+| `variation.FRICTION.black_oxide` | 0.12 |  | 0.08 to 0.16 | [friction_classes](#friction_classes) |
+| `variation.FRICTION.stainless_a2` | 0.375 |  | 0.3 to 0.45 | [friction_class_estimate](#friction_class_estimate) |
+| `variation.FRICTION.steel_plain` | 0.19 |  | 0.14 to 0.24 | [friction_classes](#friction_classes) |
+| `variation.FRICTION.brass` | 0.19 |  | 0.14 to 0.24 | [friction_class_estimate](#friction_class_estimate) |
 | `fits: es of a g thread, constant` | 15 | µm |  | [iso965](#iso965) |
 | `fits: es of a g thread, per mm of pitch` | 11 | µm |  | [iso965](#iso965) |
 | `fits: Td2 grade 6, factor` | 90 | µm |  | [iso965](#iso965) |
@@ -853,8 +853,8 @@ The table is written from `quincaillerie/sources.py`
 - <a id="iso965"></a>**iso965** (handbook): Machinery's Handbook, 31st edition, ISO metric threads: fundamental deviations (es g = −(15 + 11 P) µm, EI H = 0) and the grade ratios (TD2 grade 6 = 1.32 Td2(6)); Td2 = 90 P^0.4 d^0.1 µm checked against RoyMech's M20 6g example (170 µm; the formula gives 171). <https://online.flippingbook.com/view/954046886/678/>, <https://online.flippingbook.com/view/954046886/656>, <https://roymech.org/Useful_Tables/Screws/Thread_tol.html>
 - <a id="steel"></a>**steel** (handbook): Engineering ToolBox, metals and alloys densities: steel 7850 kg/m³, stainless steel 7480 to 8000. <https://www.engineeringtoolbox.com/metal-alloys-densities-d_50.html>
 - <a id="alloys"></a>**alloys** (handbook): Project Materials, metal density chart: stainless steel 304 7930 kg/m³, brass 8.5 g/cm³. <https://blog.projectmaterials.com/steel/density-of-metals>, <https://blog.projectmaterials.com/category/products/steel/density-of-metals/>
-- <a id="thread_friction"></a>**thread_friction** (handbook): Autodesk Inventor, friction factor in the thread of bolted connections: galvanic zinc 0.13 to 0.18 dry; black or phosphate coating 0.14 to 0.21 dry, 0.12 to 0.15 lubricated. <https://help.autodesk.com/cloudhelp/2016/ENU/Inventor-Help/files/GUID-BC1E0039-015D-4F5E-989B-7BAFAF03962B.htm>
-- <a id="thread_friction_estimate"></a>**thread_friction_estimate** (estimate): dry friction of a plain steel, A2 stainless or brass thread. Estimate: no table for these was consulted: set near the plated values (0.13 to 0.18), higher for stainless steel, which galls
+- <a id="friction_classes"></a>**friction_classes** (handbook): Bossard technical data F-044, friction coefficient classes of VDI 2230 (2015) for screw joints, thread and bearing face (µG, µK): A 0.04 to 0.10, B 0.08 to 0.16, C 0.14 to 0.24, D 0.20 to 0.35, E 0.30 and above; black tempered, phosphated and galvanic zinc surfaces with oil or as delivered B; bright metal as delivered (lightly oiled) C; galvanic zinc unlubricated C; austenitic steel with oil D, unlubricated E. <https://www.bossard.com.cn/-/media/bossard-group/website/documents/technical-resources/en/f-044-en.pdf>, <https://amesweb.info/Screws/bolt-screw-friction-coefficient-table.aspx>
+- <a id="friction_class_estimate"></a>**friction_class_estimate** (estimate): friction class of brass, the top of class E, and how rust and dirt raise friction. Estimate: brass is not in the VDI 2230 table: it takes the classes of bright steel (C as delivered, B oiled); class E has no upper limit, 0.45 is the highest drawn; rust (up to ×1.72) and dirt (up to ×1.24) raise the class value, within 0.6: the table covers clean parts only
 - <a id="music_wire"></a>**music_wire** (handbook): Master Spring, properties of spring materials: music wire ASTM A228, modulus in torsion 79.3 GPa. <https://www.masterspring.com/wp-content/uploads/2021/12/properties_of_materials.pdf>
 - <a id="abs"></a>**abs** (datasheet): ABS technical data sheet: density 1.04 to 1.06 g/cm³ (ISO 1183). <https://cdn.shopify.com/s/files/1/0811/4978/8498/files/ABS_Technical_Data_Sheet.pdf>
 - <a id="plastic_friction"></a>**plastic_friction** (estimate): friction of a cell's label and can on an ABS holder. Estimate: a typical dry plastic-on-metal friction; no measurement or table was consulted

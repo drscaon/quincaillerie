@@ -147,19 +147,24 @@ SOURCES = {
             "https://blog.projectmaterials.com/category/products/steel/density-of-metals/",
         ),
     ),
-    "thread_friction": Source(
+    "friction_classes": Source(
         "handbook",
-        "Autodesk Inventor, friction factor in the thread of bolted connections: galvanic zinc 0.13 to 0.18 "
-        "dry; black or phosphate coating 0.14 to 0.21 dry, 0.12 to 0.15 lubricated",
+        "Bossard technical data F-044, friction coefficient classes of VDI 2230 (2015) for screw joints, "
+        "thread and bearing face (µG, µK): A 0.04 to 0.10, B 0.08 to 0.16, C 0.14 to 0.24, D 0.20 to 0.35, "
+        "E 0.30 and above; black tempered, phosphated and galvanic zinc surfaces with oil or as delivered B; "
+        "bright metal as delivered (lightly oiled) C; galvanic zinc unlubricated C; austenitic steel with oil "
+        "D, unlubricated E",
         (
-            "https://help.autodesk.com/cloudhelp/2016/ENU/Inventor-Help/files/GUID-BC1E0039-015D-4F5E-989B-7BAFAF03962B.htm",
+            "https://www.bossard.com.cn/-/media/bossard-group/website/documents/technical-resources/en/f-044-en.pdf",
+            "https://amesweb.info/Screws/bolt-screw-friction-coefficient-table.aspx",
         ),
     ),
-    "thread_friction_estimate": Source(
+    "friction_class_estimate": Source(
         "estimate",
-        "dry friction of a plain steel, A2 stainless or brass thread",
-        note="no table for these was consulted: set near the plated values (0.13 to 0.18), higher for stainless "
-        "steel, which galls",
+        "friction class of brass, the top of class E, and how rust and dirt raise friction",
+        note="brass is not in the VDI 2230 table: it takes the classes of bright steel (C as delivered, B "
+        "oiled); class E has no upper limit, 0.45 is the highest drawn; rust (up to ×1.72) and dirt (up to "
+        "×1.24) raise the class value, within 0.6: the table covers clean parts only",
     ),
     "music_wire": Source(
         "handbook",
@@ -476,7 +481,6 @@ def _cells() -> list[Value]:
 
 
 def _materials() -> list[Value]:
-    friction = {"zinc_clear": (0.13, 0.18), "zinc_yellow": (0.13, 0.18), "black_oxide": (0.12, 0.15)}
     out = [
         Value("variation.STEEL_DENSITY", variation.STEEL_DENSITY, "kg/m³", "steel"),
         Value("variation.DENSITY.stainless_a2", variation.DENSITY["stainless_a2"], "kg/m³", "alloys", 7480, 8000),
@@ -485,9 +489,9 @@ def _materials() -> list[Value]:
         Value("batteries.ABS_DENSITY", batteries.ABS_DENSITY, "kg/m³", "abs", 1040, 1060),
         Value("batteries.FRICTION", batteries.FRICTION, "", "plastic_friction"),
     ]
-    for finish, mu in variation.FRICTION.items():
-        lo, hi = friction.get(finish, (None, None))
-        src = "thread_friction" if finish in friction else "thread_friction_estimate"
+    for finish, mu in variation.FRICTION.items():  # the middle of the class as delivered
+        lo, hi = variation.friction_window(finish)
+        src = "friction_class_estimate" if finish == "brass" or hi == variation.FRICTION_E_MAX else "friction_classes"
         out.append(Value(f"variation.FRICTION.{finish}", mu, "", src, lo, hi))
     return out
 

@@ -41,9 +41,11 @@ WEAR = [
 ]
 FRICTION = (
     "bounded",
-    0.06,
-    0.5,
-    "finish friction × (1 + 0.8 rust + 0.3 dirt − 0.4 oil), kept within 0.08 to 0.45, then × normal(1, 0.08)",
+    0.08,
+    0.6,
+    "uniform across the VDI 2230 friction class of the finish (its oiled class when oily: zinc C, oiled B; "
+    "black oxide B; plain steel and brass C, oiled B; stainless E (0.30 to 0.45), oiled D), × (1 + 0.8 rust "
+    "+ 0.3 dirt), kept under 0.6",
 )
 
 
