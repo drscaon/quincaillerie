@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0b1] - 2026-12-10 (beta)
+
 ### Added
 
 - The pegs and holes of the NIST Assembly Task Board 1, at the sizes NVIDIA's Factory and IndustReal simulate: round pegs of 4, 8, 12 and 16 mm and rectangular pegs of 4 x 4, 8 x 7, 12 x 8 and 16 x 10 mm, 50 mm long, each with its blind hole, 23 mm deep in a 40 x 40 x 28 mm block: `generate peg rect_8 --with peg_hole`. A round peg is a g6 rod chamfered C0.5 at both ends, a rectangular peg parallel key steel (width h9, thickness h11) with chamfered long edges and square ends; Factory's two pegs of each size are those classes' limits. The sizes are drawn in their classes, the holes keep Factory's size (docs/sources.md). New check `peg_in_hole` (MuJoCo and Blender): every peg drops to its hole's floor, a rectangular peg keeps its yaw within the hole's play, and one turned by 10° rests on top. The catalogue grows to 101 assets. A new README image, `pegs.jpg`, rendered by `scripts/readme_images.py`.
