@@ -196,3 +196,22 @@ def test_unknown_thread_play_is_refused():
 
     with pytest.raises(ValueError, match="thread play"):
         Sampler(thread_play="tight")
+
+
+def test_friction_lies_in_the_class_of_the_finish():
+    """Clean parts draw their friction across their finish's VDI 2230 class, oily ones across its
+    oiled class, nominal parts sit in the middle of the class (sources.py, friction_classes)."""
+    from quincaillerie.variation import FINISH_CLASS, FRICTION, friction_window
+
+    for finish in FINISH_CLASS:
+        clean = Sampler(seed=5, vary=("physics",))
+        values = [clean.fastener("screw", finish, 1.25).friction for _ in range(300)]
+        lo, hi = friction_window(finish)
+        assert lo <= min(values) and max(values) <= hi, finish
+        assert max(values) - min(values) > 0.6 * (hi - lo), finish  # the whole class, not one value
+        worn = Sampler(seed=7)
+        drawn = [worn.fastener("screw", finish, 1.25) for _ in range(400)]
+        oily = [v.friction for v in drawn if v.oil > 0 and v.rust == 0 and v.dirt == 0]
+        lo, hi = friction_window(finish, oiled=True)
+        assert oily and all(lo <= f <= hi for f in oily), finish
+        assert Sampler(vary=()).fastener("screw", finish, 1.25).friction == FRICTION[finish]

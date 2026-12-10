@@ -13,9 +13,10 @@ were):
 * defect (with probability ``defect_rate``): crushed thread crests that jam a nut, bent shank, burr
   at the tip; out-of-round or crushed nut thread; dished washer; dented cell can, corroded terminal;
 * wear: rust, oil, dirt and scratches (baked into per-instance textures), scuffed or faded labels;
-  friction follows (rust raises it, oil lowers it);
+  oil puts the part in its finish's lubricated friction class, rust and dirt raise its friction;
 * physics: density of the alloy (brass and stainless finishes are solid alloys, the others plated
-  steel), spring stiffness and preload loss (fatigue), clip torque, cell mass.
+  steel), friction within its class (VDI 2230: the finish and whether it is oiled set the class),
+  spring stiffness and preload loss (fatigue), clip torque, cell mass.
 
 Everything drawn is written into the asset (``primvaria:variation:*`` attributes) and into
 ``instances.csv``: the ground truth of each instance.
@@ -70,15 +71,41 @@ THREAD_PLAY = ("class", "middle", "legacy")
 # density (kg/m3) by finish: the coatings are on steel, brass and stainless are solid alloys
 DENSITY = {"brass": 8500.0, "stainless_a2": 7930.0}
 STEEL_DENSITY = 7850.0
-# dry friction of the bare finish, before wear
-FRICTION = {
-    "zinc_clear": 0.15,
-    "zinc_yellow": 0.16,
-    "black_oxide": 0.13,
-    "stainless_a2": 0.20,
-    "steel_plain": 0.17,
-    "brass": 0.18,
+# Friction classes of VDI 2230 (2015): the range of the thread and bearing-face friction
+# coefficients (µG, µK) of a screw joint, by surface and lubrication (see sources.py). Class E has no
+# upper limit: FRICTION_E_MAX is the highest friction drawn in it.
+FRICTION_CLASSES = {"A": (0.04, 0.10), "B": (0.08, 0.16), "C": (0.14, 0.24), "D": (0.20, 0.35), "E": (0.30, None)}
+FRICTION_E_MAX = 0.45
+# the class of a finish as delivered and once oiled: galvanic zinc dry C, oiled B; black oxide (black
+# tempered) B either way, as it comes oiled; bright steel C as delivered (lightly oiled), oiled B;
+# austenitic stainless steel dry E, oiled D. Brass is not in the table: the class of bright steel.
+FINISH_CLASS = {
+    "zinc_clear": ("C", "B"),
+    "zinc_yellow": ("C", "B"),
+    "black_oxide": ("B", "B"),
+    "stainless_a2": ("E", "D"),
+    "steel_plain": ("C", "B"),
+    "brass": ("C", "B"),
 }
+# rust and dirt raise the friction of the class (an estimate: the table covers clean parts), to at most
+FRICTION_MAX = 0.6
+
+
+def friction_window(finish: str, oiled: bool = False) -> tuple[float, float]:
+    """(lowest, highest) friction of a finish's class, as delivered or oiled."""
+    lo, hi = FRICTION_CLASSES[FINISH_CLASS.get(finish, ("C", "B"))[1 if oiled else 0]]
+    return lo, FRICTION_E_MAX if hi is None else hi
+
+
+def drawn_friction(finish: str, u: float, oil: float = 0.0, rust: float = 0.0, dirt: float = 0.0) -> float:
+    """The friction of an instance: the fraction u across its finish's class (the oiled class when it
+    is oily), raised by its rust and dirt."""
+    lo, hi = friction_window(finish, oil > 0)
+    return float(min((lo + u * (hi - lo)) * (1 + 0.8 * rust + 0.3 * dirt), FRICTION_MAX))
+
+
+# an instance's friction before it is drawn: the middle of its finish's class as delivered
+FRICTION = {finish: round(sum(friction_window(finish)) / 2, 3) for finish in FINISH_CLASS}
 
 
 def tolerance_range(
@@ -424,11 +451,12 @@ class Sampler:
                 v.oil = float(r.uniform(0.4, 1.0))
             if state in ("dirty", "used"):
                 v.dirt = float(r.uniform(0.2, 0.8) if state == "dirty" else r.uniform(0.0, 0.3))
-            v.friction = float(np.clip(v.friction * (1 + 0.8 * v.rust + 0.3 * v.dirt - 0.4 * v.oil), 0.08, 0.45))
         r = self.rng("physics", kind)
+        u = 0.5  # the middle of the class, when physics does not vary
         if self.on("physics"):
             v.density = float(v.density * r.normal(1.0, 0.005))
-            v.friction = float(np.clip(v.friction * r.normal(1.0, 0.08), 0.06, 0.5))
+            u = float(r.uniform(0.0, 1.0))
+        v.friction = drawn_friction(finish, u, v.oil, v.rust, v.dirt)
         # what a part does not have is not recorded (the values are still drawn, so that the
         # other values of the stream stay the same): a nut's length is its height, a washer has
         # no hex, no length and no thread
@@ -453,11 +481,12 @@ class Sampler:
                 v.oil = float(r.uniform(0.4, 1.0))
             if state in ("dirty", "used"):
                 v.dirt = float(r.uniform(0.2, 0.8) if state == "dirty" else r.uniform(0.0, 0.3))
-            v.friction = float(np.clip(v.friction * (1 + 0.8 * v.rust + 0.3 * v.dirt - 0.4 * v.oil), 0.08, 0.45))
         r = self.rng("physics", kind)
+        u = 0.5  # the middle of the class, when physics does not vary
         if self.on("physics"):
             v.density = float(v.density * r.normal(1.0, 0.005))
-            v.friction = float(np.clip(v.friction * r.normal(1.0, 0.08), 0.06, 0.5))
+            u = float(r.uniform(0.0, 1.0))
+        v.friction = drawn_friction(finish, u, v.oil, v.rust, v.dirt)
         return v
 
     def pin(self, d, finish, length_mm=None):
