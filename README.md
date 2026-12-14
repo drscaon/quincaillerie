@@ -11,7 +11,7 @@
   <a href="https://github.com/drscaon/quincaillerie/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/drscaon/quincaillerie/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://pypi.org/project/quincaillerie/"><img alt="PyPI" src="https://img.shields.io/pypi/v/quincaillerie"></a>
   <a href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_quincaillerie.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
+  <img alt="Python 3.11 to 3.14" src="https://img.shields.io/badge/python-3.11%20to%203.14-3776AB">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green">
   <a href="https://primvaria.com"><img alt="Part of Primvaria" src="https://img.shields.io/badge/suite-Primvaria-0f6e74"></a>
 </p>
@@ -192,7 +192,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[sim]"            # add ",dev" for tests and linting, ",materialx" for the .mtlx file
 ```
 
-Requires Python 3.11+. Dependencies: NumPy, SciPy, Pillow and the OpenUSD
+Requires Python 3.11 to 3.14 (3.15 waits for `usd-core` wheels). Dependencies: NumPy, SciPy, Pillow and the OpenUSD
 bindings (`usd-core` 26.5+); MuJoCo for the checks. The Blender checks need Blender
 as a Python module (`pip install bpy`, Python 3.13) or a Blender executable.
 
