@@ -75,6 +75,10 @@ Part of the [Quincaillerie](../README.md) documentation.
   not a product; no electrical contact model.
 - **Blender springs start at rest.** See [Blender](physics.md#blender): a cell placed
   already seated is not pressed by the spring.
+- **Screwing, insertion and pegs not run in Newton yet.** Newton reads every
+  part and holder (mass as the pack, at rest after a 5 cm drop), but the
+  screwing, jammed-thread, dowel pin and peg checks run in MuJoCo and Blender
+  only: a gap in the checks, not a known limit of the files or of Newton.
 - **Isaac Sim not tested here.** The files follow the standard `UsdPhysics`
   schemas, with the PhysX settings in a layer over each file, but have not been loaded in Isaac Sim
   (no NVIDIA GPU); drive units and contact offsets may need adjusting there.
