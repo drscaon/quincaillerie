@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0b1] - 2026-12-17 (beta)
+
 ### Documentation
 
 - Limits: screwing, insertion and pegs are not run in Newton yet (a gap in the checks).
