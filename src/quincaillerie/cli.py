@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import textwrap
 import time
 from pathlib import Path
 
@@ -215,12 +216,52 @@ def cmd_blender_addon(args):
     return 0
 
 
+ASPECT_HELP = {
+    "tolerance": "dimensions drawn in the tolerance of their standard or datasheet (across flats, heights, "
+    "lengths, diameters, holes, thread clearance) (off: nominal dimensions)",
+    "defect": "a share of the instances (--defect-rate) gets a defect, its kind, size and place drawn; "
+    "crushed threads and dents are in the colliders too (off: no defect)",
+    "wear": "scratches, rust, oil, dirt, a cell's label wear, and friction across its VDI 2230 class (off: clean)",
+    "physics": "density, mass, friction, and the spring, preload and clip factors drawn (off: nominal values)",
+}
+GENERATE_EXAMPLES = (
+    ("quincaillerie generate screw M8", "one M8 x 30 hex screw (ISO 4017), with a scene"),
+    ("quincaillerie generate screw M6 --length 20 --with nut,washer --count 5", "5 screws, nuts, washers"),
+    ("quincaillerie generate pin 6 --with pin_block --hole-class H7", "a dowel pin and its pressed seat"),
+    ("quincaillerie generate cell 18650 --with holder --no-vary wear", "a cell in its holder, clean"),
+    ("quincaillerie generate all --count 2 --collider simple", "the whole catalogue, simple colliders"),
+)
+
+
+def _generate_epilog() -> str:
+    width = max(len(a) for a in ASPECT_HELP)
+    aspects = "\n".join(
+        textwrap.fill(h, 96, initial_indent=f"  {a:<{width}}  ", subsequent_indent=" " * (width + 4))
+        for a, h in ASPECT_HELP.items()
+    )
+    examples = "\n".join(f"  {c}\n      {h}" for c, h in GENERATE_EXAMPLES)
+    return (
+        "aspects (--no-vary; each has its own random stream, so turning one off leaves the others):\n"
+        f"{aspects}\n\n"
+        "lists: 'quincaillerie list' (sizes and their lengths, pin diameters, cell formats, finishes)\n\n"
+        f"examples:\n{examples}\n\n"
+        "documentation: https://github.com/drscaon/quincaillerie/blob/main/docs/usage.md"
+    )
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="quincaillerie", description="Standard hardware assets generator for Physical AI.")
     p.add_argument("--version", action="version", version=f"quincaillerie {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list", help="sizes, formats, finishes").set_defaults(func=cmd_list)
-    g = sub.add_parser("generate", help="write assets, materials and a scene")
+    g = sub.add_parser(
+        "generate",
+        help="write assets, materials and a scene",
+        description="Generate instances of a part (and its related elements), their materials, pack tables "
+        "and an OpenUSD scene, in <out>/<name>.",
+        epilog=_generate_epilog(),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     g.add_argument("kind", choices=list(KINDS) + ["all"], help="part kind, or 'all' for the whole catalogue")
     g.add_argument(
         "key",
@@ -229,7 +270,13 @@ def build_parser():
         "format (AA, 18650, CR2032...) for cell/holder, diameter (2..20 mm) for pin/pin_block, "
         "round_4..16 or rect_4..16 for peg/peg_hole",
     )
-    g.add_argument("--length", type=float, help="screw, bolt, cap screw or pin length in mm (default: per size)")
+    g.add_argument(
+        "--length",
+        type=float,
+        metavar="MM",
+        help="screw, bolt, cap screw or pin length in mm, within what its standard makes for that size "
+        "(default: per size, e.g. 30 for an M8 screw); 'quincaillerie list' shows the ranges",
+    )
     g.add_argument(
         "--hole-class",
         choices=list(HOLE_CLASSES),
@@ -247,7 +294,13 @@ def build_parser():
         metavar="KINDS",
         help="related elements, comma-separated: nut,washer / holder / cell / pin_block / pin / peg_hole / peg",
     )
-    g.add_argument("--count", type=int, default=1, help="distinct instances of each part (default 1)")
+    g.add_argument(
+        "--count",
+        type=int,
+        default=1,
+        metavar="N",
+        help="distinct instances of each part, each with its own draw, all in the scene (default: 1)",
+    )
     g.add_argument(
         "--nominal", action="store_true", help="no variation: the nominal part (--count copies in the scene)"
     )
@@ -256,9 +309,15 @@ def build_parser():
         metavar="ASPECTS",
         type=_aspects(ASPECTS),
         default=(),
-        help="aspects that stay nominal, comma-separated: " + ",".join(ASPECTS),
+        help="aspects that stay nominal, comma-separated, the others unchanged (list below)",
     )
-    g.add_argument("--defect-rate", type=float, default=0.15, help="share of instances with a defect (default 0.15)")
+    g.add_argument(
+        "--defect-rate",
+        type=float,
+        default=0.15,
+        metavar="R",
+        help="share of instances with a defect, from 0 to 1 (default: 0.15)",
+    )
     g.add_argument(
         "--thread-play",
         choices=THREAD_PLAY,
@@ -266,7 +325,12 @@ def build_parser():
         help="thread clearance: class (default; drawn in the 6g / 6H fit), middle (the middle of the fit for "
         "every instance, whatever the seed) or legacy (the range used before the fit classes)",
     )
-    g.add_argument("--detail", choices=["low", "normal", "high"], default="normal", help="visual mesh resolution")
+    g.add_argument(
+        "--detail",
+        choices=["low", "normal", "high"],
+        default="normal",
+        help="visual mesh resolution (default: normal; 1.4, 3.4 and 7.5 MB for an M8 x 30 screw)",
+    )
     g.add_argument(
         "--collider",
         choices=COLLIDERS,
@@ -279,8 +343,14 @@ def build_parser():
         choices=FINISHES,
         help="finish of every part (default: zinc_clear for fasteners, steel_plain for pins, pegs and blocks)",
     )
-    g.add_argument("--seed", type=int, default=1)
-    g.add_argument("--out", default="output")
+    g.add_argument(
+        "--seed",
+        type=int,
+        default=1,
+        metavar="S",
+        help="random seed: the same options and seed give the same parts (default: 1)",
+    )
+    g.add_argument("--out", default="output", metavar="DIR", help="output root folder (default: output)")
     g.add_argument("--no-scene", action="store_true", help="assets and materials only")
     g.add_argument("--no-physics", action="store_true", help="visual assets only: no rigid bodies, colliders or joints")
     g.add_argument(

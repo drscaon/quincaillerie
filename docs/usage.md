@@ -6,6 +6,9 @@ Part of the [Quincaillerie](../README.md) documentation.
 
 ## Options of `quincaillerie generate`
 
+The same options, with the aspects and examples, are in `quincaillerie generate --help`;
+`quincaillerie list` shows the sizes and their lengths, pin diameters, cell formats and finishes.
+
 | Option | Default | Effect |
 |---|---|---|
 | `KIND KEY` | | `screw`, `bolt`, `cap_screw`, `nut`, `washer` and a size (`M3`…`M12`, `M16`, `M20`); `pin`, `pin_block` and a diameter in mm (`2`, `3`, `4`, `5`, `6`, `8`, `10`, `12`, `16`, `20`); `peg`, `peg_hole` and a peg (`round_4`, `round_8`, `round_12`, `round_16`, `rect_4`, `rect_8`, `rect_12`, `rect_16`); `cell`, `holder` and a format (`AA`, `18650`, `9V`, `CR2032`…); or `all` |
@@ -16,7 +19,7 @@ Part of the [Quincaillerie](../README.md) documentation.
 | `--count N` | 1 | distinct instances of each part, each with its own drawn variation, all in the scene |
 | `--defect-rate R` | 0.15 | share of instances with a defect |
 | `--thread-play` | `class` | thread clearance: `class` (drawn in the 6g / 6H fit), `middle` (the middle of the fit for every instance, whatever the seed) or `legacy` (the range used before the fit classes: 1.6–8 % of the pitch), see [Thread fit](physics.md#thread-fit) |
-| `--no-vary ASPECTS` | | aspects that stay nominal: `tolerance`, `defect`, `wear`, `physics` |
+| `--no-vary ASPECTS` | | aspects that stay nominal, comma-separated, the others unchanged: `tolerance`, `defect`, `wear`, `physics` ([Variation](variation.md)) |
 | `--nominal` | | no variation: the reference part (`--count` copies in the scene) |
 | `--detail` | `normal` | visual mesh resolution, `low`, `normal` or `high` (1.4, 3.4 and 7.5 MB for an M8 × 30 screw) |
 | `--collider` | `thread` | collision of the fasteners: `thread` (the helix in convex pieces: nuts screw on, crushed threads jam) or `simple` (the envelope alone: 4 pieces for a screw, 5 for a bolt, 9 for a cap screw (10 with a plain shank), 12 for a nut, 8 for a washer), see [Simple colliders](physics.md#simple-colliders) |
