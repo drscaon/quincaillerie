@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Documentation
+
+- `quincaillerie generate --help` explains every option (units, defaults, accepted values; `--seed` and `--out` had no help), each `--no-vary` aspect, and ends with examples and the link to the documentation. A test keeps docs/usage.md and the command line in step and checks that the examples parse.
+
 ## [0.10.0b1] - 2026-12-17 (beta)
 
 ### Documentation
