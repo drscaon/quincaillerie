@@ -328,7 +328,7 @@ def write_cell(path, name, cv=None, root_name=None):
         P = V[F].reshape(-1, 3)
         uvl = np.c_[(P[:, 0] - V[:, 0].min()) / np.ptp(V[:, 0]), (P[:, 2] - V[:, 2].min()) / np.ptp(V[:, 2])]
         ny = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])[:, 1]
-        back = np.repeat(ny < 0, 3)  # the label reads the right way on both faces of the block
+        back = np.repeat(ny > 0, 3)  # the label reads the right way on both faces of the block
         uvl[back, 0] = 1 - uvl[back, 0]
         vb.add(V, F, "label_9V", uvl, 30)
         collider_cube(stage, f"{R}/Collision/can", (0, 0, 0), m(L / 2, W / 2, T / 2), pmat=pm)

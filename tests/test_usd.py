@@ -113,3 +113,42 @@ def test_every_part_rests_on_z_0_of_its_file(varied_set):
         stage = Usd.Stage.Open(str(f))
         box = UsdGeom.BBoxCache(Usd.TimeCode.Default(), purposes).ComputeUntransformedBound(stage.GetDefaultPrim())
         assert abs(box.ComputeAlignedRange().GetMin()[2]) < 1e-9, f.name
+
+
+def _pieces(V, F):
+    """The connected pieces of a triangle mesh, corners at the same place counted as one."""
+    u, inv = np.unique(V.round(8), axis=0, return_inverse=True)
+    F = inv.reshape(-1)[F]
+    label = np.arange(len(u))
+    while True:  # every corner takes the smallest label of its triangles
+        low = label[F].min(1)
+        new = label.copy()
+        np.minimum.at(new, F.ravel(), np.repeat(low, 3))
+        if (new == label).all():
+            break
+        label = new
+    for k in np.unique(label[F[:, 0]]):
+        yield u, F[label[F[:, 0]] == k]
+
+
+def test_every_piece_of_a_visual_mesh_faces_outward(tmp_path):
+    """A renderer that culls back faces shows nothing of a piece whose triangles turn inward."""
+    from quincaillerie import generate, resolve
+
+    parts = resolve("screw", "M6", 12, ["nut", "washer"]) + resolve("cap_screw", "M8", 20)
+    parts += resolve("pin", "8", 24, ["pin_block"]) + resolve("peg", "rect_8", with_=["peg_hole"])
+    for cell in ("AA", "9V", "CR2032"):
+        parts += resolve("cell", cell, with_=["holder"])
+    res = generate(parts, str(tmp_path), "outward", vary=(), detail="low")
+    for p in res.parts:
+        st = _open(res, p["name"])
+        for q in st.Traverse():
+            if not q.IsA(UsdGeom.Mesh) or q.HasAPI(UsdPhysics.CollisionAPI):
+                continue
+            m = UsdGeom.Mesh(q)
+            V = np.array(m.GetPointsAttr().Get(), float)
+            F = np.array(m.GetFaceVertexIndicesAttr().Get()).reshape(-1, 3)
+            for u, f in _pieces(V, F):
+                T = u[f] - u[f].reshape(-1, 3).mean(0)
+                volume = np.einsum("ij,ij->", T[:, 0], np.cross(T[:, 1], T[:, 2])) / 6
+                assert volume > 0, f"{q.GetPath()}: a piece of {len(f)} triangles is inside out"

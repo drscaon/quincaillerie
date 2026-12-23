@@ -388,22 +388,23 @@ def revolve_profile(profile, n=64, axis="z"):
 
 
 def box_mesh(half):
+    """A box centred on the origin, its faces turned outward (counter-clockwise seen from outside)."""
     hx, hy, hz = half
     V = np.array([[sx * hx, sy * hy, sz * hz] for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
     F = np.array(
         [
-            [0, 2, 3],
-            [0, 3, 1],
-            [4, 5, 7],
-            [4, 7, 6],
-            [0, 1, 5],
-            [0, 5, 4],
-            [2, 6, 7],
-            [2, 7, 3],
-            [0, 4, 6],
-            [0, 6, 2],
-            [1, 3, 7],
-            [1, 7, 5],
+            [0, 3, 2],
+            [0, 1, 3],
+            [4, 7, 5],
+            [4, 6, 7],
+            [0, 5, 1],
+            [0, 4, 5],
+            [2, 7, 6],
+            [2, 3, 7],
+            [0, 6, 4],
+            [0, 2, 6],
+            [1, 7, 3],
+            [1, 5, 7],
         ]
     )
     return V, F
