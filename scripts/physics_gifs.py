@@ -152,10 +152,11 @@ def screwing_animation(assets: Path, path: Path, out_json: Path, size="M10", tur
 
 
 def insertion_animation(assets: Path, path: Path, out_json: Path, formats=(("AA", -0.035), ("CR2032", 0.045))):
-    """Cells carried into their holders by a hand and released (MuJoCo), two holders side by side."""
+    """Cells put into their holders by the hand of the insertion check, whose force is bounded, and
+    released (MuJoCo), two holders side by side."""
     import mujoco
 
-    from quincaillerie.sim.checks import GRIP, HAND, OPTIONS, grip_site
+    from quincaillerie.sim.checks import HAND, OPTIONS, grip, grip_site, let_go
     from quincaillerie.sim.mujoco_model import convert, scene
 
     st = new_scene(path)
@@ -177,19 +178,18 @@ def insertion_animation(assets: Path, path: Path, out_json: Path, formats=(("AA"
         )
         xml = convert(
             sim,
-            options=OPTIONS.format(dt=0.0005),
+            options=OPTIONS.format(dt=0.0001),  # as the check
             default='<default><geom solref="0.002 1" solimp="0.95 0.99 0.0002" condim="4"/></default>',
             extra_world=HAND.format(pos=" ".join(map(str, c0)), quat=" ".join(map(str, q0))),
-            extra_xml=GRIP,
+            extra_xml=grip(fmt),
         )
         xml = grip_site(xml, lift)
         m = mujoco.MjModel.from_xml_string(xml)
         d = mujoco.MjData(m)
         hand = m.body_mocapid[m.body("hand").id]
-        eq = m.equality("grip").id
         mujoco.mj_forward(m, d)
 
-        def control(m, d, t, keys=keys, K=K, fmt=fmt, hand=hand, eq=eq, lift=lift):
+        def control(m, d, t, keys=keys, K=K, fmt=fmt, hand=hand):
             if t < K["t_release"]:
                 i = max(j for j in range(len(keys)) if keys[j][0] <= t)
                 a, b = keys[i], keys[min(i + 1, len(keys) - 1)]
@@ -198,11 +198,11 @@ def insertion_animation(assets: Path, path: Path, out_json: Path, formats=(("AA"
                 cc, qq = key_pose(fmt, np.array(a[1]) + (np.array(b[1]) - np.array(a[1])) * u, a[2] + (b[2] - a[2]) * u)
                 d.mocap_pos[hand], d.mocap_quat[hand] = cc, qq
             else:
-                d.eq_active[eq] = 0
+                let_go(m)
 
         mover = "spring_plate" if holder_design(fmt)["axis"] == "x" else "clip"
         prims = {f"/World/cell_{fmt}": m.body("cell").id, f"/World/holder_{fmt}/{mover}": m.body(mover).id}
-        fr = _frames_from_mujoco(m, d, 0.0005, 3.0, prims, int(1 / (FPS * 0.0005)), control)
+        fr = _frames_from_mujoco(m, d, 0.0001, 3.0, prims, int(1 / (FPS * 0.0001)), control)
         for f in fr:  # the holder is at x in the scene
             for p in f:
                 f[p] = ((np.asarray(f[p][0]) + (x, 0, 0)).tolist(), f[p][1])

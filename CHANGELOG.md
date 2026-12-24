@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The insertion check of the battery cells (`quincaillerie sim-test`) no longer forces them in. The hand was a weld, which pushed as hard as its path asked for, and that path cut through the + contact on six of the ten formats: the weld carried the cell past it with 100 N (CR123A) to 2,060 N (D). The hand now pushes with at most three times the holder's contact force, and the path passes over the + contact. All ten formats go in with 3.6 to 9.3 N, a cell aimed into the + contact stays out, and the check prints the hand's greatest force. Cells and holders do not change.
+
 ## [0.10.0b3] - 2026-12-24 (beta)
 
 ### Fixed

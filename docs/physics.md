@@ -41,7 +41,7 @@ referenced and a floor at z = 0, saved under `sim_test/scenes/`:
 | nut_on_screw | a nut on its screw, both dropped | the nut stays on its thread: shift below half a pitch, off-axis below 0.3 mm |
 | holder | an empty holder on the floor | the base settles (0.3 mm) and the plate or clip stays put in the base's frame (0.05 mm) |
 | seated | a cell in its holder, on the floor | relative to the holder, the cell stays within the holder's side play (+0.6 mm), the contact moves less than 0.3 mm |
-| insertion (MuJoCo) | a cell carried into its holder and released, then the same reversed | seated (at rest: below 1 mm/s on average over the last 0.2 s, level, against the + contact, its centre shifted by half its own length deficit; on the bed, or, for a cell thinner than nominal down to its datasheet's minimum, held by its contacts up to 1 mm above it), spring at the compression *this* holder should get from *this* cell (its drawn preload and the cell's drawn length), force (its mean over the last 0.2 s) within 10 % (coin clips: 15 %, the contact point is estimated); reversed: wrong polarity, or refused by the keying (9 V) |
+| insertion (MuJoCo) | a cell put into its holder by a hand of bounded force and released, then the same reversed; see [Insertion](#insertion) | seated (at rest: below 1 mm/s on average over the last 0.2 s, level, against the + contact, its centre shifted by half its own length deficit; on the bed, or, for a cell thinner than nominal down to its datasheet's minimum, held by its contacts up to 1 mm above it), spring at the compression *this* holder should get from *this* cell (its drawn preload and the cell's drawn length), force (its mean over the last 0.2 s) within 10 % (coin clips: 15 %, the contact point is estimated); reversed: wrong polarity, or refused by the keying (9 V) |
 | pin_in_block | a dowel pin held 0.5 mm above its block's hole, aligned, then released (every pin with every block of its diameter, up to 8 pairs) | with clearance (zero or more, from the drawn sizes): it drops through to the floor, upright (tilt below 2°); with interference: it stops at the entry, past its chamfer by at most a quarter of the block's thickness. Blender judges the pairs with at least 1 µm of clearance and skips the others, see [Dowel pins](#dowel-pins) |
 | peg_in_hole | a NIST task board peg held 0.5 mm above its block's blind hole, aligned, then released (every peg with every hole of its size, up to 4 pairs); a rectangular peg also turned by 10° | it drops to the hole's floor (within 0.35 mm), upright (tilt below 2°), centred (0.5 mm), a rectangular peg's yaw within the hole's play; turned by 10°, it rests on the block's top. See [NIST task board pegs](#nist-task-board-pegs) |
 | screwing (MuJoCo, `--screwing`) | a nut driven 1 turn/s on a fixed screw, then back | advance per turn within 5 % of the pitch |
@@ -65,7 +65,7 @@ catalogue (85 assets: 55 screws, bolts, cap screws, nuts, washers and cells,
 | empty holder (10) | 10/10 | 10/10 | 0/10: base and plate fall apart |
 | cell seated in its holder (10) | 10/10 | 10/10 | 0/10 |
 | pin in its block (2–20 mm, F8, the middle of each class: 4 to 11 µm of clearance) | 10/10, each pin on the floor through its hole | 10/10 | 0/10: the block's convex hull fills the hole and the pin stays on top |
-| insertion (10 formats, both ways) | 20/20 | | |
+| insertion (10 formats, both ways; run again on 24 December 2026, MuJoCo 4.1 and 4.2) | 20/20 | | |
 | screwing (M3–M20, `--screwing`) | 9/9: 0.497–0.501, 0.699–0.701, 0.799–0.802, 1.000–1.003, 1.248–1.249, 1.498–1.500, 1.745–1.756, 1.997–2.002, 2.499–2.509 mm per turn, tightening and loosening | | |
 
 Varied pins and blocks, `generate pin D --with pin_block --hole-class K
@@ -96,14 +96,33 @@ MuJoCo):
 | nut on screw (2 pairs per size) | 14/14 | 14/14 |
 | empty holder (50) | 50/50 | 50/50 |
 | cell seated in its holder (50) | 50/50 | 50/50 |
-| insertion (50 pairs, both ways) | 100/100, each against its own drawn spring and cell | |
+| insertion (the 42 sound cells, both ways; run again on 24 December 2026) | 84/84, each against its own drawn spring and cell | |
 | jam (crushed screws) | 3/3: the nut stops after 0.5–1.2 mm, where it runs 1.5–2.4 mm on a sound screw | |
 
-Insertion: every cradle spring compressed to its design within 0.03 mm, with
-its design force within 1 % (AA: 4.98/5.0 mm, 3.48 N for 3.5 N); the 9 V
-seats when it is the right way round and is stopped by the terminal slots
-when reversed; the coin clips press with 2.81 N (CR2032, 3.0 N designed)
-and 1.82 N (LR44, 2.0 N); in the 1 December run, 2.76 N for the CR2032.
+### Insertion
+
+A hand holds the cell by its centre and moves it along a path. It is no weld:
+it pushes with at most three times the holder's contact force along each of
+its axes (6 N for an LR44, 18 N for a D cell), so a cell that does not fit
+stays out. A cell goes into a cradle the way a person puts it in: tilted by
+12°, its far end over the + contact, it is pushed along its own axis against
+the spring until that end is past the contact, laid down and let go. A coin
+cell slides under its clip.
+
+The hand needs 3.7 N (AAA) to 9.3 N (21700) for the cradles and the 9 V, about
+1.5 times the contact force, because the cell goes in with the spring pressed
+further than at rest; 3.6 N for an LR44 and 5.2 N for a CR2032 (MuJoCo 4.2).
+A 9 V the wrong way round stays on top of the terminal slots under the hand's
+12 N, and a D cell or a 9 V aimed 2 mm into the + contact stays out. Varied
+cells and holders, `generate cell F --with holder --count 24 --defect-rate 0
+--seed 100` for the ten formats, pass both ways: 480 insertions out of 480. In
+3 of the 96 insertions of coin cells, an edge catches for an instant on the
+corner of the clip and the hand reaches its limit.
+
+Once let go, every cradle spring is compressed to its design within 0.03 mm,
+with its design force within 1 % (AA: 4.98/5.0 mm, 3.48 N for 3.5 N); the
+coin clips press with 2.84 N (CR2032, 3.0 N designed) and 1.84 N (LR44,
+2.0 N).
 
 ## Simple colliders
 

@@ -147,21 +147,36 @@ def holder_design(name, hv=None):
     return out
 
 
+INSERT_TILT = 12.0  # deg
+INSERT_GAP = 1.0  # mm
+
+
 def insertion_keys(name):
     """Scripted insertion of a cell into its holder: (time s, point mm, tilt deg) keys, release time,
     end time. Cradles: the point is the spring-side end of the cell; coins: the cell centre.
-    Heights are measured from the seat (the top of the holder floor)."""
+    Heights are measured from the seat (the top of the holder floor).
+
+    A cell comes into a cradle as a person puts it in: tilted, its far end over the + contact, it is
+    pushed along its own axis against the spring until that end is past the contact, then laid down.
+    It stays INSERT_GAP clear of the + contact until it is let go, so only the spring resists."""
     D = holder_design(name)
     if D["axis"] == "x":
-        L, hh, x_free, x_seat, x_pos = D["L"], D["half_h"], D["x_free"], D["x_seat"], D["x_pos"]
-        th = 35.0
-        x3 = min(x_seat - 1.25, x_pos - np.hypot(L, hh) - 1.2)
+        L, hh, x_in = D["L"], D["half_h"], D["x_pos"] - INSERT_GAP
+        top = 1.66 * hh if D["kind"] == "cradle" else hh + 5.0  # of the + contact (write_holder)
+        th = np.radians(INSERT_TILT)
+        along, up = np.array([np.cos(th), 0, np.sin(th)]), np.array([-np.sin(th), 0, np.cos(th)])
+        # pushed back: the lower edge of the far end is just past the top edge of the + contact (or
+        # higher, for a long thin cell whose near end would go through the floor)
+        edge = np.array([x_in, 0, max(top + INSERT_GAP, L * np.sin(th) + 0.2)])
+        back = edge - L * along + hh * up
+        before = back + 2 * D["pre"] * along
+        flat = np.array([x_in - L, 0, hh + 0.15])
         keys = [
-            (0.0, (x_free + 0.1 * L, 0, hh + 0.75 * L), th),
-            (0.5, (x_free + 0.75, 0, hh + 2.25), th),
-            (1.0, (x_seat - 1.0 + hh * np.sin(np.radians(th)), 0, hh + 0.75), th),
-            (1.6, (x3, 0, hh + 0.35), 0.0),
-            (1.8, (x3, 0, hh + 0.15), 0.0),
+            (0.0, before + [0.1 * L, 0, 0.5 * L], INSERT_TILT),
+            (0.6, before, INSERT_TILT),
+            (1.1, back, INSERT_TILT),
+            (1.7, flat, 0.0),
+            (1.8, flat, 0.0),
         ]
         return dict(keys=keys, t_release=1.8, T=3.5)
     r, h = D["r"], D["h"]
