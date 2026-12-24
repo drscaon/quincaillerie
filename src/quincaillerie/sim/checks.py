@@ -13,9 +13,9 @@ converts it to MuJoCo with ``mujoco_model.convert`` and simulates it on CPU.
   stays at rest relative to it, in its frame (drift below 0.05 mm).
 * seated: a cell seated in its holder, on the floor; relative to the holder, the cell stays within
   the holder's side play (+0.6 mm) and the contact stays put (0.3 mm).
-* insertion: a cell carried into its holder and released: seated, spring compressed as designed,
-  contact force within 10 % of the design; reversed: seated with the wrong polarity, or refused by
-  the keying (9V).
+* insertion: a cell put into its holder by a hand that pushes with at most three times the holder's
+  contact force, then released: seated, spring compressed as designed, contact force within 10 % of
+  the design; reversed: seated with the wrong polarity, or refused by the keying (9V).
 * pin_in_block: a dowel pin held 0.5 mm above its block's hole, aligned, then released. With
   clearance (zero or more, from the drawn pin and hole) it drops through to the floor, upright;
   with interference it stops at the hole's entry, past its chamfer by at most a quarter of the
@@ -396,8 +396,37 @@ def settle_scene(path, seconds=1.0, dt=5e-4):
 
 # ------------------------------------------------------------------ insertion
 HAND = '<body name="hand" mocap="true" pos="{pos}" quat="{quat}"><site name="grip_hand"/></body>'
-# the hand holds the cell by its centre (a site, from grip_site), above the cell's origin, its underside
-GRIP = '<equality><weld name="grip" site1="grip_hand" site2="grip_cell" solref="0.004 1"/></equality>'
+HAND_FORCE = 3.0  # the hand pushes with at most this many times the holder's contact force
+HAND_GIVE = 0.5  # mm: how far the cell is from where the hand wants it when the hand reaches that force
+
+
+def grip(fmt: str) -> str:
+    """The hand's hold on a cell (MJCF): six servos pull the cell's centre (a site, from grip_site)
+    towards the hand, with a bounded force along each axis and a bounded torque about each. Not a
+    weld: a cell that its holder stops stays out, instead of being forced in."""
+    D, c = holder_design(fmt), CELLS[fmt]
+    size, mass = (D["L"] if D["axis"] == "x" else c["d"]) * MM, c["mass"] * 1e-3
+    force = HAND_FORCE * c["F"]
+    torque = force * size / 4  # two fingers, half a cell apart
+    servos = []
+    for kind, most, give, inertia in (
+        ("push", force, HAND_GIVE * MM, mass),
+        ("turn", torque, HAND_GIVE * MM / (size / 2), mass * size**2 / 12),
+    ):
+        k = most / give
+        for axis in range(3):
+            gear = ["0"] * 6
+            gear[axis + (3 if kind == "turn" else 0)] = "1"
+            servos.append(
+                f'<position name="{kind}_{"xyz"[axis]}" site="grip_cell" refsite="grip_hand" gear="{" ".join(gear)}" '
+                f'kp="{k:.6g}" kv="{2 * (k * inertia) ** 0.5:.6g}" forcerange="{-most:.6g} {most:.6g}"/>'
+            )
+    return f"<actuator>{''.join(servos)}</actuator>"
+
+
+def let_go(m):
+    """The hand opens: its servos stop acting."""
+    m.opt.disableactuator = 1  # group 0, the only one
 
 
 def grip_site(xml: str, lift: float, body: str = "cell") -> str:
@@ -413,7 +442,7 @@ SETTLE_WINDOW = 0.2  # s: an inserted cell must have stayed (mean speed below 1 
 
 
 def insertion(cell_file, holder_file, fmt, reverse=False, record=False):
-    """A mocap 'hand' welded to the cell carries it along the scripted keys, then lets go.
+    """A hand of bounded force carries the cell along the scripted keys, then lets go.
 
     The design values (contact force, spring compression) are read from the holder's file, so a
     varied holder (tired spring, softer clip) is checked against what it was made to do."""
@@ -449,10 +478,12 @@ def insertion(cell_file, holder_file, fmt, reverse=False, record=False):
     st = scene(None, [holder, ("cell", cell_file, tuple(o0), tuple(q0), {})])
     xml = convert(
         st,
-        options=OPTIONS.format(dt=0.0005),
+        # at 0.5 ms, a coin cell's edge caught on the corner of its clip, a leaf of 0.4 g, and one
+        # insertion in 84 failed; at 0.1 ms, none in 564
+        options=OPTIONS.format(dt=0.0001),
         default=DEFAULT.format(tc=0.002),
         extra_world=HAND.format(pos=" ".join(map(str, c0)), quat=" ".join(map(str, q0))),
-        extra_xml=GRIP,
+        extra_xml=grip(fmt),
     )
     xml = grip_site(xml, lift)
     m = mujoco.MjModel.from_xml_string(xml)
@@ -461,8 +492,8 @@ def insertion(cell_file, holder_file, fmt, reverse=False, record=False):
     hand = m.body_mocapid[m.body("hand").id]
     qa = m.jnt_qposadr[m.body_jntadr[cell]]
     mujoco.mj_forward(m, d)
-    eq = m.equality("grip").id
     frames = []
+    push = 0.0  # the hand's greatest force along one of its axes
     t0 = time.time()
 
     def cell_centre():
@@ -499,8 +530,9 @@ def insertion(cell_file, holder_file, fmt, reverse=False, record=False):
             qq = qmul(qq, q_rev)
             d.mocap_pos[hand], d.mocap_quat[hand] = cc, qq
         else:
-            d.eq_active[eq] = 0
+            let_go(m)
         mujoco.mj_step(m, d)
+        push = max(push, float(np.abs(d.actuator_force[:3]).max()))
         if record and int(d.time / 0.05) != int((d.time - m.opt.timestep) / 0.05):
             frames.append(dict(t=float(d.time), qpos=d.qpos.tolist()))
     # contact forces: their mean over the last SETTLE_WINDOW, as the speed (they jitter step to step)
@@ -513,7 +545,15 @@ def insertion(cell_file, holder_file, fmt, reverse=False, record=False):
     # the mean speed over the last SETTLE_WINDOW: a cell held by a clip jitters from step to step
     # (0.2 to 1.4 mm/s with MuJoCo 4.1) while it stays where it is
     speed = np.linalg.norm(cell_centre() - before) / SETTLE_WINDOW / MM
-    res = dict(format=fmt, reverse=reverse, centre_mm=centre.tolist(), speed_mm_s=float(speed), wall=time.time() - t0)
+    res = dict(
+        format=fmt,
+        reverse=reverse,
+        centre_mm=centre.tolist(),
+        speed_mm_s=float(speed),
+        hand_N=push,
+        hand_max_N=HAND_FORCE * CELLS[fmt]["F"],
+        wall=time.time() - t0,
+    )
     if D["kind"] in ("cradle", "nine_volt"):
         tilt = float(np.degrees(np.arcsin(min(1, abs(R[2, 0])))))
         comp = -d.qpos[m.jnt_qposadr[m.joint("spring").id]] / MM
@@ -575,11 +615,12 @@ def check_insertion(res):
     """Normal insertion: seated, spring at its expected compression (+-0.1 mm), force within 10 % (clip:
     15 %) of what this holder (its drawn spring or clip) should give with this cell (its drawn length).
     Reversed: a 9V must be refused (keyed); other cells seat with the wrong polarity."""
+    hand = f"hand {res['hand_N']:.1f} N at most"
     if res["reverse"]:
         if res["format"] == "9V":
-            return not res["seated"], res["polarity"]
+            return not res["seated"], f"{res['polarity']}, {hand}"
         state = "seated" if res["seated"] else f"not seated ({res['speed_mm_s']:.2f} mm/s)"
-        return res["seated"] and "reversed" in res["polarity"], f"{state}, {res['polarity']}"
+        return res["seated"] and "reversed" in res["polarity"], f"{state}, {res['polarity']}, {hand}"
     ok = res["seated"] and res["polarity"].startswith("correct")
     if "compression_mm" in res:
         ok = ok and abs(res["compression_mm"] - res["design_mm"]) < 0.1
@@ -589,7 +630,7 @@ def check_insertion(res):
     # the clip force comes from an estimate of where the clip touches the cell: 15 % (springs: 10 %)
     tol = 0.10 if "compression_mm" in res else 0.15
     ok = ok and res["force_N"] is not None and abs(res["force_N"] - res["force_design_N"]) < tol * res["force_design_N"]
-    return ok, f"{msg} (expected {res['force_design_N']:.2f} N), {res['polarity']}"
+    return ok, f"{msg} (expected {res['force_design_N']:.2f} N), {res['polarity']}, {hand}"
 
 
 # ------------------------------------------------------------------ screwing (optional)
