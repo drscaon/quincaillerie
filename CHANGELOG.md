@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0b3] - 2026-12-24 (beta)
+
 ### Fixed
 
 - Battery holders and the 9 V cell: the boxes of their visual meshes (floor, walls, spring plate, clip, can, label) were written inside out, so a renderer that culls back faces showed their inside. Their faces and normals now turn outward, and a test checks every piece of every part's visual mesh. Colliders, masses and measured values do not change.
