@@ -602,6 +602,20 @@ def box_inertia(mass, size):
     return (mass * (b * b + c * c) / 12, mass * (a * a + c * c) / 12, mass * (a * a + b * b) / 12)
 
 
+def boxes_mass_props(boxes, mass):
+    """Centre of mass, principal inertia and its axes (w, x, y, z) of a body made of boxes of one
+    density that weigh mass together. boxes: (centre, half sizes, quaternion (w, x, y, z)) of each."""
+    volumes = np.array([8 * np.prod(half) for _, half, _ in boxes])
+    centres = np.array([centre for centre, _, _ in boxes], float)
+    com = volumes @ centres / volumes.sum()
+    inertia = np.zeros((3, 3))
+    for (_, half, quat), mi, d in zip(boxes, mass * volumes / volumes.sum(), centres - com, strict=True):
+        R = q2m(quat)
+        inertia += R @ np.diag(box_inertia(mi, 2 * np.asarray(half))) @ R.T
+        inertia += mi * (d @ d * np.eye(3) - np.outer(d, d))
+    return (com, *inertia_principal(inertia))
+
+
 def strip_physics(stage):
     """Remove every physics description from a stage: rigid bodies, masses, colliders, joints,
     physics materials and the PhysX layer written beside the file (for assets used as visuals only)."""

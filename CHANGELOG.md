@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Battery holders: the inertia of the base is that of its boxes. It was that of a solid block of the same outer size, 16 to 36 % too low for the eight holders with a spring plate, and between 5 % too low and 11 % too high for the two coin holders. The clip of a coin holder now counts its lead-in as well as its plate: its centre of mass was 1.7 mm off and its inertia up to 42 % too low. A new test compares every body of the ten holders with its own colliders. Masses and every value of `instances.csv` are unchanged.
+
 ## [0.10.0b4] - 2026-12-25 (beta)
 
 ### Fixed

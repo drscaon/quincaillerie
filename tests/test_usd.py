@@ -3,10 +3,12 @@
 import os
 
 import numpy as np
-from pxr import Usd, UsdGeom, UsdPhysics, UsdShade
+import pytest
+from pxr import Gf, Usd, UsdGeom, UsdPhysics, UsdShade
 
 from quincaillerie import contract
-from quincaillerie.batteries import FLOOR_T, holder_design, spring_design
+from quincaillerie.batteries import FLOOR_T, holder_design, spring_design, write_holder
+from quincaillerie.catalog import CELLS
 
 
 def _open(res, name):
@@ -86,6 +88,36 @@ def test_holder_joints_and_spring(small_set):
     assert abs(min(zs)) < 1e-9
     assert abs(cache.GetLocalToWorldTransform(base).ExtractTranslation()[2] - FLOOR_T * 1e-3) < 1e-12
     assert holder_design("AA")["x_free"] > holder_design("AA")["x_seat"]
+
+
+@pytest.mark.parametrize("fmt", list(CELLS))
+def test_a_holders_mass_is_spread_as_its_boxes(tmp_path, fmt):
+    """Base, spring plate and clip: centre of mass and inertia against the body's own colliders. The
+    base had the inertia of a solid block of its outer size, the clip that of its plate alone."""
+    path = str(tmp_path / "holder.usda")
+    write_holder(path, fmt)
+    st = Usd.Stage.Open(path)
+    cache = UsdGeom.XformCache()
+    bodies = _bodies(st)
+    assert len(bodies) == 2
+    for body in bodies:
+        volume, centre, spread = [], [], []
+        for box in Usd.PrimRange(body):
+            if box.HasAPI(UsdPhysics.CollisionAPI):
+                M = np.array(cache.ComputeRelativeTransform(box, body)[0])  # rows: its axes, its centre
+                half = M[:3, :3] * UsdGeom.Cube(box).GetSizeAttr().Get() / 2
+                volume.append(8 * abs(np.linalg.det(half)))
+                centre.append(M[3, :3])
+                spread.append(half.T @ half / 3)  # mean of x x^T over the box, about its centre
+        w = np.array(volume) / sum(volume)
+        com = w @ np.array(centre)
+        S = sum(wi * (Si + np.outer(c - com, c - com)) for wi, Si, c in zip(w, spread, centre, strict=True))
+        mass = UsdPhysics.MassAPI(body)
+        assert np.allclose(mass.GetCenterOfMassAttr().Get(), com, atol=1e-7), body.GetPath()
+        axes = np.array(Gf.Matrix3d(Gf.Quatd(mass.GetPrincipalAxesAttr().Get())))  # rows: the principal axes
+        written = axes.T @ np.diag(mass.GetDiagonalInertiaAttr().Get()) @ axes
+        expected = mass.GetMassAttr().Get() * (np.trace(S) * np.eye(3) - S)
+        assert np.allclose(written, expected, rtol=0, atol=1e-5 * np.trace(expected)), body.GetPath()
 
 
 def test_scene_references_resolve(small_set):

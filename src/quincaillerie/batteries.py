@@ -28,6 +28,7 @@ from .usd import (
     VisualBuilder,
     box_inertia,
     box_mesh,
+    boxes_mass_props,
     collider_cube,
     collider_cylinder,
     collider_hull,
@@ -503,14 +504,14 @@ def write_holder(path, name, fixed_base=False, hv=None, root_name=None):
     xform(stage, B, m(0, 0, FLOOR_T))
     pm = physics_material(stage, R, "holder", hv.friction)
     vb = VisualBuilder()
-    boxes = []  # (centre, half) in metres, for the base mass
+    boxes = []  # (centre, half, quaternion) in metres, for the base's mass, centre and inertia
 
     def solid(nm, center, half, look="plastic", quat=(1, 0, 0, 0)):
         collider_cube(stage, f"{B}/Collision/{nm}", m(*center), m(*half), quat, pmat=pm)
         V, F = box_mesh(m(*half))
         V = V @ q2m(quat).T + np.asarray(m(*center))
         vb.add(V, F, look, uv_box(V, F, 250.0 if look == "plastic" else 60.0), 30)
-        boxes.append((np.asarray(m(*center)), np.asarray(m(*half))))
+        boxes.append((m(*center), m(*half), quat))
 
     if kind in ("cradle", "nine_volt"):
         hh, width, x_lo, x_hi = D["half_h"], D["width"], D["x_lo"], D["x_hi"]
@@ -632,13 +633,14 @@ def write_holder(path, name, fixed_base=False, hv=None, root_name=None):
         pl = front + v * Ll / 2
         solid("clip_post", (xp + 1.2, 0, zp / 2 + 0.3), (1.0, 0.25 * r + 0.5, zp / 2 + 0.3))
         cl = xform(stage, f"{R}/clip", m(xp, 0, zp + FLOOR_T))
-        cm = 0.0004
-        rigid_body(cl.GetPrim(), cm, m(*pc), box_inertia(cm, m(Lc, 0.5 * r, t)), quat_axis_angle((0, 1, 0), -alpha))
-        cv = VisualBuilder()
-        for nm, cc, hh3, qq in (
+        plates = (
             ("clip_plate", pc, (Lc / 2, 0.25 * r, t / 2), quat_axis_angle((0, 1, 0), -alpha)),
             ("clip_lead", pl, (Ll / 2, 0.25 * r, t / 2), quat_axis_angle((0, 1, 0), gam)),
-        ):
+        )
+        cm = 0.0004
+        rigid_body(cl.GetPrim(), cm, *boxes_mass_props([(m(*cc), m(*hh3), qq) for _, cc, hh3, qq in plates], cm))
+        cv = VisualBuilder()
+        for nm, cc, hh3, qq in plates:
             collider_cube(stage, f"{R}/clip/Collision/{nm}", m(*cc), m(*hh3), qq, pmat=pm)
             V, F = box_mesh(m(*hh3))
             V = V @ q2m(qq).T + np.asarray(m(*cc))
@@ -667,14 +669,9 @@ def write_holder(path, name, fixed_base=False, hv=None, root_name=None):
             dict(role="cell_seat", axis="+Z down into the bed, the + face up"),
         )
     _, subsets = vb.write(stage, f"{B}/Visual/{root_name}_base_mesh", R, variant_mats=("plastic",))
-    # base: mass and inertia of its ABS boxes
-    vols = np.array([8 * np.prod(hb) for _, hb in boxes])
-    cen = np.array([cb for cb, _ in boxes])
-    halves = np.array([hb for _, hb in boxes])
-    mb = ABS_DENSITY * vols.sum()
-    com = (cen * vols[:, None]).sum(0) / vols.sum()
-    ext = np.ptp(np.vstack([cen - halves, cen + halves]), axis=0)
-    rigid_body(stage.GetPrimAtPath(B), mb, com, box_inertia(mb, ext), kinematic=fixed_base)
+    # base: mass, centre of mass and inertia of its ABS boxes
+    mb = ABS_DENSITY * np.array([8 * np.prod(half) for _, half, _ in boxes]).sum()
+    rigid_body(stage.GetPrimAtPath(B), mb, *boxes_mass_props(boxes, mb), kinematic=fixed_base)
     mass = sum(  # base, spring plate or clip: the mass of the pack's table
         p.GetAttribute("physics:mass").Get() for p in stage.Traverse() if p.HasAPI(UsdPhysics.RigidBodyAPI)
     )
