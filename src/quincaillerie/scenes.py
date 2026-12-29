@@ -22,7 +22,7 @@ MM = 1e-3
 
 def new_scene(path, floor=True, floor_size=2.0, physics=True):
     """Stage with /World, the shared physics scene and ground (ground.py: gravity 9.81 along -Z,
-    a 2 cm box whose top is z = 0, floor_size × floor_size, rendered like every Primvaria ground).
+    a box whose top is z = 0, floor_size × floor_size, rendered like every Primvaria ground).
     physics=False: no physics scene and no floor."""
     st = create_stage(path)
     UsdGeom.SetStageMetersPerUnit(st, 1.0)

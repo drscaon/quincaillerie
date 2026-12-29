@@ -8,7 +8,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- **Every instance of a threaded part has the same number of collision pieces**, whatever its length, its height and its defects: 864 for an M8 × 30 screw, 200 for an M8 nut. Isaac Lab and Newton give each environment of a batch its own instance only then; screws, bolts, cap screws and nuts of one preset differed by up to a quarter and were refused. Small spare pieces deep inside the part make up the difference; the thread, the mass and every drawn value are unchanged, `measured:colliders` is the new number.
+- **Every instance of a threaded part has the same number of collision pieces**, whatever its length, its height and its defects: 864 for an M8 × 30 screw, 200 for an M8 nut. Isaac Lab and Newton give each environment of a batch its own instance only then; screws, bolts, cap screws and nuts of one preset differed by up to a quarter and were refused. Small spare pieces deep inside the part, no two at the same place, make up the difference; the thread, the mass and every drawn value are unchanged, `measured:colliders` is the new number.
 - **The collision pieces of a thread overlap.** Both ends of a piece run on by 2 degrees into its neighbours, sunk under their flanks by 3 % of the pitch. A piece that stopped there showed the mating thread a wall across its way: engines that look for contacts a little ahead, such as PhysX, stopped a turning nut at the next piece. The surface of the thread, its clearances and its mass are the same.
 - The NIST pegs and holes ask for contacts from 0.1 mm (`quincaillerie:contactOffset`), not 0.01 mm: a rectangular peg turned by 10 degrees slipped into its hole when it fell on the rim at 1/120 s.
 

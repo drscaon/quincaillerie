@@ -226,7 +226,8 @@ def test_every_instance_of_a_threaded_preset_has_the_same_colliders(tmp_path, ki
     """Newton, and so Isaac Lab, gives each environment of a batch its own instance only if they all
     have as many colliders, and as many of each kind of primitive; the number of meshes may differ,
     but not the total. Lengths, heights, crushed threads, burrs and bends would change both: spare
-    pieces make up the difference. They lie inside the part, out of reach."""
+    pieces make up the difference. They lie inside the part, out of reach, and no two of them at the
+    same place, which SimReady refuses."""
     size, counts, defects, spares = "M5", set(), set(), 0
     length = {"nut": None, "bolt": DEFAULT_BOLT_LENGTH[size]}.get(kind, DEFAULT_LENGTH[size])
     for seed in range(12):
@@ -239,6 +240,8 @@ def test_every_instance_of_a_threaded_preset_has_the_same_colliders(tmp_path, ki
         kinds = collections.Counter(p.GetTypeName() for p in colliders)
         assert info["colliders"] == len(colliders)
         counts.add((kinds.pop("Mesh"), tuple(sorted(kinds.items()))))
+        hulls = [np.asarray(p.GetAttribute("points").Get()) for p in colliders if p.IsA(UsdGeom.Mesh)]
+        assert len({np.round(points / MM, 4).tobytes() for points in hulls}) == len(hulls)
         for p in colliders:
             if not p.GetName().startswith("spare_"):
                 continue
