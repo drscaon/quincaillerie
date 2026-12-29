@@ -108,6 +108,10 @@ def drawn_friction(finish: str, u: float, oil: float = 0.0, rust: float = 0.0, d
 FRICTION = {finish: round(sum(friction_window(finish)) / 2, 3) for finish in FINISH_CLASS}
 
 
+# the angle a crushed thread or a burr spans (degrees), drawn evenly between the two
+DEFECT_ANGLE = (40.0, 140.0)
+
+
 def tolerance_range(
     kind: str, column: str, key: str, length_mm: float | None = None, property_class: str | None = None
 ) -> tuple[float, float]:
@@ -430,7 +434,7 @@ class Sampler:
             }
             v.defect = str(r.choice(choices[kind]))
             v.defect_z = float(r.uniform(0.15, 0.85))
-            v.defect_angle_deg = float(r.uniform(40, 140))
+            v.defect_angle_deg = float(r.uniform(*DEFECT_ANGLE))
             v.defect_size = {
                 "crushed_thread": float(r.uniform(0.3, 0.6)),  # of the pitch: crest pushed sideways
                 "bent": float(r.uniform(0.8, 3.0)),  # degrees

@@ -121,7 +121,7 @@ All three are rendered in Blender (Cycles) from the generated OpenUSD files:
   tables' limits; a plain shank (its diameter, and where the thread starts)
   too, on bolts and long cap screws.
   The visual mesh carries the ISO 68-1 thread profile; the collision is a
-  core cylinder plus one convex piece per 10° of helix (≈ 800 per screw, 200
+  core plus one convex piece per 10° of helix (≈ 800 per screw, 200
   per nut) with 0.05 mm of radial clearance, so a nut really screws on.
   Six finishes as a variant set: clear and yellow zinc, black oxide,
   stainless A2, plain steel, brass.
@@ -175,7 +175,8 @@ stands, as on the [Primvaria engine matrix](https://primvaria.com/#engines):
 | OpenUSD validators (`usdchecker`) | **tested**: every part of the catalogue and varied instances, in CI |
 | Blender | **tested**: drop and assemblies through the add-on (`quincaillerie blender-test`) |
 | MuJoCo | **tested**: drop, screwing, jammed threads, insertion (`quincaillerie sim-test`) |
-| NVIDIA Isaac Sim (PhysX) | not tested yet (needs an NVIDIA RTX GPU); `UsdPhysics`, PhysX settings in a layer over each file |
+| PhysX, the engine of Isaac Sim | **tested** in the open-source PhysX SDK, on CPU: nuts turn on their screws, pegs and dowel pins enter their holes, batteries sit in their holders ([report](https://github.com/drscaon/primvaria/blob/main/docs/trials/physx-sdk-cpu.md)). Isaac Sim itself is not run yet |
+| Isaac Lab, with Newton | **tested** on CPU, without Isaac Sim: a different part in each environment ([how to](https://primvaria.com/isaaclab/)). In the same solver, at 1 ms steps, screwing, pegs, pins and seated batteries |
 
 ## Installation
 
@@ -268,7 +269,7 @@ The short version; the full list is in [Limits and roadmap](https://github.com/d
 - Wear, rust, oil, dirt and defects are drawn per instance when the asset is
   generated: each part comes already worn differently, and stays as it is.
   Nothing wears further during a simulation.
-- Checked in MuJoCo and Blender; **not tested in Isaac Sim yet**.
+- Checked in MuJoCo, Isaac Lab, the open-source PhysX SDK and Blender; **Isaac Sim itself is not run yet**.
 
 ## Development
 

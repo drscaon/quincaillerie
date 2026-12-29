@@ -8,19 +8,31 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [1.0.0] - 2027-01-02
 
-First stable version. From here on, the same version, preset, seed and options give the same drawn and measured values, and a release that changes them for an existing preset and seed raises the major version ([what 1.0 promises](https://github.com/drscaon/primvaria/blob/main/docs/stability.md)). Apart from the contract version they state, the files are those of 0.10.0b5.
+First stable version. From here on, the same version, preset, seed and options give the same drawn and measured values, and a release that changes them for an existing preset and seed raises the major version ([what 1.0 promises](https://github.com/drscaon/primvaria/blob/main/docs/stability.md)). No drawn value changes from 0.10.0b5: the collision pieces of threaded parts and the engine layers do.
 
 ### Changed
 
 - Files state `primvaria:contract = "1"`: the [contract](https://github.com/drscaon/primvaria/blob/main/docs/contract.md) is no longer a candidate, and its rules are the same. Requires primvaria-contract 1.x.
+- The ground is 25 cm thick instead of 2 cm, its top still at z = 0 (primvaria-contract 1.0.0): an engine without continuous collision moves a body by its speed times the step, and a body that fell 0.8 m passed through 2 cm at 1/120 s.
+- **Every instance of a threaded part has the same number of collision pieces**, whatever its length, its height and its defects: 864 for an M8 × 30 screw, 200 for an M8 nut. Isaac Lab and Newton give each environment of a batch its own instance only then; screws, bolts, cap screws and nuts of one preset differed by up to a quarter and were refused. Small spare pieces deep inside the part, no two at the same place, make up the difference; the thread, the mass and every drawn value are unchanged, `measured:colliders` is the new number.
+- **The collision pieces of a thread overlap.** Both ends of a piece run on by 2 degrees into its neighbours, sunk under their flanks by 3 % of the pitch. A piece that stopped there showed the mating thread a wall across its way: engines that look for contacts a little ahead, such as PhysX, stopped a turning nut at the next piece. The surface of the thread, its clearances and its mass are the same.
+- **The core, the plain shank and the bearing face of a fastener collide as round pieces of 32 sides**, no longer as a `UsdGeom.Cylinder`. PhysX knows where a cylinder touches a hull to 1 % of the cylinder's length only: nuts of M4 to M6 caught on the core of their screw, 1 pair of 12 turned. Now every size does. The corners are on the circle, so a piece never sticks out of the part. Cells keep their cylinder, and roll.
+- The NIST pegs and holes ask for contacts from 0.1 mm (`quincaillerie:contactOffset`), not 0.01 mm: a rectangular peg turned by 10 degrees slipped into its hole when it fell on the rim at 1/120 s.
 
 ### Fixed
 
 - Pillow 11.0 or later is required. 10.1 to 10.4 were accepted, but battery cells failed with them ("image has wrong mode"). The textures are the same with every version from 11.0 to 13.0.
+- **PhysX layer: small parts keep their shape.** PhysX computes a convex hull from a mesh's own points and drops what stands out of it by less than 0.0007 of their unit, 0.7 mm in metres: the threads were blunted, and a hull of more than 64 vertices became a shape around it, so that a round peg or a dowel pin did not enter its hole. Each hull now has its points in millimetres under a scale of 0.001, at most 64 of its own vertices: the same shape in the world. With the thread pieces above, the checks of `sim-test` now pass in the open-source PhysX SDK 5.13, on CPU: nuts turn on their screws, one pitch per turn, and stay on them, NIST pegs and dowel pins enter their holes.
+- **PhysX and Newton layers: a battery holder's spring holds the cell.** The spring plate weighs 1 g and sank 2 to 5 mm into the cell at 1/120 s. The holder is now an articulation in the PhysX layer too, its joint has an armature in both (50 g on a plate, 1e-5 kg m² on a clip), and a scene that seats a cell says where the spring starts from: engines that start from the joint had it forward, through the cell. The plate now stays on the cell within 0.02 mm in PhysX at 1/120 s, and within 0.1 mm in Newton's MuJoCo solver at 1/1000 s.
+- Newton layer: contacts as hard as in `sim-test` (`mjc:solref`, `mjc:solimp`) for Newton's MuJoCo solver, the one Isaac Lab uses. Parts at rest sank 0.1 mm into the floor at any step (median of 31); now 0.06 mm at 1/120 s and 0.03 mm at 1/240 s.
+- `quincaillerie sim-test`, seated cells: the spring is now pushed back as in the scene. It started at rest there, so the contact did not press on the cell and the check could not fail. The check now asks that the spring plate close the play and stay on the cell. All ten formats pass.
 
 ### Documentation
 
 - README: what a version promises, and how to keep an evaluation comparable.
+- The README names Isaac Lab and PhysX among the engines the files are run in, and links to how to use them in Isaac Lab.
+- docs/openusd.md: what the PhysX and Newton layers hold and why. docs/limits.md: the steps small contacts need in PhysX and Newton, what PhysX keeps of a round hull, four contacts per piece in Isaac Lab.
+- docs/physics.md: the same colliders in every instance, and what a batch must keep fixed. docs/limits.md: how many contacts threaded parts need in Isaac Lab, and batches of cells with defects.
 
 ## [0.10.0b5] - 2026-12-26 (beta)
 

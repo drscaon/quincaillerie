@@ -13,6 +13,7 @@ import numpy as np
 from pxr import Gf, Usd, UsdGeom, UsdPhysics, UsdShade
 
 from ..ground import physics_scene
+from ..springs import position
 from ..usd import mat2quat, place, q2m
 
 
@@ -180,6 +181,7 @@ def convert(
         jx = ""
         if b.GetPath() in joints:
             jp = joints[b.GetPath()]
+            at = position(jp, cache)  # a scene may start with the contact pushed back (a seated cell)
             if jp.IsA(UsdPhysics.PrismaticJoint):
                 J = UsdPhysics.PrismaticJoint(jp)
                 d = UsdPhysics.DriveAPI(jp, "linear")
@@ -190,7 +192,7 @@ def convert(
                 jx = (
                     f'<joint name="{jp.GetName()}" type="slide" axis="{f(AXIS_VEC[J.GetAxisAttr().Get()])}" '
                     f'stiffness="{k:.9g}" damping="{c:.9g}" springref="{tg:.9g}" range="{lo:.9g} {hi:.9g}" '
-                    f'limited="true" armature="{slide_armature}"/>'
+                    f'ref="{at:.9g}" limited="true" armature="{slide_armature}"/>'
                 )
             else:
                 J = UsdPhysics.RevoluteJoint(jp)
@@ -202,7 +204,7 @@ def convert(
                 jx = (
                     f'<joint name="{jp.GetName()}" type="hinge" axis="{f(AXIS_VEC[J.GetAxisAttr().Get()])}" '
                     f'stiffness="{k:.9g}" damping="{c:.9g}" springref="{tg:.9g}" range="{lo:.9g} {hi:.9g}" '
-                    f'limited="true" solreflimit="0.001 1" armature="{hinge_armature}"/>'
+                    f'ref="{np.radians(at):.9g}" limited="true" solreflimit="0.001 1" armature="{hinge_armature}"/>'
                 )
         elif not kin and b.GetPath() not in parent:
             jx = "<freejoint/>"

@@ -126,7 +126,7 @@ coin clips press with 2.84 N (CR2032, 3.0 N designed) and 1.84 N (LR44,
 
 ## Simple colliders
 
-A threaded fastener collides as its helix, in convex pieces: 837 for an
+A threaded fastener collides as its helix, in convex pieces: 864 for an
 M8 × 30 screw. That is what lets a nut screw on and a crushed thread
 jam, and it is heavy for scenes with many parts. When parts only need to
 fall, pile up and be grasped, generate them with their envelope alone:
@@ -138,8 +138,8 @@ quincaillerie sim-test output/ISO4017_M8x30 --scene      # the whole scene settl
 
 | Part | `thread` | `simple` |
 |---|---|---|
-| Screw | the helix, a core and the head (837 pieces at M8 × 30) | a cylinder at the major diameter and the head |
-| Nut | the internal helix (198 pieces at M8) | twelve wedges around a smooth bore, never narrower than the screw |
+| Screw | the helix, a core and the head (864 pieces at M8 × 30) | a smooth shank at the major diameter and the head |
+| Nut | the internal helix (200 pieces at M8) | twelve wedges around a smooth bore, never narrower than the screw |
 | Washer | 24 ring sectors around a bore never narrower than d1 | 8 ring sectors, the same bore |
 
 The visual mesh, the mass, the inertia, the materials and every drawn value
@@ -150,6 +150,23 @@ bodies) settles on the floor in MuJoCo 4.0 in about 25 s on one CPU; the
 scene lays the instances out 25 to a row on a floor that covers them all.
 `sim-test` skips the tests that need a thread (a nut held on a screw,
 screwing, jamming) for parts with simple colliders.
+
+## The same colliders in every instance
+
+Newton, and so Isaac Lab, can give each environment of a batch its own
+instance of a part, provided they all have as many colliders. A thread's
+number of pieces follows its length, its height and its defects, so a screw
+cut short by its tolerance had fewer than the next one, and Isaac Lab refused
+the pair. Every instance of a threaded preset now has the number the longest
+one needs: small spare pieces (`Collision/spare_*`), in a column deep inside the core of a
+screw or the wall of a nut where nothing reaches them, make up the difference,
+5 % of the pieces on average. `measured:colliders` in `instances.csv` counts
+them.
+
+Three things still change the number, and must stay fixed in a batch: the size
+and length, `--collider simple` with bent shanks, and the defects of a cell
+(a dented can is 240 convex pieces, a sound one a cylinder). For the last two,
+generate with `--defect-rate 0` or `--no-vary defect`.
 
 ## Thread fit
 
@@ -252,8 +269,7 @@ at the entry, where a real one would go in under a press. And Bullet
 (Blender) resolves the fit to about a micrometre only. The add-on takes a
 tenth of the contact offset an asset asks for as Bullet's collision margin;
 pins and blocks ask for 1 µm, so the margin (0.1 µm) stays far below the
-fit (with the fasteners' 0.1 mm offset the margin would be 10 µm, wider than
-the fit, and pins with clearance stuck). Even so, a pin with interference
+fit (with a margin of 10 µm, wider than the fit, pins with clearance stuck). Even so, a pin with interference
 sometimes stops at the entry and sometimes goes in, and one with less than
 a micrometre of clearance may stick: `blender-test` judges the pairs with at
 least 1 µm of clearance and lists the others as skipped.

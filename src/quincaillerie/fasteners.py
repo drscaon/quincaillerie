@@ -20,13 +20,12 @@ import numpy as np
 from pxr import Sdf
 
 from . import physx
-from .catalog import METRIC, bolt_name, cap_screw_name, nut_name, screw_name, washer_name
+from .catalog import METRIC, bolt_name, cap_screw_name, has_plain_shank, nut_name, screw_name, washer_name
 from .contract import write_labels
 from .materials import FINISHES
 from .threads import iso_profile, mesh_mass_props, nut_mesh, segments, threaded_bolt_mesh
 from .usd import (
     VisualBuilder,
-    collider_cylinder,
     collider_hull,
     finish_variants,
     fix_typeless,
@@ -41,7 +40,7 @@ from .usd import (
     uv_box,
     uv_cylindrical,
 )
-from .variation import FastenerVariation, as_attrs
+from .variation import DEFECT_ANGLE, FastenerVariation, as_attrs, tolerance_range
 
 MM = 1e-3
 CONTACT_OFFSET = 0.0001  # m: distance from which contacts are generated, below twice the thread clearance
@@ -49,7 +48,7 @@ SEG_DEG = 10.0  # helix angle covered by one convex collision piece
 DETAIL = {"low": (48, 8), "normal": (72, 14), "high": (96, 24)}  # visual mesh: sides, rings per pitch
 # Collision of a fastener. "thread": every turn of the helix as convex pieces, so a nut screws on
 # and a crushed thread jams (about a thousand pieces for an M8x30). "simple": the envelope alone,
-# a cylinder for the shank, twelve wedges for a nut, eight sectors for a washer: parts fall, pile up
+# one round piece for the shank, twelve wedges for a nut, eight sectors for a washer: parts fall, pile up
 # and can be grasped, a nut slides freely over a shank, and nothing screws or jams.
 COLLIDERS = ("thread", "simple")
 
@@ -160,13 +159,54 @@ def _bend(points, angle_deg, length):
     return P
 
 
+def _core_slices(length_mm, P) -> int:
+    """In how many convex slices a bent screw's core follows the bend (length and pitch in one unit)."""
+    return max(4, int(np.ceil(length_mm / (2 * P))))
+
+
+def _most_pieces(kind, size, length=None, property_class=None) -> int:
+    """The most convex pieces a thread of this preset takes, whatever is drawn: on the longest shank
+    or the highest nut its tolerance allows, with its core (and a bolt's plain shank) and the widest
+    burr, or with the slices of a bent core. A shorter thread, a crushed one or a sound core takes
+    fewer: spare pieces make up the difference (_spare_pieces)."""
+    t = METRIC[size]
+    prof = iso_profile(t["d"] * MM, t["P"] * MM)
+    if kind == "nut":
+        highest = t["m"] + tolerance_range(kind, "height_dmm", size)[1]
+        return len(segments(prof, 0.0, highest * MM, 0.0, "nut", SEG_DEG, s_af=t["s"] * MM))
+    longest = length + tolerance_range(kind, "length_dmm", size, length, property_class)[1]
+    plain = has_plain_shank(kind, size, length)
+    head_side = tolerance_range(kind, "plain_length_mm", size, length, property_class)[0] if plain else 0.0
+    thread = len(segments(prof, 0.0, (longest - head_side) * MM, 0.0, "bolt", SEG_DEG))
+    burr = int(np.ceil(DEFECT_ANGLE[1] / SEG_DEG))
+    return thread + max(1 + plain + burr, _core_slices(longest, t["P"]))
+
+
+def _spare_pieces(count, center, size, spread):
+    """``count`` small cubes in a column deep inside the part (``spread`` above and below its centre),
+    where nothing reaches them. They make every instance of a preset hold the same number of
+    collision pieces, which Newton, and so Isaac Lab, asks of parts that take turns in the
+    environments of a batch. No two are at the same place: SimReady refuses coincident meshes."""
+    corners = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
+    heights = np.linspace(-spread, spread, max(0, count))
+    return [np.asarray(center) + size * corners + [0.0, 0.0, h] for h in heights]
+
+
+def _round_piece(radius, z0, z1):
+    """The corners of a round section as a convex piece of 32 sides, on its circle: the most a hull
+    keeps in PhysX. Not a UsdGeom.Cylinder: PhysX knows where one touches a hull to 1 % of its
+    length only, and a nut caught on the core of its screw."""
+    a = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    return [[radius * np.cos(t), radius * np.sin(t), z] for z in (z0, z1) for t in a]
+
+
 def under_head(size, v, kind="screw", length=None, property_class=None):
     """The applied sizes under the head (and a bolt's shank), in mm: the drawn values, or the middle
     of the cited range for a part built without a sampler. Written back into v, so that the
     recorded values are the ones the part is built with."""
     from dataclasses import replace
 
-    from .variation import head_columns, tolerance_range
+    from .variation import head_columns
 
     filled = {}
     for column in head_columns(kind, size, length):
@@ -275,9 +315,9 @@ def write_screw(
     head from z=-k to 0 and the shank from 0 to the length, then moved up by k when saved: in the
     file it stands on its head, its underside at z = 0 (contract, section 3).
 
-    collider: "thread" (the helix, in convex pieces) or "simple" (a cylinder at the major diameter)."""
+    collider: "thread" (the helix, in convex pieces) or "simple" (a smooth shank at the major diameter)."""
     simple = _collider(collider) == "simple"
-    from .catalog import CAP_SCREW, DEFAULT_BOLT_LENGTH, DEFAULT_LENGTH, DEFAULT_PROPERTY_CLASS, has_plain_shank
+    from .catalog import CAP_SCREW, DEFAULT_BOLT_LENGTH, DEFAULT_LENGTH, DEFAULT_PROPERTY_CLASS
 
     cap = kind == "cap_screw"
     v = v or FastenerVariation()
@@ -355,17 +395,15 @@ def write_screw(
 
     slices = 0
     if v.defect == "bent":  # the core follows the bend: stacked convex slices
-        n = slices = max(4, int(np.ceil(L / (2 * P))))
-        ring = np.linspace(0, 2 * np.pi, 16, endpoint=False)
+        n = slices = _core_slices(L, P)
         for i in range(n):
             za, zb = L * i / n, L * (i + 1) / n
-            rr = radius_at((za + zb) / 2)
-            pts = [[rr * np.cos(a), rr * np.sin(a), z] for z in (za, zb) for a in ring]
+            pts = _round_piece(radius_at((za + zb) / 2), za, zb)
             collider_hull(stage, f"{R}/Collision/core_{i:02d}", _bend(pts, v.defect_size, L), pmat=steel)
     else:
         if plain:
-            collider_cylinder(stage, f"{R}/Collision/shank", (0, 0, Lp / 2), ds / 2, Lp / 2, "Z", pmat=steel)
-        collider_cylinder(stage, f"{R}/Collision/core", (0, 0, (Lp + L) / 2), core_r, (L - Lp) / 2, "Z", pmat=steel)
+            collider_hull(stage, f"{R}/Collision/shank", _round_piece(ds / 2, 0.0, Lp), pmat=steel)
+        collider_hull(stage, f"{R}/Collision/core", _round_piece(core_r, Lp, L), pmat=steel)
     if cap:
         solid, walls = cap_head_colliders(dk, k, s_af, depth, chamfer, dw)
         collider_hull(stage, f"{R}/Collision/head", solid, pmat=steel)
@@ -374,11 +412,26 @@ def write_screw(
         head_pieces = 1 + len(walls)
     else:
         collider_hull(stage, f"{R}/Collision/head", Vh[:12], pmat=steel)
-        collider_cylinder(stage, f"{R}/Collision/bearing_face", (0, 0, -c / 2), dw / 2, c / 2, "Z", pmat=steel)
+        collider_hull(stage, f"{R}/Collision/bearing_face", _round_piece(dw / 2, -c, 0.0), pmat=steel)
         head_pieces = 2
     collider_hull(stage, f"{R}/Collision/fillet", Vf, pmat=steel)
     for i, pts in enumerate(pieces):
         collider_hull(stage, f"{R}/Collision/thread_{i:04d}", pts, pmat=steel)
+    core_pieces = slices or 1 + plain
+    spare = (
+        []
+        if simple
+        else _spare_pieces(
+            _most_pieces(kind, size, length, pclass) - len(pieces) - core_pieces,
+            (0, 0, (Lp + L) / 2),
+            0.2 * core_r,
+            0.25 * (L - Lp),
+        )
+    )
+    if v.defect == "bent":
+        spare = [_bend(p, v.defect_size, L) for p in spare]
+    for i, pts in enumerate(spare):
+        collider_hull(stage, f"{R}/Collision/spare_{i:04d}", pts, pmat=steel)
     standard = {"bolt": "ISO 4014", "cap_screw": "ISO 4762"}.get(kind, "ISO 4017")
     extra = dict(plainLength=Lp, shankDiameter=ds, threadLength=L - Lp) if plain else {}
     if cap:
@@ -436,14 +489,13 @@ def write_screw(
             dict(role="drive", drive="external_hex", acrossFlats=s_af, engagement=k),
         )
     _save(stage, kind)
-    shank_colliders = 1 if plain and not slices else 0
     return dict(
         name=name,
         kind=kind,
         size=size,
         length_mm=length,
         mass_g=m * 1e3,
-        colliders=len(pieces) + head_pieces + 1 + (slices or 1) + shank_colliders,
+        colliders=len(pieces) + len(spare) + head_pieces + 1 + core_pieces,
         **as_attrs(v),
     )
 
@@ -495,11 +547,19 @@ def write_nut(path, size="M8", finish="zinc_clear", v=None, name=None, detail="n
         pieces = nut_wedges(s_af, d / 2 + clearance, H)
     else:
         pieces = segments(prof, 0.0, H, clearance, "nut", SEG_DEG, s_af=s_af, crush=crush)
+    bore, flat = d / 2 + clearance, s_af / 2
+    spare = (
+        []
+        if simple
+        else _spare_pieces(
+            _most_pieces("nut", size) - len(pieces), ((bore + flat) / 2, 0, H / 2), 0.2 * (flat - bore), 0.2 * H
+        )
+    )
     if v.defect == "oval":  # squeezed: one diameter shorter, the other longer
         e = v.defect_size * MM / d
         S = np.diag([1 + e, 1 - e, 1.0])
         V = V @ S
-        pieces = [p @ S for p in pieces]
+        pieces, spare = [p @ S for p in pieces], [p @ S for p in spare]
     vb = VisualBuilder()
     vb.add(V, F, "finish", uv_cylindrical(V, F, "z", vscale=100.0))
     _, subsets = vb.write(stage, f"{R}/Visual/{name}_mesh", R, variant_mats=("finish",))
@@ -509,6 +569,8 @@ def write_nut(path, size="M8", finish="zinc_clear", v=None, name=None, detail="n
     rigid_body(root, m, com, ev, q)
     for i, pts in enumerate(pieces):
         collider_hull(stage, f"{R}/Collision/piece_{i:04d}", pts, pmat=steel)
+    for i, pts in enumerate(spare):
+        collider_hull(stage, f"{R}/Collision/spare_{i:04d}", pts, pmat=steel)
     set_attrs(
         root,
         dict(
@@ -545,7 +607,7 @@ def write_nut(path, size="M8", finish="zinc_clear", v=None, name=None, detail="n
         dict(role="drive", drive="external_hex", acrossFlats=s_af, engagement=H),
     )
     _save(stage, "nut")
-    return dict(name=name, kind="nut", size=size, mass_g=m * 1e3, colliders=len(pieces), **as_attrs(v))
+    return dict(name=name, kind="nut", size=size, mass_g=m * 1e3, colliders=len(pieces) + len(spare), **as_attrs(v))
 
 
 def washer_mesh(d1, d2, h, n=96):

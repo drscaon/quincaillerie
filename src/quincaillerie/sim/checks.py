@@ -11,8 +11,9 @@ converts it to MuJoCo with ``mujoco_model.convert`` and simulates it on CPU.
   shift below half a pitch (no thread skipped), off-axis below 0.3 mm.
 * holder: an empty holder placed on the floor settles (below 0.3 mm) and its spring plate or clip
   stays at rest relative to it, in its frame (drift below 0.05 mm).
-* seated: a cell seated in its holder, on the floor; relative to the holder, the cell stays within
-  the holder's side play (+0.6 mm) and the contact stays put (0.3 mm).
+* seated: a cell seated in its holder, on the floor, the spring pushed back as designed. Relative to the
+  holder, the cell stays within the holder's side play (+0.6 mm); the spring plate closes the play a cell
+  shorter than its holder leaves, and stays on the cell (0.1 mm); a coin cell's clip stays put (0.3 mm).
 * insertion: a cell put into its holder by a hand that pushes with at most three times the holder's
   contact force, then released: seated, spring compressed as designed, contact force within 10 % of
   the design; reversed: seated with the wrong polarity, or refused by the keying (9V).
@@ -373,10 +374,18 @@ def check_scene(name, kind, path, info):
     def moved(name):  # displacement relative to the holder's base (which starts unrotated)
         return np.linalg.norm(q2m(qb).T @ (r["final"][name][0] - pb) - (init[name] - init["base"])) / MM
 
+    def ends(name):  # how far a body reaches along the holder
+        p, q = r["final"][name]
+        x = (((pts[name] @ q2m(q).T) + p - pb) @ q2m(qb))[:, 0] / MM
+        return x.min(), x.max()
+
     dc, dm = moved("cell"), moved(mover)
     lim = info.get("side_play", 0.0) + 0.6
     msg = f"cell moved {dc:.3f} mm in its holder (play {lim:.1f}), {mover} moved {dm:.3f} mm"
-    return dc < lim and dm < 0.3, msg, r["wall"]
+    if mover == "clip":
+        return dc < lim and dm < 0.3, msg, r["wall"]
+    gap = ends("cell")[0] - ends(mover)[1]
+    return dc < lim and abs(gap) < 0.1, f"{msg}, {gap:+.3f} mm from the cell", r["wall"]
 
 
 def settle_scene(path, seconds=1.0, dt=5e-4):

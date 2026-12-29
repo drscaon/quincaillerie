@@ -49,8 +49,9 @@ from .usd import (
 from .variation import PegHoleVariation, PegVariation, as_attrs, tolerance_range
 
 PEG_HULL_SIDES = 256  # a round peg's collision hull: inside the true circle by at most 0.008 % of its radius
-# contacts from 10 µm on: the clearance of a peg in its hole is 50 µm or more per side
-CONTACT_OFFSET = 1e-5
+# m: distance from which contacts are generated. From 0.05 mm, a rectangular peg turned by 10 degrees slips
+# into its hole when it falls on the rim (PhysX, 1/120 s); from 0.1 mm it stays out
+CONTACT_OFFSET = 0.0001
 HOLE_SECTORS = 24  # convex pieces around a round hole (a multiple of 8: the square's corners are on them)
 STANDARD = "NIST ATB1, Factory sizes"
 

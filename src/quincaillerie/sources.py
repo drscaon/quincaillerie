@@ -600,6 +600,8 @@ NOT_PHYSICAL = {
     "batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET, dowels.CONTACT_OFFSET, pegs.CONTACT_OFFSET": (
         "the distance at which contacts are generated: a simulation setting"
     ),
+    "threads.TAPER_DEG, TAPER": "how the collision pieces of a thread overlap: a simulation setting, inside "
+    "the drawn surface",
     "fits.SIM_FLOOR_MM": "the least clearance generated, so that the collision pieces can slide: a simulation "
     "setting (contract, docs/physics.md)",
     "fasteners.DETAIL, SEG_DEG": "mesh resolution",

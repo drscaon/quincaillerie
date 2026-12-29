@@ -48,7 +48,14 @@ Part of the [Quincaillerie](../README.md) documentation.
   210 600 contacts and the washers fell through the floor; with 400 000
   they rest, the buffer still full. Raise the engine's contact limits for
   threaded parts, keep them few per scene, or generate the parts that only
-  need to fall, pile up and be grasped with `--collider simple`.
+  need to fall, pile up and be grasped with `--collider simple`. In Isaac Lab
+  with MuJoCo Warp, give each environment room for four contacts per piece of its
+  parts (`nconmax`, and `measured:colliders` in `instances.csv`): beyond it
+  contacts are dropped with a warning on the console, and the part falls through
+  the floor (with two per piece, three nuts of eight did).
+- **Batches of cells.** Instances of a threaded part all have the same number
+  of colliders, as a batch in Isaac Lab needs; a dented cell has 240 more than a
+  sound one ([why](physics.md#the-same-colliders-in-every-instance)).
 - **Simple colliders do not screw or jam.** With `--collider simple` a nut
   slides freely over a shank and a crushed thread no longer stops it: the
   defect is still drawn, recorded and visible, but it is not physical. Bent
@@ -75,13 +82,22 @@ Part of the [Quincaillerie](../README.md) documentation.
   not a product; no electrical contact model.
 - **Blender springs start at rest.** See [Blender](physics.md#blender): a cell placed
   already seated is not pressed by the spring.
-- **Screwing, insertion and pegs not run in Newton yet.** Newton reads every
-  part and holder (mass as the pack, at rest after a 5 cm drop), but the
-  screwing, jammed-thread, dowel pin and peg checks run in MuJoCo and Blender
-  only: a gap in the checks, not a known limit of the files or of Newton.
-- **Isaac Sim not tested here.** The files follow the standard `UsdPhysics`
-  schemas, with the PhysX settings in a layer over each file, but have not been loaded in Isaac Sim
-  (no NVIDIA GPU); drive units and contact offsets may need adjusting there.
+- **Small steps for small contacts.** In PhysX, nuts turn on their screws from
+  steps of 1/240 s down; nuts hold, pegs and pins enter and batteries stay
+  seated from 1/120 s down. In Newton's MuJoCo solver, whose contacts give a
+  little, pegs and dowel pins enter their holes at 1/240 s, but there an M8 nut
+  slips along its thread and a battery's spring sinks 0.2 to 0.5 mm into it:
+  threads and springs need 1/1000 s (in Isaac Lab, more `num_substeps`), M20 threads
+  1/500 s. That solver also needs several contacts per pair of colliders
+  (`enable_multiccd`), or a part made of hulls stands on one point and sinks.
+- **PhysX keeps 64 vertices of a hull.** Its layer gives a round peg or a dowel
+  pin 64 of its 1024 or 3841 vertices: never larger than drawn, up to 0.1 mm
+  smaller between two of them. On a GPU PhysX also keeps at most 64 faces, and
+  drops more of a round one, up to 0.3 mm on an 8 mm peg.
+- **Isaac Sim itself not run.** PhysX was run as its open-source SDK, built from
+  source, on CPU
+  ([report](https://github.com/drscaon/primvaria/blob/main/docs/trials/physx-sdk-cpu.md)):
+  Isaac Sim's own importer, its GPU solver and its rendering were not.
 
 ## Roadmap
 
@@ -89,5 +105,5 @@ Part of the [Quincaillerie](../README.md) documentation.
    and wrenches matched to the drives (`--with tool`), and tapped bases.
 2. More fasteners: countersunk (ISO 10642) and pan head screws; knurled
    heads and stainless classes for cap screws.
-3. A PhysX test in Isaac Sim; CAD export (STEP) of the same parametric parts.
+3. A test in Isaac Sim itself, on a GPU; CAD export (STEP) of the same parametric parts.
 4. Assembly tasks: torque, misalignment tolerances, success labels.
