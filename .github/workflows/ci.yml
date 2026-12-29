@@ -3,8 +3,8 @@ name: CI
 # Two levels. On a commit (push to main, pull request): the fast tests (pytest -m "not
 # slow") on Ubuntu and Python 3.12, and the engine checks on the varied batches only.
 # Before a release (release.yml calls this workflow with full: true) and with the "Run
-# workflow" button: every test on Linux, Windows and macOS and on every Python, the
-# oldest OpenUSD, and the engine checks on the whole catalogue as well.
+# workflow" button: every test on Linux and Windows (on macOS too for a tag vX.0.0)
+# and on every Python, the oldest packages, and the engine checks on the whole catalogue as well.
 on:
   push:
     branches: [main]

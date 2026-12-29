@@ -6,6 +6,22 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2027-01-02
+
+First stable version. From here on, the same version, preset, seed and options give the same drawn and measured values, and a release that changes them for an existing preset and seed raises the major version ([what 1.0 promises](https://github.com/drscaon/primvaria/blob/main/docs/stability.md)). Apart from the contract version they state, the files are those of 0.10.0b5.
+
+### Changed
+
+- Files state `primvaria:contract = "1"`: the [contract](https://github.com/drscaon/primvaria/blob/main/docs/contract.md) is no longer a candidate, and its rules are the same. Requires primvaria-contract 1.x.
+
+### Fixed
+
+- Pillow 11.0 or later is required. 10.1 to 10.4 were accepted, but battery cells failed with them ("image has wrong mode"). The textures are the same with every version from 11.0 to 13.0.
+
+### Documentation
+
+- README: what a version promises, and how to keep an evaluation comparable.
+
 ## [0.10.0b5] - 2026-12-26 (beta)
 
 ### Fixed
