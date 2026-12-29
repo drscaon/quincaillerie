@@ -1,4 +1,7 @@
+from itertools import pairwise
+
 import numpy as np
+from scipy.spatial import ConvexHull
 
 from quincaillerie.fasteners import hex_prism
 from quincaillerie.threads import iso_profile, mesh_mass_props, nut_mesh, segments, threaded_bolt_mesh
@@ -40,3 +43,19 @@ def test_thread_pieces_stay_inside_the_part_and_clear_each_other():
     rn = min(np.hypot(pts[:, 0], pts[:, 1]).min() for pts in nut)
     assert rb < 0.004 and rn > p["d1"] / 2  # the bolt crest inside d/2, the nut crest outside d1/2
     assert len(bolt) > 400 and len(nut) > 100
+
+
+def test_thread_pieces_run_on_under_their_neighbours():
+    """No piece shows a mating thread an end wall: its first and last sections are inside the next piece."""
+    p = iso_profile(0.008, 0.00125)
+    for pieces in (segments(p, 0.0, 0.02, 5e-5, "bolt"), segments(p, 0.0, 0.0068, 5e-5, "nut", s_af=0.013)):
+        helix = [pts * 1000 for pts in pieces if len(pts) == 16]  # four corners at each of four sections, mm
+        assert len(helix) > 100
+        for piece, following in pairwise(helix):
+            for ends, neighbour in ((piece[12:], following), (following[:4], piece)):
+                if np.linalg.norm(ends.mean(0) - neighbour.mean(0)) > 1.0:
+                    continue  # the last piece of a turn: the list goes on elsewhere
+                planes = ConvexHull(neighbour).equations
+                crest = ends[2:]  # the corners a mating thread could meet
+                depth = -(crest @ planes[:, :3].T + planes[:, 3]).max(1)
+                assert (depth > 0.01).all()  # mm under the neighbour's surface

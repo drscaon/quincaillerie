@@ -8,9 +8,13 @@ the main file and which adds, as `over`s:
   generated, equal to the contact offset the asset asks for (`quincaillerie:contactOffset` on its
   root, as in the PhysX layer). Newton's own default, 0.1 m, is meant for robots and floods its
   contact buffer with parts this small;
-* every asset whose joints are not in an articulation (a battery holder's spring plate or clip):
-  `PhysicsArticulationRootAPI` on its root. UsdPhysics simulates such joints as constraints;
-  Newton 1.8 accepts only joints that belong to an articulation.
+* on the same colliders, `mjc:solref` and `mjc:solimp`, how hard a contact is to Newton's MuJoCo
+  solver, the default of Isaac Lab: those of Quincaillerie's own MuJoCo checks (sim/checks.py), a time
+  constant of 2 ms, which the solver raises to two of its steps. With MuJoCo's own 20 ms a part at rest
+  sinks 0.1 mm into the floor whatever the step, instead of 0.03 mm at 1/240 s;
+* a battery holder: `PhysicsArticulationRootAPI` on its root (Newton accepts only joints that belong to
+  an articulation), an armature on its sprung contact and, in a scene that seats a cell in it, the
+  position the contact starts from (springs.py says why).
 
 A scene references its parts: its layer references the layer of each part on top of the part.
 Open the layer instead of the file to get both. Engines other than Newton ignore it.
@@ -26,13 +30,14 @@ import argparse
 import sys
 from pathlib import Path
 
-from pxr import Sdf, Usd, UsdGeom, UsdPhysics
+from pxr import Sdf, Usd, UsdGeom, UsdPhysics, Vt
 
-from . import physx
+from . import physx, springs
 
 SUFFIX = "_newton"
 GROUND = physx.GROUND
 GAP = "newton:contactGap"
+CONTACT = {"mjc:solref": (0.002, 1.0), "mjc:solimp": (0.95, 0.99, 0.0002, 0.5, 2.0)}  # as in sim/checks.py
 _F = Sdf.ValueTypeNames
 
 
@@ -40,18 +45,22 @@ def overlay_path(usd: Path) -> Path:
     return Path(usd).with_name(f"{Path(usd).stem}{SUFFIX}.usda")
 
 
-def _loose_joints(prim) -> bool:
-    """Whether an asset has joints of its own and no articulation."""
-    inside = list(Usd.PrimRange(prim))
-    return any(p.IsA(UsdPhysics.Joint) for p in inside) and not any(
-        p.HasAPI(UsdPhysics.ArticulationRootAPI) for p in inside
-    )
-
-
 def _tune(prim) -> None:
     """The Newton opinions of one prim, written at the current edit target."""
     if prim.HasAPI(UsdPhysics.CollisionAPI) and prim.GetPath() != GROUND:
         prim.CreateAttribute(GAP, _F.Float).Set(physx._contact_offset(prim))
+        for name, value in CONTACT.items():
+            attribute = prim.CreateAttribute(name, _F.DoubleArray, False, Sdf.VariabilityUniform)
+            attribute.Set(Vt.DoubleArray(value))
+
+
+def _articulate(root) -> None:
+    """The opinions of an asset with joints of its own: a battery holder."""
+    UsdPhysics.ArticulationRootAPI.Apply(root)
+    for joint in Usd.PrimRange(root):
+        if dof := springs.degree_of_freedom(joint):
+            joint.AddAppliedSchema("NewtonJointAPI")
+            joint.CreateAttribute("newton:armature", _F.Float).Set(springs.ARMATURE[dof])
 
 
 def _layered_references(prim, folder: Path) -> list[str]:
@@ -92,8 +101,11 @@ def write_overlay(usd) -> Path:
         if not physx._in_variant(prim):
             _tune(prim)
     top = stage.GetPrimAtPath(root.GetPath())  # composed with the parts' layers, in a scene
-    if _loose_joints(top):
-        UsdPhysics.ArticulationRootAPI.Apply(top)
+    if springs.loose(top):
+        _articulate(top)
+    for prim in stage.Traverse():
+        if springs.degree_of_freedom(prim):
+            springs.write_state(prim)
     session = stage.GetSessionLayer()
     for holder in holders:  # what a variant brings: written inside that variant
         sets = holder.GetVariantSets()
@@ -123,7 +135,7 @@ def check(path) -> list[str]:
         return [f"its only sublayer must be ./{main.name}"]
     problems = []
     base = Usd.Stage.Open(str(main))
-    if any(a.GetName().startswith("newton:") for p in base.Traverse() for a in p.GetAttributes()):
+    if any(a.GetName().startswith(("newton:", "mjc:")) for p in base.Traverse() for a in p.GetAttributes()):
         problems.append(f"{main.name} holds Newton data itself")
     stage = Usd.Stage.Open(str(path))
     base_paths = {p.GetPath() for p in Usd.PrimRange.AllPrims(base.GetPseudoRoot())}
@@ -137,12 +149,20 @@ def check(path) -> list[str]:
             problems.append(f"{prim.GetPath()}: collider and {GAP} do not go together")
         elif gap is not None and not gap > 0:
             problems.append(f"{prim.GetPath()}: {GAP} must be positive")
+        for name, value in CONTACT.items():
+            found = prim.GetAttribute(name).Get() if prim.HasAttribute(name) else None
+            if (tuple(found) if found else None) != (value if collider else None):
+                problems.append(f"{prim.GetPath()}: collider and {name} do not go together")
     for joint in (p for p in stage.Traverse() if p.IsA(UsdPhysics.Joint)):
         up = joint.GetParent()
         while up and not up.IsPseudoRoot() and not up.HasAPI(UsdPhysics.ArticulationRootAPI):
             up = up.GetParent()
         if not up or up.IsPseudoRoot():
             problems.append(f"{joint.GetPath()}: a joint outside an articulation")
+        if not joint.GetAttribute("newton:armature").Get():
+            problems.append(f"{joint.GetPath()}: a sprung contact with no armature")
+        if springs.off_pose(joint):
+            problems.append(f"{joint.GetPath()}: it does not start where the file puts it")
     return problems
 
 

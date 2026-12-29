@@ -41,10 +41,11 @@ on a floor where it is placed. A screw stands on its head, a cylindrical cell
 lies with its axis along x, a coin cell and a holder lie flat.
 
 Angular drives use UsdPhysics units (per degree). The root of each part says from which distance contacts should be generated, in metres
-(`quincaillerie:contactOffset`: 0.1 mm for a threaded part, below twice the
-thread clearance; 0.5 mm for cells and holders). It is a request to the
-engine, not an engine setting: the Blender add-on takes a tenth of it as its
-collision margin, and the PhysX and Newton layers copy it.
+(`quincaillerie:contactOffset`: 0.1 mm for a fastener, below twice the thread
+clearance, and for the NIST pegs; 1 µm for dowel pins; 0.5 mm for cells and
+holders). It is a request to the engine, not an engine setting: the Blender
+add-on takes a tenth of it as its collision margin, and the PhysX and Newton
+layers copy it.
 
 ## PhysX layer
 
@@ -52,18 +53,32 @@ The files hold plain OpenUSD (`UsdGeom`, `UsdShade`, `UsdPhysics`) and
 nothing specific to an engine. What only PhysX reads is written beside each
 file as a layer over it: `assets/<part>_physx.usda` and `scene_physx.usda`.
 
-| On | Schema | Fasteners | Cells and holders |
+| On | What | Fasteners | Cells and holders |
 |---|---|---|---|
 | every rigid body | `PhysxRigidBodyAPI` | 32 position and 4 velocity solver iterations, depenetration velocity capped at 0.05 m/s, no CCD | 16 and 4 iterations, 0.1 m/s, no CCD |
 | every collider but the ground | `PhysxCollisionAPI` | contact offset 0.1 mm, rest offset 0 | contact offset 0.5 mm, rest offset 0 |
+| every convex hull | its points in millimetres under a scale of 0.001, at most 64 of its vertices | the same shape in the world | the same |
+| a battery holder | `PhysicsArticulationRootAPI` and `PhysxArticulationAPI` on its root, `PhysxJointAxisAPI` with an armature on its joint, `PhysicsJointStateAPI` in a scene that seats a cell | | 32 and 4 iterations; 50 g on a spring plate, 1e-5 kg m² on a clip |
+
+### Hulls in millimetres
+
+PhysX computes a convex hull from a mesh's own points and puts the mesh's scale
+on it afterwards. A point that stands out of the hull by less than 0.0007 of
+its unit is dropped: 0.7 mm in metres, more than an M8 thread is deep. A hull
+of more than 64 vertices is replaced by a shape around it, and a round peg (1024
+vertices) no longer enters its hole. With its points in millimetres and 64 of
+its own vertices, a hull keeps its shape. The file itself stays in metres; the
+layer repeats the points, which makes it about half the size of the file for a
+threaded part. `src/quincaillerie/hulls.py` has the details.
 
 A layer has its file as its only sublayer and holds `over`s only, so opening
 it (Isaac Sim: File > Open) gives the file with these settings, and the file
 alone is still complete for every other engine. The scene's layer repeats
 nothing: it references the layer of each part on top of the part.
 `python -m quincaillerie.physx <folder>` checks the layers of a set; the
-OpenUSD validators run on them in CI. Not simulated: see
-[Limits](limits.md#limits).
+OpenUSD validators run on them in CI, and Primvaria runs them in the
+open-source PhysX SDK on CPU
+([report](https://github.com/drscaon/primvaria/blob/main/docs/trials/physx-sdk-cpu.md)).
 
 ## Newton layer
 
@@ -73,12 +88,12 @@ built the same way: `assets/<part>_newton.usda` and `scene_newton.usda`.
 | On | What | Value |
 |---|---|---|
 | every collider but the ground | `newton:contactGap`, the distance from which contacts are generated | the asset's `quincaillerie:contactOffset`: 0.1 mm for fasteners, 0.5 mm for cells and holders. Newton's own default, 0.1 m, is meant for robots and floods its contact buffer with parts this small |
-| a battery holder's root | `PhysicsArticulationRootAPI` | the base and its spring plate or clip become one articulation. UsdPhysics simulates joints outside an articulation as constraints, but Newton 1.8 refuses them |
+| the same colliders | `mjc:solref`, `mjc:solimp`, how hard a contact is to Newton's MuJoCo solver, the one Isaac Lab uses | 2 ms (the solver takes at least two of its steps) and 0.95 to 0.99, as in Quincaillerie's own MuJoCo checks. With MuJoCo's defaults a part at rest sinks 0.1 mm into the floor at any step; with these, 0.03 mm at 1/240 s |
+| a battery holder | `PhysicsArticulationRootAPI` on its root, `newton:armature` on its joint, `PhysicsJointStateAPI` in a scene that seats a cell | the base and its spring plate or clip become one articulation: Newton refuses a joint outside one. The armature is the PhysX layer's |
 
-The articulation is in the Newton layer only, so the file and its PhysX layer
-are unchanged. `python -m quincaillerie.newton <folder>` checks the layers of
-a set. Primvaria's CI opens them in Newton 1.8 on CPU, with its XPBD solver:
-every part of the catalogue at rest after a drop, its mass as in the pack.
+`python -m quincaillerie.newton <folder>` checks the layers of a set. Primvaria's
+CI opens them in Newton 1.8 on CPU, with its XPBD solver: every part of the
+catalogue at rest after a drop, its mass as in the pack.
 
 `generate --engines` chooses the layers: `physx,newton` (or the default, which
 also names `omniphysics`, a layer Quincaillerie has nothing for), `physx`,

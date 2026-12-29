@@ -8,7 +8,11 @@ as `over`s, the PhysX schemas and attributes:
 * every rigid body: `PhysxRigidBodyAPI` with the solver iteration counts and a cap on the
   depenetration velocity (a thread needs more iterations and a lower cap than a cell);
 * every collider but the shared ground: `PhysxCollisionAPI` with the contact offset the asset
-  asks for (`quincaillerie:contactOffset` on its root) and a rest offset of 0.
+  asks for (`quincaillerie:contactOffset` on its root) and a rest offset of 0;
+* every convex hull: its points in millimetres under a scale of 0.001, at most 64 of them, without
+  which PhysX changes the shape of small parts by up to 0.7 mm (hulls.py says why);
+* a battery holder: an articulation, an armature on its sprung contact and, in a scene that seats a
+  cell in it, the position the contact starts from (springs.py says why).
 
 A scene references its parts: its layer does not repeat their settings, it references the
 layer of each part on top of the part.
@@ -18,7 +22,8 @@ lives inside a variant are written inside the same variant, so they follow the s
 
     python -m quincaillerie.physx output/ISO4017_M8x30     # check the layers of a pack
 
-Not simulated here: PhysX needs Isaac Sim and an NVIDIA RTX GPU. The check is structural.
+The check here is structural; Primvaria runs the layers in the open-source PhysX SDK, on CPU
+(scripts/physx_check.py).
 """
 
 from __future__ import annotations
@@ -29,6 +34,8 @@ from pathlib import Path
 
 from pxr import Sdf, Usd, UsdGeom, UsdPhysics
 
+from . import hulls, springs
+
 SUFFIX = "_physx"
 GROUND = "/World/Ground"  # the shared ground carries no engine data (ground.py)
 CONTACT_OFFSET = 0.0005  # m: contacts are generated from this distance on (an asset may ask for less)
@@ -36,6 +43,7 @@ ASKED = "quincaillerie:contactOffset"  # on the root of an asset: the contact of
 REST_OFFSET = 0.0  # m
 POSITION_ITERATIONS = 16
 VELOCITY_ITERATIONS = 4
+ARTICULATION_ITERATIONS = 32  # of a battery holder
 MAX_DEPENETRATION_VELOCITY = 0.1  # m/s
 _F = Sdf.ValueTypeNames
 
@@ -70,6 +78,20 @@ def _tune(prim, position_iterations: int, max_depenetration: float) -> None:
         prim.AddAppliedSchema("PhysxCollisionAPI")
         prim.CreateAttribute("physxCollision:contactOffset", _F.Float).Set(_contact_offset(prim))
         prim.CreateAttribute("physxCollision:restOffset", _F.Float).Set(REST_OFFSET)
+        if hulls.is_hull(prim):
+            hulls.write(prim)
+
+
+def _articulate(root) -> None:
+    """The opinions of an asset with joints of its own: a battery holder."""
+    UsdPhysics.ArticulationRootAPI.Apply(root)
+    root.AddAppliedSchema("PhysxArticulationAPI")  # PhysX solves an articulation with its own counts
+    root.CreateAttribute("physxArticulation:solverPositionIterationCount", _F.Int).Set(ARTICULATION_ITERATIONS)
+    root.CreateAttribute("physxArticulation:solverVelocityIterationCount", _F.Int).Set(VELOCITY_ITERATIONS)
+    for joint in Usd.PrimRange(root):
+        if dof := springs.degree_of_freedom(joint):
+            joint.AddAppliedSchema(f"PhysxJointAxisAPI:{dof}")
+            joint.CreateAttribute(f"physxJointAxis:{dof}:armature", _F.Float).Set(springs.ARMATURE[dof])
 
 
 def _layered_references(prim, folder: Path) -> list[str]:
@@ -121,6 +143,12 @@ def write_overlay(
             holders.append(prim)
         if not _in_variant(prim):
             _tune(prim, position_iterations, max_depenetration)
+    top = stage.GetDefaultPrim()  # composed with the layers of its parts, in a scene
+    if springs.loose(top):
+        _articulate(top)
+    for prim in stage.Traverse():
+        if springs.degree_of_freedom(prim):
+            springs.write_state(prim)
     # what a variant brings: written inside that variant, one selection at a time (the
     # selections are tried in the session layer, which is not saved)
     session = stage.GetSessionLayer()
@@ -179,6 +207,14 @@ def check(path) -> list[str]:
     extra = [p.GetPath() for p in Usd.PrimRange.AllPrims(stage.GetPseudoRoot()) if p.GetPath() not in base_paths]
     if extra:
         problems.append(f"defines prims the file does not have: {extra[0]}")
+    for joint in (p for p in stage.Traverse() if springs.degree_of_freedom(p)):
+        dof = springs.degree_of_freedom(joint)
+        if not joint.GetAttribute(f"physxJointAxis:{dof}:armature").Get():
+            problems.append(f"{joint.GetPath()}: a sprung contact with no armature")
+        if springs.off_pose(joint):
+            problems.append(f"{joint.GetPath()}: it does not start where the file puts it")
+    if springs.loose(stage.GetDefaultPrim()):
+        problems.append(f"{stage.GetDefaultPrim().GetPath()}: joints outside an articulation")
     # only the variant sets that bring prims of their own need each of their variants looked at
     holders = [p for p in stage.Traverse() if p.HasVariantSets() and any(_in_variant(q) for q in Usd.PrimRange(p))]
     session = stage.GetSessionLayer()
@@ -208,6 +244,8 @@ def check(path) -> list[str]:
                 rest = prim.GetAttribute("physxCollision:restOffset").Get()
                 if off is None or rest is None or not off > rest >= 0:
                     problems.append(f"[{label}] {prim.GetPath()}: contact offset must be above the rest offset")
+            if hulls.is_hull(prim) and hulls.problem(prim):
+                problems.append(f"[{label}] {prim.GetPath()}: {hulls.problem(prim)}")
     session.Clear()
     return problems
 

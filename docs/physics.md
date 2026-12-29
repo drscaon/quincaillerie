@@ -269,8 +269,7 @@ at the entry, where a real one would go in under a press. And Bullet
 (Blender) resolves the fit to about a micrometre only. The add-on takes a
 tenth of the contact offset an asset asks for as Bullet's collision margin;
 pins and blocks ask for 1 µm, so the margin (0.1 µm) stays far below the
-fit (with the fasteners' 0.1 mm offset the margin would be 10 µm, wider than
-the fit, and pins with clearance stuck). Even so, a pin with interference
+fit (with a margin of 10 µm, wider than the fit, pins with clearance stuck). Even so, a pin with interference
 sometimes stops at the entry and sometimes goes in, and one with less than
 a micrometre of clearance may stick: `blender-test` judges the pairs with at
 least 1 µm of clearance and lists the others as skipped.

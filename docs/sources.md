@@ -899,6 +899,7 @@ The table is written from `quincaillerie/sources.py`
 - `variation.Sampler.peg (tolerance off)`: a peg with no tolerance drawn takes the middle of each class: g6, h9 and h11, the edge chamfer's range and the length's tolerance.
 - `pegs.PEG_HULL_SIDES, HOLE_SECTORS`: collision resolution: a round peg's hull is inside its circle by at most 0.008 % of its radius, the hole's sectors touch its circle.
 - `batteries.CONTACT_OFFSET, fasteners.CONTACT_OFFSET, dowels.CONTACT_OFFSET, pegs.CONTACT_OFFSET`: the distance at which contacts are generated: a simulation setting.
+- `threads.TAPER_DEG, TAPER`: how the collision pieces of a thread overlap: a simulation setting, inside the drawn surface.
 - `fits.SIM_FLOOR_MM`: the least clearance generated, so that the collision pieces can slide: a simulation setting (contract, docs/physics.md).
 - `fasteners.DETAIL, SEG_DEG`: mesh resolution.
 - `materials.MATERIALS`: render appearance (colour, roughness), not a physical property.
