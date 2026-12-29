@@ -181,7 +181,7 @@ def mesh_mass_props(V, F, rho):
 def segments(prof, z0, z1, clearance, kind, seg_deg=10.0, s_af=None, crush=None, burr=None):
     """Convex pieces approximating a threaded part, for engines that need convex collision.
 
-    kind='bolt': core cylinder handled separately; returns helical ridge pieces.
+    kind='bolt': the core is a piece of its own; returns helical ridge pieces.
     kind='nut': ring sectors outside the major diameter + inward ridge pieces.
     Each piece: (k,3) point cloud whose convex hull is the piece.
     """

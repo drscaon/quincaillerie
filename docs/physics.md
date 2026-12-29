@@ -138,7 +138,7 @@ quincaillerie sim-test output/ISO4017_M8x30 --scene      # the whole scene settl
 
 | Part | `thread` | `simple` |
 |---|---|---|
-| Screw | the helix, a core and the head (864 pieces at M8 × 30) | a cylinder at the major diameter and the head |
+| Screw | the helix, a core and the head (864 pieces at M8 × 30) | a smooth shank at the major diameter and the head |
 | Nut | the internal helix (200 pieces at M8) | twelve wedges around a smooth bore, never narrower than the screw |
 | Washer | 24 ring sectors around a bore never narrower than d1 | 8 ring sectors, the same bore |
 
