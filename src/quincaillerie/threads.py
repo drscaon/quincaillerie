@@ -10,6 +10,13 @@ from __future__ import annotations
 
 import numpy as np
 
+# Both ends of a helix piece run on into its neighbours, by TAPER_DEG of the helix and sunk under their
+# flanks by TAPER of the pitch. A piece that stopped there would show the mating thread a wall across its
+# way, flush with the flank: engines that look for contacts a little ahead (PhysX, from 0.1 mm) took it for
+# an obstacle, and a nut stopped at the next piece. Over a sunk edge the nut slides on.
+TAPER_DEG = 2.0
+TAPER = 0.03
+
 
 def iso_profile(d, P, allowance=0.0):
     """Basic ISO 68-1 dimensions for an M d x P thread (metres)."""
@@ -217,10 +224,13 @@ def segments(prof, z0, z1, clearance, kind, seg_deg=10.0, s_af=None, crush=None,
             zm = P * (ta + tb) / (4 * np.pi) + n * P + off
             hit = crush is not None and float(zone_weight((ta + tb) / 2, zm, crush[0])) > 0.3
             pts = []
-            for t in np.linspace(ta, tb, 3):
+            run, sunk = np.radians(TAPER_DEG), TAPER * P
+            for t, sink in ((ta - run, sunk), (ta, 0.0), (tb, 0.0), (tb + run, sunk)):
                 zc = P * t / (2 * np.pi) + n * P + off
-                for rr, dz in sec_crushed if hit else sec:
-                    pts.append([rr * np.cos(t), rr * np.sin(t), zc + dz])
+                for k, (rr, dz) in enumerate(sec_crushed if hit else sec):
+                    if k >= 2:  # the crest: down on a bolt, out on a nut
+                        rr += sink if kind == "nut" else -sink
+                    pts.append([rr * np.cos(t), rr * np.sin(t), zc + dz - np.sign(dz) * sink])
             pts = np.array(pts)
             # keep only pieces entirely inside the part (no clipping: clipping a slanted
             # flank fattens the convex hull and makes it overlap the mating thread)

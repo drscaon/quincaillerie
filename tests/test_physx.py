@@ -3,10 +3,12 @@
 import glob
 import os
 
+import numpy as np
 import pytest
-from pxr import Sdf, Usd, UsdPhysics
+from pxr import Sdf, Usd, UsdGeom, UsdPhysics
+from scipy.spatial import ConvexHull
 
-from quincaillerie import contract, generate, physx, resolve
+from quincaillerie import contract, generate, hulls, physx, resolve
 from quincaillerie.sim.checks import inventory
 from quincaillerie.validate import validate
 
@@ -84,3 +86,64 @@ def test_no_layer_without_physics(tmp_path):
         .GetDefaultPrim()
         .GetAttribute(physx.ASKED)
     )
+
+
+def _hulls(file):
+    """The hull colliders of a file: {path: its points in the world, in millimetres}."""
+    stage = Usd.Stage.Open(str(file))
+    cache = UsdGeom.XformCache()
+    found = {}
+    for prim in filter(hulls.is_hull, stage.Traverse()):
+        points = np.asarray(prim.GetAttribute("points").Get(), float)
+        matrix = np.array(cache.GetLocalToWorldTransform(prim))
+        found[str(prim.GetPath())] = (points @ matrix[:3, :3] + matrix[3, :3]) * 1000
+    return found
+
+
+def test_a_hull_is_the_same_shape_in_millimetres(pack):
+    for a in inventory(pack).values():
+        layer = physx.overlay_path(a["file"])
+        file, ours = _hulls(a["file"]), _hulls(layer)
+        assert file and file.keys() == ours.keys()
+        for path in list(file)[:: max(1, len(file) // 40)]:
+            if len(ours[path]) == len(file[path]):
+                np.testing.assert_allclose(ours[path], file[path], atol=1e-4)
+        stage = Usd.Stage.Open(str(layer))
+        local = np.asarray(stage.GetPrimAtPath(path).GetAttribute("points").Get())
+        assert np.abs(local).max() > 0.5  # millimetres, not metres
+
+
+def test_a_hull_of_too_many_vertices_keeps_64_of_them(tmp_path):
+    """A round peg's hull has 1024. PhysX would put a shape of 64 around it, which does not enter the hole."""
+    pegs = generate(resolve("peg", "round_8"), tmp_path, count=1, detail="low", scene=False).out_dir
+    peg = next(iter(inventory(pegs).values()))["file"]
+    ((path, file),) = _hulls(peg).items()
+    (ours,) = _hulls(physx.overlay_path(peg)).values()
+    assert len(ConvexHull(file).vertices) > 1000
+    assert len(ours) == len(ConvexHull(ours).vertices) == 64
+    planes = ConvexHull(file).equations
+    assert (ours @ planes[:, :3].T + planes[:, 3]).max() < 1e-3  # inside the peg, never out of it
+    planes = ConvexHull(ours).equations
+    assert (file @ planes[:, :3].T + planes[:, 3]).max() < 0.12  # and close to it
+    stage = Usd.Stage.Open(str(physx.overlay_path(peg)))
+    mesh = UsdGeom.Mesh(stage.GetPrimAtPath(path))
+    corners = np.reshape(mesh.GetFaceVertexIndicesAttr().Get(), (-1, 3))
+    a, b, c = (np.asarray(mesh.GetPointsAttr().Get(), float)[corners[:, i]] for i in range(3))
+    volume = np.einsum("ij,ij->i", np.cross(a, b), c).sum() / 6  # a closed surface, facing out
+    assert volume == pytest.approx(ConvexHull(ours).volume, rel=1e-6)
+
+
+def test_check_finds_a_hull_that_is_not_the_files(pack, tmp_path):
+    nut = next(a for a in inventory(pack).values() if a["kind"] == "nut")["file"]
+    copy = tmp_path / os.path.basename(physx.overlay_path(nut))
+    os.symlink(nut, tmp_path / os.path.basename(nut))
+    stage = Usd.Stage.Open(str(physx.overlay_path(nut)))
+    hull = next(filter(hulls.is_hull, stage.Traverse()))
+    points = np.asarray(hull.GetAttribute("points").Get())
+    hull.GetAttribute("points").Set((points * 1.01).tolist())
+    stage.GetRootLayer().Export(str(copy))
+    assert any("hull is not the file's" in p for p in physx.check(copy))
+    hull.GetAttribute("points").Set(points.tolist())
+    hull.RemoveProperty("xformOp:scale")
+    stage.GetRootLayer().Export(str(copy))
+    assert any("millimetres" in p for p in physx.check(copy))
