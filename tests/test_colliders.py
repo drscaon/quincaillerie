@@ -1,5 +1,7 @@
-"""The simple colliders of fasteners: the envelope alone, for large scenes."""
+"""The colliders of fasteners: as many pieces for every instance of a preset, and the simple ones,
+the envelope alone, for large scenes."""
 
+import collections
 import csv
 import os
 
@@ -7,10 +9,12 @@ import numpy as np
 import pytest
 from pxr import Gf, Usd, UsdGeom, UsdPhysics
 
-from quincaillerie.catalog import METRIC
+from quincaillerie.catalog import DEFAULT_BOLT_LENGTH, DEFAULT_LENGTH, METRIC
 from quincaillerie.cli import main
-from quincaillerie.fasteners import nut_wedges, write_screw
+from quincaillerie.fasteners import nut_wedges, write_bolt, write_cap_screw, write_nut, write_screw
 from quincaillerie.generator import generate, resolve
+from quincaillerie.threads import iso_profile
+from quincaillerie.variation import Sampler
 
 MM = 1e-3
 
@@ -212,3 +216,39 @@ def test_a_washers_bore_is_never_narrower_than_d1(tmp_path, collider):
                     t = np.clip(-a @ (b - a) / max((b - a) @ (b - a), 1e-30), 0, 1)
                     nearest.append(np.linalg.norm(a + t * (b - a)))
     assert min(nearest) == pytest.approx(r1, abs=1e-8)  # float32 points
+
+
+THREADED = {"screw": write_screw, "bolt": write_bolt, "cap_screw": write_cap_screw, "nut": write_nut}
+
+
+@pytest.mark.parametrize("kind", THREADED)
+def test_every_instance_of_a_threaded_preset_has_the_same_colliders(tmp_path, kind):
+    """Newton, and so Isaac Lab, gives each environment of a batch its own instance only if they all
+    have as many colliders, and as many of each kind of primitive; the number of meshes may differ,
+    but not the total. Lengths, heights, crushed threads, burrs and bends would change both: spare
+    pieces make up the difference. They lie inside the part, out of reach."""
+    size, counts, defects, spares = "M5", set(), set(), 0
+    length = {"nut": None, "bolt": DEFAULT_BOLT_LENGTH[size]}.get(kind, DEFAULT_LENGTH[size])
+    for seed in range(12):
+        v = Sampler(seed=seed, defect_rate=0.8).fastener(kind, "zinc_clear", METRIC[size]["P"], length_mm=length)
+        defects.add(v.defect)
+        path = tmp_path / f"{kind}_{seed}.usdc"
+        info = THREADED[kind](str(path), size, v=v, detail="low")
+        stage = Usd.Stage.Open(str(path))
+        colliders = [p for p in stage.Traverse() if p.HasAPI(UsdPhysics.CollisionAPI)]
+        kinds = collections.Counter(p.GetTypeName() for p in colliders)
+        assert info["colliders"] == len(colliders)
+        counts.add((kinds.pop("Mesh"), tuple(sorted(kinds.items()))))
+        for p in colliders:
+            if not p.GetName().startswith("spare_"):
+                continue
+            spares += 1
+            box = UsdGeom.BBoxCache(Usd.TimeCode.Default(), ["guide"]).ComputeRelativeBound(p, stage.GetDefaultPrim())
+            r = [np.hypot(c[0], c[1]) / MM for c in (box.ComputeAlignedRange().GetCorner(i) for i in range(8))]
+            if kind == "nut":  # in the ring between the thread and the flats
+                assert METRIC[size]["d"] / 2 < min(r) and max(r) < METRIC[size]["s"] / 2
+            else:  # in the core, bent or not
+                assert max(r) < 0.8 * iso_profile(METRIC[size]["d"], METRIC[size]["P"])["d3"] / 2
+    assert len(counts) == 1, counts
+    assert defects >= ({"crushed_thread", "oval"} if kind == "nut" else {"crushed_thread", "bent", "burr"})
+    assert spares > 0

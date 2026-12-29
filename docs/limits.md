@@ -48,7 +48,14 @@ Part of the [Quincaillerie](../README.md) documentation.
   210 600 contacts and the washers fell through the floor; with 400 000
   they rest, the buffer still full. Raise the engine's contact limits for
   threaded parts, keep them few per scene, or generate the parts that only
-  need to fall, pile up and be grasped with `--collider simple`.
+  need to fall, pile up and be grasped with `--collider simple`. In Isaac Lab
+  with MuJoCo Warp, give each environment room for at least as many contacts as
+  its parts have pieces (`nconmax`, and `measured:colliders` in
+  `instances.csv`): beyond it contacts are dropped with a warning on the
+  console, and the part falls through the floor.
+- **Batches of cells.** Instances of a threaded part all have the same number
+  of colliders, as a batch in Isaac Lab needs; a dented cell has 240 more than a
+  sound one ([why](physics.md#the-same-colliders-in-every-instance)).
 - **Simple colliders do not screw or jam.** With `--collider simple` a nut
   slides freely over a shank and a crushed thread no longer stops it: the
   defect is still drawn, recorded and visible, but it is not physical. Bent
