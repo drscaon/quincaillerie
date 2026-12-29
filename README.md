@@ -176,7 +176,7 @@ stands, as on the [Primvaria engine matrix](https://primvaria.com/#engines):
 | Blender | **tested**: drop and assemblies through the add-on (`quincaillerie blender-test`) |
 | MuJoCo | **tested**: drop, screwing, jammed threads, insertion (`quincaillerie sim-test`) |
 | PhysX, the engine of Isaac Sim | **tested** in the open-source PhysX SDK, on CPU: nuts turn on their screws, pegs and dowel pins enter their holes, batteries sit in their holders ([report](https://github.com/drscaon/primvaria/blob/main/docs/trials/physx-sdk-cpu.md)). Isaac Sim itself is not run yet |
-| Newton, the engine of Isaac Lab without Isaac Sim | **tested** on CPU: mass and drop in CI; screwing, pegs, pins and seated batteries at 1 ms steps |
+| Isaac Lab, with Newton | **tested** on CPU, without Isaac Sim: a different part in each environment ([how to](https://primvaria.com/isaaclab/)). In the same solver, at 1 ms steps, screwing, pegs, pins and seated batteries |
 
 ## Installation
 
@@ -259,7 +259,7 @@ The short version; the full list is in [Limits and roadmap](https://github.com/d
 - Wear, rust, oil, dirt and defects are drawn per instance when the asset is
   generated: each part comes already worn differently, and stays as it is.
   Nothing wears further during a simulation.
-- Checked in MuJoCo, Blender, Newton and the open-source PhysX SDK; **Isaac Sim itself is not run yet**.
+- Checked in MuJoCo, Isaac Lab, the open-source PhysX SDK and Blender; **Isaac Sim itself is not run yet**.
 
 ## Development
 
