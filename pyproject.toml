@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "quincaillerie"
 version = "0.10.0b5"
-description = "Standard hardware assets generator for Physical AI: metric screws, nuts and washers with modelled threads, battery cells and their holders with working springs and clips, exported to OpenUSD with UsdPhysics and checked in MuJoCo and Blender."
+description = "Standard hardware assets generator for Physical AI: metric screws, nuts and washers with modelled threads, battery cells and their holders with working springs and clips, exported to OpenUSD with UsdPhysics and checked in MuJoCo, Isaac Lab, PhysX and Blender."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

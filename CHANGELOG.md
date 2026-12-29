@@ -22,6 +22,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Documentation
 
+- The README names Isaac Lab and PhysX among the engines the files are run in, and links to how to use them in Isaac Lab.
 - docs/openusd.md: what the PhysX and Newton layers hold and why. docs/limits.md: the steps small contacts need in PhysX and Newton, what PhysX keeps of a round hull, four contacts per piece in Isaac Lab.
 - docs/physics.md: the same colliders in every instance, and what a batch must keep fixed. docs/limits.md: how many contacts threaded parts need in Isaac Lab, and batches of cells with defects.
 
