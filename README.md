@@ -121,7 +121,7 @@ All three are rendered in Blender (Cycles) from the generated OpenUSD files:
   tables' limits; a plain shank (its diameter, and where the thread starts)
   too, on bolts and long cap screws.
   The visual mesh carries the ISO 68-1 thread profile; the collision is a
-  core cylinder plus one convex piece per 10° of helix (≈ 800 per screw, 200
+  core plus one convex piece per 10° of helix (≈ 800 per screw, 200
   per nut) with 0.05 mm of radial clearance, so a nut really screws on.
   Six finishes as a variant set: clear and yellow zinc, black oxide,
   stainless A2, plain steel, brass.

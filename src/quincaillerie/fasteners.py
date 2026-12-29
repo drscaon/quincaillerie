@@ -26,7 +26,6 @@ from .materials import FINISHES
 from .threads import iso_profile, mesh_mass_props, nut_mesh, segments, threaded_bolt_mesh
 from .usd import (
     VisualBuilder,
-    collider_cylinder,
     collider_hull,
     finish_variants,
     fix_typeless,
@@ -49,7 +48,7 @@ SEG_DEG = 10.0  # helix angle covered by one convex collision piece
 DETAIL = {"low": (48, 8), "normal": (72, 14), "high": (96, 24)}  # visual mesh: sides, rings per pitch
 # Collision of a fastener. "thread": every turn of the helix as convex pieces, so a nut screws on
 # and a crushed thread jams (about a thousand pieces for an M8x30). "simple": the envelope alone,
-# a cylinder for the shank, twelve wedges for a nut, eight sectors for a washer: parts fall, pile up
+# one round piece for the shank, twelve wedges for a nut, eight sectors for a washer: parts fall, pile up
 # and can be grasped, a nut slides freely over a shank, and nothing screws or jams.
 COLLIDERS = ("thread", "simple")
 
@@ -167,8 +166,8 @@ def _core_slices(length_mm, P) -> int:
 
 def _most_pieces(kind, size, length=None, property_class=None) -> int:
     """The most convex pieces a thread of this preset takes, whatever is drawn: on the longest shank
-    or the highest nut its tolerance allows, with its core (and a bolt's plain shank), and the
-    widest burr or the slices of a bent core. A shorter thread, a crushed one or a sound core takes
+    or the highest nut its tolerance allows, with its core (and a bolt's plain shank) and the widest
+    burr, or with the slices of a bent core. A shorter thread, a crushed one or a sound core takes
     fewer: spare pieces make up the difference (_spare_pieces)."""
     t = METRIC[size]
     prof = iso_profile(t["d"] * MM, t["P"] * MM)
@@ -180,19 +179,25 @@ def _most_pieces(kind, size, length=None, property_class=None) -> int:
     head_side = tolerance_range(kind, "plain_length_mm", size, length, property_class)[0] if plain else 0.0
     thread = len(segments(prof, 0.0, (longest - head_side) * MM, 0.0, "bolt", SEG_DEG))
     burr = int(np.ceil(DEFECT_ANGLE[1] / SEG_DEG))
-    return thread + 1 + plain + max(burr, _core_slices(longest, t["P"]))
+    return thread + max(1 + plain + burr, _core_slices(longest, t["P"]))
 
 
 def _spare_pieces(count, center, size, spread):
     """``count`` small cubes in a column deep inside the part (``spread`` above and below its centre),
     where nothing reaches them. They make every instance of a preset hold the same number of
     collision pieces, which Newton, and so Isaac Lab, asks of parts that take turns in the
-    environments of a batch. It asks for the same cylinders too: a bent screw, whose core is slices,
-    keeps a small one inside (write_screw). No two are at the same place: SimReady refuses
-    coincident meshes."""
+    environments of a batch. No two are at the same place: SimReady refuses coincident meshes."""
     corners = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
     heights = np.linspace(-spread, spread, max(0, count))
     return [np.asarray(center) + size * corners + [0.0, 0.0, h] for h in heights]
+
+
+def _round_piece(radius, z0, z1):
+    """The corners of a round section as a convex piece of 32 sides, on its circle: the most a hull
+    keeps in PhysX. Not a UsdGeom.Cylinder: PhysX knows where one touches a hull to 1 % of its
+    length only, and a nut caught on the core of its screw."""
+    a = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    return [[radius * np.cos(t), radius * np.sin(t), z] for z in (z0, z1) for t in a]
 
 
 def under_head(size, v, kind="screw", length=None, property_class=None):
@@ -310,7 +315,7 @@ def write_screw(
     head from z=-k to 0 and the shank from 0 to the length, then moved up by k when saved: in the
     file it stands on its head, its underside at z = 0 (contract, section 3).
 
-    collider: "thread" (the helix, in convex pieces) or "simple" (a cylinder at the major diameter)."""
+    collider: "thread" (the helix, in convex pieces) or "simple" (a smooth shank at the major diameter)."""
     simple = _collider(collider) == "simple"
     from .catalog import CAP_SCREW, DEFAULT_BOLT_LENGTH, DEFAULT_LENGTH, DEFAULT_PROPERTY_CLASS
 
@@ -391,19 +396,14 @@ def write_screw(
     slices = 0
     if v.defect == "bent":  # the core follows the bend: stacked convex slices
         n = slices = _core_slices(L, P)
-        ring = np.linspace(0, 2 * np.pi, 16, endpoint=False)
         for i in range(n):
             za, zb = L * i / n, L * (i + 1) / n
-            rr = radius_at((za + zb) / 2)
-            pts = [[rr * np.cos(a), rr * np.sin(a), z] for z in (za, zb) for a in ring]
+            pts = _round_piece(radius_at((za + zb) / 2), za, zb)
             collider_hull(stage, f"{R}/Collision/core_{i:02d}", _bend(pts, v.defect_size, L), pmat=steel)
-        for part in () if simple else ("core", "shank") if plain else ("core",):  # see _spare_pieces
-            r = 0.2 * core_r
-            collider_cylinder(stage, f"{R}/Collision/spare_{part}", (0, 0, 2 * r), r, r, "Z", pmat=steel)
     else:
         if plain:
-            collider_cylinder(stage, f"{R}/Collision/shank", (0, 0, Lp / 2), ds / 2, Lp / 2, "Z", pmat=steel)
-        collider_cylinder(stage, f"{R}/Collision/core", (0, 0, (Lp + L) / 2), core_r, (L - Lp) / 2, "Z", pmat=steel)
+            collider_hull(stage, f"{R}/Collision/shank", _round_piece(ds / 2, 0.0, Lp), pmat=steel)
+        collider_hull(stage, f"{R}/Collision/core", _round_piece(core_r, Lp, L), pmat=steel)
     if cap:
         solid, walls = cap_head_colliders(dk, k, s_af, depth, chamfer, dw)
         collider_hull(stage, f"{R}/Collision/head", solid, pmat=steel)
@@ -412,13 +412,12 @@ def write_screw(
         head_pieces = 1 + len(walls)
     else:
         collider_hull(stage, f"{R}/Collision/head", Vh[:12], pmat=steel)
-        collider_cylinder(stage, f"{R}/Collision/bearing_face", (0, 0, -c / 2), dw / 2, c / 2, "Z", pmat=steel)
+        collider_hull(stage, f"{R}/Collision/bearing_face", _round_piece(dw / 2, -c, 0.0), pmat=steel)
         head_pieces = 2
     collider_hull(stage, f"{R}/Collision/fillet", Vf, pmat=steel)
     for i, pts in enumerate(pieces):
         collider_hull(stage, f"{R}/Collision/thread_{i:04d}", pts, pmat=steel)
-    cylinders = 0 if simple and slices else 1 + plain
-    core_pieces = slices + cylinders
+    core_pieces = slices or 1 + plain
     spare = (
         []
         if simple

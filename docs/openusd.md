@@ -11,7 +11,7 @@ Z up, metres, kilograms; each asset's root prim is its default prim.
 ```
 /ISO4017_M8x30                 Xform, RigidBodyAPI, MassAPI, quincaillerie:* attributes, variant set "finish"
   /Visual/ISO4017_M8x30_mesh   one mesh, GeomSubset per material
-  /Collision/core, head, thread_0000 …   Cylinder / convexHull meshes, purpose guide
+  /Collision/core, head, thread_0000 …   convexHull meshes, purpose guide
   /MateFrame_thread, /MateFrame_drive    on the mating plane, +Z = the way the screw (or head) goes in
   /Looks, /PhysicsMaterials
 

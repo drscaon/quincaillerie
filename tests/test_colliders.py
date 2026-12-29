@@ -74,12 +74,21 @@ def test_the_asset_says_which_collider_it_has(sets):
             assert shapes and root.HasAPI(UsdPhysics.RigidBodyAPI)
 
 
-def test_a_simple_screw_is_a_cylinder_at_the_major_diameter(tmp_path):
+def _round(stage, name):
+    """Radius and height (m) of a round collider: a hull of 32 sides, its corners on the circle. PhysX
+    knows the contacts of a UsdGeom.Cylinder to 1 % of its length only."""
+    prim = stage.GetPrimAtPath(f"/{stage.GetDefaultPrim().GetName()}/Collision/{name}")
+    points = np.asarray(prim.GetAttribute("points").Get(), float)
+    radii = np.hypot(points[:, 0], points[:, 1])
+    assert len(points) == 64 and np.ptp(radii) < 1e-8
+    return radii.mean(), np.ptp(points[:, 2])
+
+
+def test_a_simple_screw_is_round_at_the_major_diameter(tmp_path):
     info = write_screw(str(tmp_path / "s.usdc"), "M8", 30, collider="simple", detail="low")
     assert info["colliders"] == 4  # core, head, bearing face, fillet
     stage = Usd.Stage.Open(str(tmp_path / "s.usdc"))
-    core = stage.GetPrimAtPath(f"/{stage.GetDefaultPrim().GetName()}/Collision/core")
-    radius = core.GetAttribute("radius").Get()
+    radius, _ = _round(stage, "core")
     assert METRIC["M8"]["d"] * MM / 2 * 0.97 < radius < METRIC["M8"]["d"] * MM / 2
 
 
@@ -95,15 +104,11 @@ def test_a_bolt_collides_on_its_plain_shank_then_on_its_thread(tmp_path):
     lp = root.GetAttribute("quincaillerie:plainLength").Get()
     ds = root.GetAttribute("quincaillerie:shankDiameter").Get()
     assert lp == pytest.approx(root.GetAttribute("primvaria:variation:plain_length_mm").Get() * MM)
-    shank = stage.GetPrimAtPath(f"/{root.GetName()}/Collision/shank")
-    assert shank.GetAttribute("radius").Get() == pytest.approx(ds / 2)
-    assert shank.GetAttribute("height").Get() == pytest.approx(lp)
-    core = stage.GetPrimAtPath(f"/{root.GetName()}/Collision/core")
+    assert _round(stage, "shank") == pytest.approx((ds / 2, lp))
     length = root.GetAttribute("quincaillerie:length").Get()
-    assert core.GetAttribute("height").Get() == pytest.approx(length - lp)
-    face = stage.GetPrimAtPath(f"/{root.GetName()}/Collision/bearing_face")
+    assert _round(stage, "core")[1] == pytest.approx(length - lp)
     dw = root.GetAttribute("quincaillerie:bearingFaceDiameter").Get()
-    assert face.GetAttribute("radius").Get() == pytest.approx(dw / 2)
+    assert _round(stage, "bearing_face")[0] == pytest.approx(dw / 2)
 
 
 def test_a_hex_key_goes_into_a_cap_screws_socket(tmp_path):
