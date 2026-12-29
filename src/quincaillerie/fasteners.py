@@ -183,13 +183,16 @@ def _most_pieces(kind, size, length=None, property_class=None) -> int:
     return thread + 1 + plain + max(burr, _core_slices(longest, t["P"]))
 
 
-def _spare_pieces(count, center, size):
-    """``count`` small cubes at one place deep inside the part, where nothing reaches them. They make
-    every instance of a preset hold the same number of collision pieces, which Newton, and so Isaac
-    Lab, asks of parts that take turns in the environments of a batch. It asks for the same
-    cylinders too: a bent screw, whose core is slices, keeps a small one inside (write_screw)."""
+def _spare_pieces(count, center, size, spread):
+    """``count`` small cubes in a column deep inside the part (``spread`` above and below its centre),
+    where nothing reaches them. They make every instance of a preset hold the same number of
+    collision pieces, which Newton, and so Isaac Lab, asks of parts that take turns in the
+    environments of a batch. It asks for the same cylinders too: a bent screw, whose core is slices,
+    keeps a small one inside (write_screw). No two are at the same place: SimReady refuses
+    coincident meshes."""
     corners = np.array([[x, y, z] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], float)
-    return [np.asarray(center) + size * corners] * max(0, count)
+    heights = np.linspace(-spread, spread, max(0, count))
+    return [np.asarray(center) + size * corners + [0.0, 0.0, h] for h in heights]
 
 
 def under_head(size, v, kind="screw", length=None, property_class=None):
@@ -420,7 +423,10 @@ def write_screw(
         []
         if simple
         else _spare_pieces(
-            _most_pieces(kind, size, length, pclass) - len(pieces) - core_pieces, (0, 0, (Lp + L) / 2), 0.2 * core_r
+            _most_pieces(kind, size, length, pclass) - len(pieces) - core_pieces,
+            (0, 0, (Lp + L) / 2),
+            0.2 * core_r,
+            0.25 * (L - Lp),
         )
     )
     if v.defect == "bent":
@@ -546,7 +552,9 @@ def write_nut(path, size="M8", finish="zinc_clear", v=None, name=None, detail="n
     spare = (
         []
         if simple
-        else _spare_pieces(_most_pieces("nut", size) - len(pieces), ((bore + flat) / 2, 0, H / 2), 0.2 * (flat - bore))
+        else _spare_pieces(
+            _most_pieces("nut", size) - len(pieces), ((bore + flat) / 2, 0, H / 2), 0.2 * (flat - bore), 0.2 * H
+        )
     )
     if v.defect == "oval":  # squeezed: one diameter shorter, the other longer
         e = v.defect_size * MM / d

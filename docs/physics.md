@@ -158,7 +158,7 @@ instance of a part, provided they all have as many colliders. A thread's
 number of pieces follows its length, its height and its defects, so a screw
 cut short by its tolerance had fewer than the next one, and Isaac Lab refused
 the pair. Every instance of a threaded preset now has the number the longest
-one needs: small spare pieces (`Collision/spare_*`), deep inside the core of a
+one needs: small spare pieces (`Collision/spare_*`), in a column deep inside the core of a
 screw or the wall of a nut where nothing reaches them, make up the difference,
 5 % of the pieces on average. `measured:colliders` in `instances.csv` counts
 them.
