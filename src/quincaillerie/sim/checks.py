@@ -690,11 +690,11 @@ def screwing(screw_file, nut_file, size, seconds=3.0):
     return out
 
 
-def _drive(screw_file, nut_file, size, zn, down, max_turns, rate):
-    """A nut driven at `rate` turns/s with a torque limit, no gravity; returns its final height."""
+def nut_on_screw(screw_file, nut_file, zn, dt=1e-4):
+    """The MuJoCo model of a nut held at height ``zn`` (m) of a fixed screw's file, without gravity,
+    with contacts stiff enough for threads."""
     import mujoco
 
-    t = METRIC[size]
     st = scene(
         None,
         [
@@ -702,18 +702,24 @@ def _drive(screw_file, nut_file, size, zn, down, max_turns, rate):
             ("nut", nut_file, (0, 0, zn), (1, 0, 0, 0), {}),
         ],
     )
-    dt = 1e-4
     xml = convert(
         st,
         options=OPTIONS.format(dt=dt).replace('"/>', '" gravity="0 0 0"/>'),
         default='<default><geom solref="0.0005 1" solimp="0.95 0.99 0.0001" margin="0" condim="4"/></default>',
     )
-    m = mujoco.MjModel.from_xml_string(xml)
-    d = mujoco.MjData(m)
+    return mujoco.MjModel.from_xml_string(xml)
+
+
+def _drive(screw_file, nut_file, size, zn, down, max_turns, rate):
+    """A nut driven at `rate` turns/s with a torque limit, no gravity; returns its final height."""
+    import mujoco
+
+    m = nut_on_screw(screw_file, nut_file, zn)
+    d, dt = mujoco.MjData(m), m.opt.timestep
     bid = m.body("nut").id
     va = m.jnt_dofadr[m.body_jntadr[bid]]
     omega = (-1 if down else 1) * 2 * np.pi * rate
-    tau_max = TAU * (t["d"] / 8.0) ** 3  # N.m, a light hand on a nut driver
+    tau_max = TAU * (METRIC[size]["d"] / 8.0) ** 3  # N.m, a light hand on a nut driver
     kd = m.body_inertia[bid][2] / (dt * 5)
     for _ in range(int(max_turns / rate / dt)):
         tau = float(np.clip(-kd * (d.qvel[va + 5] - omega), -tau_max, tau_max))
@@ -722,29 +728,50 @@ def _drive(screw_file, nut_file, size, zn, down, max_turns, rate):
     return float(d.qpos[m.jnt_qposadr[m.body_jntadr[bid]] + 2])
 
 
-def jam(screw, nut, size, sound_screw, max_turns=3.0, rate=2.0):
-    """A defect that must matter: a sound nut, driven with a light torque towards the crushed thread
-    of a screw, stops at it; the same nut on a sound screw, from the same place, goes on.
+def _on_thread(screw, size, turns) -> float:
+    """Height (m), in a screw's own file, of a nut ``turns`` whole pitches up its thread: the two
+    threads are in phase there. The file counts from the top of the screw's head, and the thread
+    starts under the head, or past a bolt's plain shank."""
+    return under_head(screw["file"]) + plain_length(screw["file"]) + turns * METRIC[size]["P"] * MM
 
-    screw, nut, sound_screw: inventory entries. Returns dict(stopped, travel_mm, sound_travel_mm)."""
+
+def beside_crush(screw, nut, size):
+    """Where a nut starts beside the crushed part of a screw's thread, to be driven into it: (whole
+    pitches up the thread, True to go down, towards the head). Above the damage if the whole nut fits
+    between it and the tip, else below it, one pitch or more from the head, whose fillet would hold the
+    nut, else above with its top past the tip and at least two pitches on the thread. None on a thread
+    too short for any of these."""
     from ..fasteners import _zone
     from ..variation import FastenerVariation
 
     a = screw["attrs"]
-    P = METRIC[size]["P"] * MM
-    L = a["length"]
+    P, H = METRIC[size]["P"] * MM, nut["attrs"]["height"]
     v = FastenerVariation(defect_z=a["variation:defect_z"], defect_angle_deg=a["variation:defect_angle_deg"])
-    z0, z1, _, _ = _zone(v, L, P)
-    H = nut["attrs"]["height"]
-    down = z1 + 1.6 * P + H <= L  # room above the zone: start there and tighten (towards the head)
-    n = int(np.ceil((z1 + 0.6 * P) / P)) if down else int(np.floor((z0 - 0.6 * P - H) / P))
-    zn = n * P
+    thread = a["length"] - plain_length(screw["file"])
+    z0, z1, _, _ = _zone(v, thread, P)  # along the thread, from where it starts
+    above, below = int(np.ceil((z1 + 0.6 * P) / P)), int(np.floor((z0 - 0.6 * P - H) / P))
+    if z1 + 1.6 * P + H <= thread or (below < 1 and (above + 2) * P <= thread):
+        return above, True
+    return (below, False) if below >= 1 else None
+
+
+def jam(screw, nut, size, sound_screw, max_turns=3.0, rate=2.0):
+    """A defect that must matter: a sound nut, driven with a light torque towards the crushed thread
+    of a screw, stops at it; the same nut on a sound screw, from the same place, goes on.
+
+    screw, nut, sound_screw: inventory entries, the two screws of one preset, long enough for
+    ``beside_crush``. Returns dict(stopped, travel_mm, sound_travel_mm)."""
+    turns, down = beside_crush(screw, nut, size)
     t0 = time.time()
-    travel = abs(_drive(screw["file"], nut["file"], size, zn, down, max_turns, rate) - zn) / MM
-    sound = abs(_drive(sound_screw["file"], nut["file"], size, zn, down, max_turns, rate) - zn) / MM
+
+    def travel(entry):  # each screw has its own drawn head, so its own height for the same place
+        zn = _on_thread(entry, size, turns)
+        return abs(_drive(entry["file"], nut["file"], size, zn, down, max_turns, rate) - zn) / MM
+
+    crushed, sound = travel(screw), travel(sound_screw)
     return dict(
-        stopped=bool(travel < sound - 0.25 * P / MM),  # held back by the crushed thread
-        travel_mm=travel,
+        stopped=bool(crushed < sound - 0.25 * METRIC[size]["P"]),  # held back by the crushed thread
+        travel_mm=crushed,
         sound_travel_mm=sound,
         down=down,
         wall=time.time() - t0,
@@ -756,9 +783,9 @@ def through(screw, nut, size, rate=2.0):
 
     screw, nut: inventory entries. Returns the distance travelled along the screw (mm). On a sound
     screw the nut runs the whole thread and stops turning usefully once it leaves the tip."""
-    P = METRIC[size]["P"] * MM
-    zn = 2 * P
-    turns = (screw["attrs"]["length"] - nut["attrs"]["height"] - zn) / P + 1
+    zn = _on_thread(screw, size, 2)
+    thread = screw["attrs"]["length"] - plain_length(screw["file"])
+    turns = (thread - nut["attrs"]["height"]) / (METRIC[size]["P"] * MM) - 2 + 1
     return abs(_drive(screw["file"], nut["file"], size, zn, False, turns, rate) - zn) / MM
 
 
@@ -801,8 +828,18 @@ def sim_test(set_dir, insertions=True, screw=False, verbose=True, only=None, def
             for sn, sa in _threaded(of("screw", size)):
                 if sa["defect"] != "crushed_thread" or not nuts or (only and only not in f"jam_{sn}"):
                     continue
-                sound = _threaded(of("screw", size, sound=True))
+                # a sound screw of the same preset: a bolt's thread is not where a screw's is
+                preset = sa["attrs"]["designation"]
+                sound = [
+                    item
+                    for item in _threaded(of("screw", size, sound=True))
+                    if item[1]["attrs"]["designation"] == preset
+                ]
                 if not sound:
+                    continue
+                if beside_crush(sa, nuts[0][1], size) is None:
+                    if verbose:
+                        print(f"SKIP  {f'jam_{sn}':28s} the thread is too short for a nut beside its crushed part")
                     continue
                 r = jam(sa, nuts[0][1], size, sound[0][1])
                 msg = (

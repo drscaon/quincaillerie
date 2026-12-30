@@ -1,7 +1,8 @@
-"""A cell's defect is in its colliders, not only in its looks (QUI-10): checked in MuJoCo.
+"""A defect is in the colliders, not only in the looks (QUI-10): checked in MuJoCo.
 
 * A dent: a 1 mm ball dropped on a dent facing up comes to rest lower than on a sound can.
 * A corroded terminal: a cell stood on its minus face stands higher or leans, on its crust.
+* A crushed thread: the check that drives a nut into it starts it beside it, touching nothing.
 """
 
 import numpy as np
@@ -60,3 +61,50 @@ def test_a_cell_stands_on_its_corrosion(tmp_path):
     higher_mm = (poses["corroded_terminal"][0] - poses["none"][0]) * 1e3
     lean_deg = poses["corroded_terminal"][1] - poses["none"][1]
     assert higher_mm > 0.2 or lean_deg > 2.0, f"on its crust: {higher_mm:+.2f} mm, {lean_deg:+.1f} degrees"
+
+
+def crushed_screw_and_nut(folder, kind, length, place):
+    """An M8 whose thread is crushed at ``place`` (0 to 1 along it), and a nut, as the checks read them."""
+    from quincaillerie.fasteners import write_nut, write_screw
+    from quincaillerie.sim.checks import inventory
+    from quincaillerie.variation import FastenerVariation
+
+    (folder / "assets").mkdir()
+    v = FastenerVariation(defect="crushed_thread", defect_z=place, defect_angle_deg=200.0, defect_size=0.4)
+    write_screw(str(folder / "assets" / "screw.usdc"), "M8", length, v=v, kind=kind, detail="low")
+    write_nut(str(folder / "assets" / "nut.usdc"), "M8", detail="low")
+    parts = inventory(str(folder)).values()
+    return [next(a for a in parts if a["kind"] == k) for k in ("screw", "nut")]
+
+
+@pytest.mark.parametrize(
+    "kind, length, place, down",
+    [
+        ("screw", 30, 0.2, True),
+        ("screw", 30, 0.8, False),
+        ("bolt", 50, 0.2, True),  # its thread starts past a plain shank
+        ("bolt", 50, 0.8, False),
+        ("cap_screw", 25, 0.3, True),
+        ("screw", 20, 0.5, True),  # below, the nut would touch the head: above, its top past the tip
+        ("screw", 12, 0.5, True),
+    ],
+)
+def test_the_jam_check_starts_beside_the_crushed_thread(tmp_path, kind, length, place, down):
+    """The threads in phase, the nut clear of the damage. A head's height too low, it started inside the
+    damage or past it, and 3 crushed screws of 6 let it through."""
+    from quincaillerie.sim.checks import _on_thread, beside_crush, nut_on_screw
+
+    screw, nut = crushed_screw_and_nut(tmp_path, kind, length, place)
+    turns, towards_head = beside_crush(screw, nut, "M8")
+    assert towards_head == down
+    model = nut_on_screw(screw["file"], nut["file"], _on_thread(screw, "M8", turns))
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    deepest = min((c.dist for c in data.contact), default=0.0)
+    assert deepest > -1e-6, f"the nut starts {-deepest * 1e6:.0f} um inside the screw"
+
+
+def test_a_short_thread_has_no_room_beside_its_crushed_part(tmp_path):
+    from quincaillerie.sim.checks import beside_crush
+
+    assert beside_crush(*crushed_screw_and_nut(tmp_path, "screw", 10, 0.8), "M8") is None
