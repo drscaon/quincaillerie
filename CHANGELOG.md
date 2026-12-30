@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.0b1] - 2026-12-30 (beta)
+
 ### Changed
 
 - **Every instance of a threaded part has the same number of collision pieces**, whatever its length, its height and its defects: 864 for an M8 × 30 screw, 200 for an M8 nut. Isaac Lab and Newton give each environment of a batch its own instance only then; screws, bolts, cap screws and nuts of one preset differed by up to a quarter and were refused. Small spare pieces deep inside the part, no two at the same place, make up the difference; the thread, the mass and every drawn value are unchanged, `measured:colliders` is the new number.
