@@ -121,7 +121,19 @@ jobs:
           quincaillerie blender-test ci-varied/ISO4017_M8x30
           quincaillerie generate cell AA --with holder --count 5 --defect-rate 0.4 --out ci-varied
           quincaillerie blender-test ci-varied/Cell_AA
-      - name: The same, set up by hand (for comparison, not a gate)
+      - name: The add-on in the scene Blender opens with
+        run: |
+          quincaillerie generate cell AA --with holder --count 2 --out ci-addon
+          quincaillerie blender-addon --out quincaillerie_physics.py
+          python .github/addon_in_blender.py quincaillerie_physics.py ci-addon/Cell_AA/scene.usda
+      - name: The same in the oldest Blender it is made for
+        if: env.FULL == 'true'
+        run: |
+          pip install uv
+          uv venv --python 3.11 .blender44
+          uv pip install --python .blender44/bin/python "bpy==4.4.0" "numpy<2"
+          .blender44/bin/python .github/addon_in_blender.py quincaillerie_physics.py ci-addon/Cell_AA/scene.usda
+      - name: The same checks, set up by hand (for comparison, not a gate)
         if: env.FULL == 'true'
         run: quincaillerie blender-test ci-output/catalog --mode naive
       - uses: actions/upload-artifact@v7

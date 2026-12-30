@@ -67,3 +67,42 @@ def test_no_physics(tmp_path):
         st = Usd.Stage.Open(str(f))
         assert not any(p.HasAPI(UsdPhysics.RigidBodyAPI) or p.HasAPI(UsdPhysics.CollisionAPI) for p in st.Traverse())
         assert not any(p.IsA(UsdPhysics.Joint) for p in st.Traverse())
+
+
+@pytest.mark.parametrize("command", ["sim-test", "blender-test"])
+def test_a_folder_that_does_not_exist_is_named(tmp_path, capsys, command):
+    missing = tmp_path / "output" / "nothing"
+    with pytest.raises(SystemExit) as stop:
+        main([command, str(missing)])
+    assert stop.value.code == 2
+    message = capsys.readouterr().err
+    assert f"{missing} does not exist" in message and "quincaillerie generate" in message
+    assert not missing.exists()
+
+
+def test_a_test_of_nothing_fails(tmp_path, capsys):
+    pytest.importorskip("mujoco")
+    assert main(["generate", "washer", "M5", "--detail", "low", "--no-scene", "--out", str(tmp_path)]) == 0
+    assert main(["sim-test", str(tmp_path / "ISO7089_M5"), "--only", "no_such_check"]) == 1
+    assert "no check named 'no_such_check'" in capsys.readouterr().err
+    with pytest.raises(SystemExit) as stop:  # the folder above the set
+        main(["sim-test", str(tmp_path)])
+    assert stop.value.code == 2
+    assert "give the folder of one set" in capsys.readouterr().err
+    assert [f.name for f in tmp_path.iterdir()] == ["ISO7089_M5"]
+
+
+def test_a_second_run_replaces_the_first(tmp_path):
+    """Fewer instances, another part, no scene: nothing of the first run stays among them."""
+    from quincaillerie.pack import check_pack, read_manifest
+
+    common = ["--detail", "low", "--out", str(tmp_path)]
+    folder = tmp_path / "ISO4032_M5"
+    assert main(["generate", "nut", "M5", "--with", "washer", "--count", "3", "--usdz", *common]) == 0
+    assert read_manifest(folder)["assets"] == 6
+    mine = folder / "assets" / "mine.txt"
+    mine.write_text("not written by quincaillerie")
+    assert main(["generate", "nut", "M5", "--engines", "newton", "--no-scene", *common]) == 0
+    assert sorted(f.name for f in folder.iterdir()) == ["assets", "instances.csv", "manifest.json", "materials"]
+    assert sorted(os.listdir(folder / "assets")) == ["ISO4032_M5_000.usdc", "ISO4032_M5_000_newton.usda", "mine.txt"]
+    assert read_manifest(folder)["assets"] == 1 and check_pack(folder) == []

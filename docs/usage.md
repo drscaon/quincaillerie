@@ -29,7 +29,8 @@ The same options, with the aspects and examples, are in `quincaillerie generate 
 | `--usdz` / `primvaria_contract.usdz.package(file)` | off | also write the scene (or, with `--no-scene`, each asset) as one `.usdz` package: the file as root layer, the textures and files it references inside, its engine layers beside it in the package (`<name>.usdz[<name>_newton.usda]`); the pack's tables do not list packages |
 | `--simready --author NAME --license ID` | off | also export each distinct asset of the pack alone in NVIDIA's SimReady layout (profile Robotics-Prop 5.0.0, the asset check of Isaac Sim) in `<out>/simready/<asset>/`: the asset at the origin, its textures, metadata `<asset>.json` (author, licence, category and Wikidata code, mass, extents), a thumbnail; refused without author and licence, which the export does not invent (each part, related elements included) |
 | `--no-scene` | | assets and materials only |
-| `--seed S`, `--out DIR` | 1, `output` | the same seed and options give the same parts |
+| `--seed S` | 1 | the same seed and options give the same parts |
+| `--out DIR` | `output` | output root folder: the set is written in `DIR/<set>`, named after its first part (`ISO4017_M8x30`); a second run there replaces it |
 
 ## Catalogue
 
