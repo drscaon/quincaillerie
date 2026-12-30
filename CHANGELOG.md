@@ -6,6 +6,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `sim-test --defects` starts the nut where the thread is. Since every part stands on z = 0 of its file (0.4.0b1), the check placed the nut a head's height too low, 5.3 mm on an M8: inside the crushed part or past it, its thread out of phase, and 3 crushed screws of 6 let it through in the README's own example. All 6 stop it now. The parts were right, only the check was wrong. The measurement behind docs/jam-rate.md, made before that change, gives the same result again: 11 crushed threads of 11 jam, no other screw does. The check also compares a screw with a sound one of the same preset, and says so when a thread is too short to test.
+- A second `generate` in the same folder replaces the first set. With fewer instances, or other parts, the rest of the first set stayed among the new one and in its table.
+- The Blender add-on works in Blender 4.4 to 5.1, 4.5 LTS included, from the scene Blender opens with. There the operator that adds a constraint gave it to the default cube instead of the holder's spring, and the import stopped with an error; Quincaillerie's own check starts from an empty scene and did not see it. CI now runs the add-on in the default scene, in the newest Blender on every commit and in 4.4 before a release. It is also faster on large sets.
+- `sim-test` and `blender-test` fail when they have nothing to test, instead of "0/0 passed", and name a folder that does not exist or is not a set.
+
+### Documentation
+
+- docs/physics.md: how to open Blender on a file without installing the add-on, `quincaillerie blender-addon --out quincaillerie_physics.py`, then `blender -P quincaillerie_physics.py -- FILE`. The page named a script that the command does not write by default. Run this way, the script also removes the default cube.
+- The examples of the pages run as they are, in the order of the page, from an empty folder: docs/openusd.md checked a catalogue it had not generated. CI runs them on every commit.
+- The README's examples are smaller: its set of 300 parts took four minutes to write.
+
 ## [0.11.0b1] - 2026-12-30 (beta)
 
 ### Changed

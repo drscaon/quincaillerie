@@ -119,7 +119,8 @@ file (Blender's cloth, in Maillage, has its own collision settings).
 ## OpenUSD compliance
 
 ```bash
-python -m quincaillerie.validate output/catalog
+quincaillerie generate screw M8 --length 30 --with nut,washer
+python -m quincaillerie.validate output/ISO4017_M8x30
 ```
 
 This runs every validator of OpenUSD's `UsdValidation` registry on each file,
@@ -143,7 +144,7 @@ give them their meaning beyond it, is in the
 ## Primvaria contract
 
 ```bash
-python -m quincaillerie.conformance output/catalog
+python -m quincaillerie.conformance output/ISO4017_M8x30
 ```
 
 Quincaillerie is part of [Primvaria](https://primvaria.com) and follows its

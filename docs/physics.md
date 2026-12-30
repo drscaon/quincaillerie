@@ -22,8 +22,16 @@ shapes (rebuilt from the file, cylinders with 96 sides instead of the
 importer's 20), sets mass, friction and small collision margins, turns
 joints into Generic Spring constraints with the USD limits, stiffness and
 damping, keeps holder coils attached to their spring plate, and sets the
-rigid body world to 2000 substeps per second. The same file runs as a script
-(`blender -b -P quincaillerie_physics.py -- file.usda`) without installing.
+rigid body world to 2000 substeps per second.
+
+Without installing it, the same add-on runs as a script: this opens Blender on
+a file, its physics set up.
+
+```bash
+quincaillerie generate cell AA --with holder
+quincaillerie blender-addon --out quincaillerie_physics.py
+blender -P quincaillerie_physics.py -- output/Cell_AA/scene.usda
+```
 
 Bullet takes a spring's rest position from the first frame, so a cell placed
 already seated in its holder is held by the holder's shape but without the
@@ -132,7 +140,7 @@ jam, and it is heavy for scenes with many parts. When parts only need to
 fall, pile up and be grasped, generate them with their envelope alone:
 
 ```bash
-quincaillerie generate screw M8 --with nut,washer --count 100 --collider simple
+quincaillerie generate screw M8 --with nut,washer --count 100 --collider simple   # a minute or two
 quincaillerie sim-test output/ISO4017_M8x30 --scene      # the whole scene settles (MuJoCo)
 ```
 

@@ -52,7 +52,7 @@ from .contract import ENGINES
 from .dowels import write_pin, write_pin_block
 from .fasteners import write_bolt, write_cap_screw, write_nut, write_screw, write_washer
 from .materials import FINISHES, write_materials
-from .pack import write_pack
+from .pack import TABLE, read_table, write_pack
 from .pegs import write_peg, write_peg_hole
 from .scenes import (
     add_floor,
@@ -294,6 +294,7 @@ def generate(
     set_name = set_name or parts[0].name
     root = os.path.join(out, set_name)
     assets = os.path.join(root, "assets")
+    clear_earlier_set(root)
     os.makedirs(assets, exist_ok=True)
     mat_info = write_materials(os.path.join(root, "materials"))
     res = Result(root)
@@ -349,6 +350,22 @@ def generate(
     extra = {row["name"]: {k: row[k] for k in own if row.get(k) is not None} for row in res.parts}
     write_pack(root, set_name, seed, vary, summary=summary, extra=extra)
     return res
+
+
+def clear_earlier_set(root) -> None:
+    """Delete the parts an earlier run wrote in this folder, as its table lists them, and its scene, with
+    their engine layers and packages. A set of fewer instances, or of other parts, would keep the rest
+    among its own. No other file is touched."""
+    if not os.path.exists(os.path.join(root, TABLE)):
+        return
+    for name in {row["file"] for row in read_table(root)} | {"scene.usda"}:
+        if name != "scene.usda" and not name.startswith("assets/"):
+            continue
+        path = os.path.join(root, *name.split("/"))
+        stem, _ = os.path.splitext(path)
+        for file in (path, *(f"{stem}_{engine}.usda" for engine in ENGINES), f"{stem}.usdz"):
+            if os.path.exists(file):
+                os.remove(file)
 
 
 def engine_layers(path, physics, engines) -> None:

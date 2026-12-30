@@ -206,16 +206,16 @@ tests both 26.5 and the newest release.
 
 ```bash
 quincaillerie list                                          # sizes, formats, finishes
-quincaillerie generate screw M8 --length 30 --with nut,washer --count 100
-quincaillerie generate cell 18650 --with holder --count 20 --defect-rate 0.3
-quincaillerie generate screw M8 --count 50 --no-vary wear   # clean parts, varied fits and defects
+quincaillerie generate screw M8 --length 30 --with nut,washer --count 10 --defect-rate 0.3
+quincaillerie generate cell 18650 --with holder --count 5
+quincaillerie generate screw M6 --count 10 --no-vary wear   # clean parts, varied fits and defects
 quincaillerie generate bolt M10 --length 60 --with nut      # ISO 4014: plain shank, then the thread
 quincaillerie generate cap_screw M6 --property-class 10.9   # ISO 4762, hex socket, 6g thread
 quincaillerie generate nut M10 --nominal                    # the reference part
 quincaillerie generate holder 9V --with cell --no-physics   # visuals only
 quincaillerie generate all --nominal                        # the whole catalogue (101 assets)
-quincaillerie sim-test output/ISO4017_M8x30 --defects       # MuJoCo checks (+ crushed threads jam)
-quincaillerie blender-test output/catalog                   # the same in Blender
+quincaillerie sim-test output/ISO4017_M8x30 --defects       # MuJoCo checks (+ crushed threads jam), about 3 minutes
+quincaillerie blender-test output/ISO4017_M8x30             # the same in Blender
 quincaillerie blender-addon                                 # quincaillerie_physics.zip
 ```
 
@@ -225,8 +225,9 @@ quincaillerie blender-addon                                 # quincaillerie_phys
 from quincaillerie import generate, resolve
 
 parts = resolve("screw", "M6", length=25, with_=["nut", "washer"])
-generate(parts, "output", count=100, defect_rate=0.2)  # -> output/ISO4017_M6x25/
-generate(parts, "output", vary=("tolerance", "physics"))  # clean, undamaged, varied fits
+generate(parts, "output", count=10, defect_rate=0.2)  # -> output/ISO4017_M6x25/
+# clean, undamaged, varied fits -> output/ISO4017_M6x25_clean/
+generate(parts, "output", "ISO4017_M6x25_clean", count=10, vary=("tolerance", "physics"))
 ```
 
 Four short scripts in [`examples/`](https://github.com/drscaon/quincaillerie/tree/main/examples)

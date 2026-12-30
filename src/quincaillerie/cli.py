@@ -68,6 +68,15 @@ def _aspects(names):
     return parse
 
 
+def _generated(text: str) -> str:
+    """The type of a generated set named on the command line: a folder that holds its assets."""
+    if not Path(text).exists():
+        raise argparse.ArgumentTypeError(f"{text} does not exist: 'quincaillerie generate' writes it")
+    if not (Path(text) / "assets").is_dir():
+        raise argparse.ArgumentTypeError(f"{text} holds no assets: give the folder of one set, output/<set>")
+    return text
+
+
 def cmd_list(args):
     print("Fasteners (metric coarse thread), sizes:", " ".join(SIZES))
     head = ("size", "pitch", "hex s", "head k", "nut m", "washer d1 x d2 x h")
@@ -182,6 +191,14 @@ def cmd_generate(args):
     return 0
 
 
+def _verdict(rows, args) -> int:
+    """The exit code of a test run: 1 if a check failed, or if there was none to make."""
+    if not rows:
+        wanted = f" named {args.only!r}" if args.only else ""
+        print(f"{args.dir}: no check{wanted} for the parts of this set", file=sys.stderr)
+    return 0 if rows and all(r["ok"] for r in rows) else 1
+
+
 def cmd_sim_test(args):
     from .sim.checks import sim_test
 
@@ -193,14 +210,15 @@ def cmd_sim_test(args):
         defects=args.defects,
         scene=args.scene,
     )
-    return 0 if all(r["ok"] for r in rows) else 1
+    return _verdict(rows, args)
 
 
 def cmd_blender_test(args):
     from .blender.checks import blender_test
 
     rows = blender_test(args.dir, mode=args.mode, blender=args.blender, only=args.only)
-    return 0 if (all(r["ok"] for r in rows) or args.mode == "naive") else 1
+    code = _verdict(rows, args)
+    return 0 if rows and args.mode == "naive" else code
 
 
 def cmd_blender_addon(args):
@@ -211,7 +229,7 @@ def cmd_blender_addon(args):
         print(f"written {path}: in Blender, Edit > Preferences > Get Extensions > Install from Disk")
     else:
         print(f"written {path}: in Blender, Edit > Preferences > Add-ons > Install from Disk (legacy add-on),")
-        print("or run it from the Scripting workspace, or headless: blender -b -P", path, "-- file.usda")
+        print("or open Blender on a file, without installing: blender -P", path, "-- file.usda")
     print("then File > Import > Universal Scene Description: rigid bodies and joints are set up on import")
     return 0
 
@@ -368,7 +386,7 @@ def build_parser():
     simready.add_arguments(g)
     g.set_defaults(func=cmd_generate)
     s = sub.add_parser("sim-test", help="MuJoCo checks of a generated set")
-    s.add_argument("dir")
+    s.add_argument("dir", type=_generated, help="a generated set, output/<set>")
     s.add_argument("--no-insertion", action="store_true", help="skip the cell insertion tests")
     s.add_argument("--screwing", action="store_true", help="also screw each nut on its screw (slow)")
     s.add_argument("--defects", action="store_true", help="check that crushed threads jam a nut (slow)")
@@ -376,7 +394,7 @@ def build_parser():
     s.add_argument("--only", help="run the tests whose name contains this text")
     s.set_defaults(func=cmd_sim_test)
     b = sub.add_parser("blender-test", help="the same gravity checks in Blender")
-    b.add_argument("dir")
+    b.add_argument("dir", type=_generated, help="a generated set, output/<set>")
     b.add_argument(
         "--mode", choices=["setup", "naive"], default="setup", help="setup: with the import script; naive: by hand"
     )

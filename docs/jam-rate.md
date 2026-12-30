@@ -1,22 +1,23 @@
 # Defect rate and jam rate
 
-How often does a nut jam on a screw, as a function of `--defect-rate`? Measured in MuJoCo 4.0.1
+How often does a nut jam on a screw, as a function of `--defect-rate`? Measured in MuJoCo 4.2.0
 on M6 × 16 screws (6g fit, low detail), with one sound, nominal nut driven with a light torque.
 Data: [`jam_experiment.json`](jam_experiment.json); script:
-[`scripts/jam_experiment.py`](../scripts/jam_experiment.py) (about 17 minutes on 2 CPU cores).
+[`scripts/jam_experiment.py`](../scripts/jam_experiment.py) (about half an hour on 2 CPU cores).
+First measured on 13 November 2026 with MuJoCo 4.0.1, again on 30 December: the same result.
 
 ## What each defect does to a nut
 
 | Screw | Screws tested | Result |
 |---|---|---|
-| sound, fit drawn in 6g | 10 | 0 jam: the nut runs head to tip, 9.30–9.89 mm (nominal screw: 9.72 mm) |
-| crushed thread | 11 | **11 jam**: driven into the damaged zone, the nut stops after 0.86–2.14 mm, against 2.9–3.0 mm on a sound screw |
-| bent shank (0.8–3°) | 7 | 0 jam: 9.41–10.01 mm, as on a sound screw. Over the height of a nut the bend is smaller than the play of the fit |
-| burr at the tip | 12 | 0 jam along the thread; the nut is held 0.3 to 1.7 mm short of the tip (7.98–9.05 mm) |
+| sound, fit drawn in 6g | 10 | 0 jam: the nut runs head to tip, 9.28–9.83 mm (nominal screw: 9.72 mm) |
+| crushed thread | 11 | **11 jam**: driven into the damaged zone, the nut stops after 0.87–2.10 mm, against 2.9–3.0 mm on a sound screw |
+| bent shank (0.8–3°) | 7 | 0 jam: 9.44–9.90 mm, as on a sound screw. Over the height of a nut the bend is smaller than the play of the fit |
+| burr at the tip | 12 | 0 jam along the thread; the nut is held 0.2 to 1.6 mm short of the tip (8.08–9.08 mm) |
 
 So only a crushed thread jams a nut on the thread. A burr keeps the nut from passing the tip,
 which matters for starting or removing a nut, not for running it; the margin to a sound screw is
-small (0.25 mm between the worst sound screw and the best burr), so it is reported, not counted.
+small (0.2 mm between the worst sound screw and the best burr), so it is reported, not counted.
 
 ## The curve
 
@@ -43,6 +44,8 @@ Measured at the two ends: 0 of 10 at rate 0, 11 of 30 (37 %) at rate 1.
 
 ## Limits
 
-One size (M6 × 16), one nut, one torque (a light hand on a nut driver), rigid parts: a real nut
-driven with a wrench would deform or cut through a crushed crest. Nuts with defects (crushed
-thread, oval) were not part of this experiment.
+The curve is measured on one size (M6 × 16), one nut, one torque (a light hand on a nut driver),
+rigid parts: a real nut driven with a wrench would deform or cut through a crushed crest. On the
+other sizes the crushed thread alone was tried: one hex screw, one bolt and one cap screw of each
+size from M3 to M20, each crushed at a random place, and all 27 stop the nut. Nuts with defects
+(crushed thread, oval) were not part of this experiment.
