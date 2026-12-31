@@ -34,10 +34,9 @@ A versioned `pre-push` hook refuses direct pushes to `main`. Enable it once per
 clone with `git config core.hooksPath .githooks` (emergency override:
 `ALLOW_MAIN_PUSH=1 git push`).
 
-The README images are made by [`scripts/`](https://github.com/drscaon/quincaillerie/blob/main/scripts/): `make_logo.py` (logo),
-`readme_images.py` (Blender renders and the GitHub social preview
-`docs/images/social_preview.png`, to upload in the repository's Settings >
-General > Social preview), `physics_gifs.py` (the animations).
+The README images are made by [`scripts/`](https://github.com/drscaon/quincaillerie/blob/main/scripts/): `readme_images.py` (Blender renders), `physics_gifs.py` (the animations). The logo and the social
+preview (`docs/images/social_preview.png`, to upload in the repository's Settings > General >
+Social preview) are drawn for the five projects of the suite together.
 
 ### Reproducibility references
 

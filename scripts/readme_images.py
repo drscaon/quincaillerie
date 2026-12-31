@@ -1,10 +1,10 @@
-"""Build the README images: logo, fastener, dowel pin, NIST peg and cell renders, GitHub social preview.
+"""Build the README images: fastener, dowel pin, NIST peg and cell renders.
 
 Development tool, not part of the package. Needs the dev extras, MuJoCo (loose parts are dropped in
-MuJoCo so that they rest as they would), cairosvg for the logo PNG, and Blender as a Python module
-(`pip install bpy`, Python 3.13) for the Cycles renders:
+MuJoCo so that they rest as they would) and Blender as a Python module (`pip install bpy`,
+Python 3.13) for the Cycles renders:
 
-    python scripts/readme_images.py [--samples 128] [--out docs/images] [--only fasteners,dowels,pegs,cells,social]
+    python scripts/readme_images.py [--samples 128] [--out docs/images] [--only fasteners,dowels,pegs,cells]
 """
 
 from __future__ import annotations
@@ -201,56 +201,6 @@ def cells_scene(assets, path):
     return save(st)
 
 
-def showcase_scene(assets, path):
-    """One of everything, in a wide row for the social preview: screws with washers and nuts, loose
-    nuts and washers, standing cells, cells seated in their holders, coin cells."""
-    st = new_scene(path)
-    for i, (s, fin) in enumerate(
-        (("M6", "stainless_a2"), ("M8", "brass"), ("M10", "black_oxide"), ("M12", "zinc_clear"))
-    ):
-        t = METRIC[s]
-        x = -0.152 + 0.027 * i
-        k, P, h = t["k"] * MM, t["P"] * MM, t["washer"][2] * MM
-        screw = next(p for p in os.listdir(assets) if p.startswith(f"ISO4017_{s}x"))
-        add_ref(st, f"screw_{s}", assets / screw, (x, 0.02, 0), quat_axis_angle((0, 0, 1), 0.4 * i), fin)
-        add_ref(st, f"washer_{s}", assets / f"ISO7089_{s}.usda", (x, 0.02, k), (1, 0, 0, 0), fin)
-        phi = 0.6 + 0.5 * i
-        n = int(np.ceil(h / P)) + 2 + i % 2
-        z = k + n * P + P * phi / (2 * np.pi)
-        add_ref(st, f"nut_{s}", assets / f"ISO4032_{s}.usdc", (x, 0.02, z), quat_axis_angle((0, 0, 1), phi), fin)
-        lfin = FINISHES[(i + 3) % len(FINISHES)]
-        add_ref(
-            st,
-            f"lnut_{s}",
-            assets / f"ISO4032_{s}.usdc",
-            (x + 0.006, -0.022, 0),
-            quat_axis_angle((0, 0, 1), 0.3 + i),
-            lfin,
-        )
-        add_ref(
-            st,
-            f"lwasher_{s}",
-            assets / f"ISO7089_{s}.usda",
-            (x - 0.004, -0.048, 0),
-            (1, 0, 0, 0),
-            FINISHES[(i + 1) % 6],
-        )
-    up = quat_axis_angle((0, 1, 0), -np.pi / 2)  # cell axis x -> z: standing on its - end
-    for i, (n, x) in enumerate((("AA", -0.035), ("18650", -0.011), ("21700", 0.015), ("C", 0.047), ("D", 0.084))):
-        c = CELLS[n]
-        q = qmul(quat_axis_angle((0, 0, 1), -1.45 + 0.12 * i), up)
-        lay(st, f"cell_{n}", assets / f"Cell_{n}.usda", (x, 0.012 - 0.006 * (i % 2), c["L"] / 2 * MM), q)
-    lay(st, "cell_AAA", assets / "Cell_AAA.usda", (-0.012, -0.045, 0.00525), quat_axis_angle((0, 0, 1), 0.25))
-    holders = {"AA": (0.135, 0.035, 0.2), "CR2032": (0.066, -0.052, -0.2), "9V": (0.128, -0.045, 0.2)}
-    for n, (hx, hy, yaw) in holders.items():
-        add_ref(st, f"holder_{n}", assets / f"Holder_{n}.usda", (hx, hy, 0), quat_axis_angle((0, 0, 1), yaw))
-        place_seated(st, f"holder_{n}", f"seated_{n}", assets / f"Cell_{n}.usda", n, (hx, hy, 0), yaw)
-    lay(st, "coin_LR44", assets / "Cell_LR44.usda", (0.022, -0.062, 0.0027), quat_axis_angle((0, 0, 1), 0.4))
-    flip = qmul(quat_axis_angle((0, 0, 1), 1.1), quat_axis_angle((1, 0, 0), np.pi))
-    lay(st, "coin_CR2032", assets / "Cell_CR2032.usda", (0.036, -0.082, 0.0016), flip)
-    return save(st)
-
-
 def variation_scene(tmp, path, seed=4):
     """Ten drawn instances of an M10 cap screw, nut and washer, eight AA cells, three 9V blocks, and
     at the right the newest parts: NIST task board pegs standing in their holes, a dowel pin in
@@ -410,43 +360,14 @@ def blender(scene, out, size, cam, lens, fstop, samples):
     )
 
 
-def social(hero_png: Path, logo_png: Path, out: Path):
-    from PIL import Image, ImageDraw, ImageFont
-
-    W, H, band_h = 1280, 640, 190
-    img = Image.open(hero_png).convert("RGB")
-    top_h = H - band_h  # the render fills the top, the band holds logo and tagline below it
-    s = max(W / img.width, top_h / img.height)
-    img = img.resize((int(img.width * s), int(img.height * s)), Image.LANCZOS)
-    left, top = (img.width - W) // 2, (img.height - top_h) // 2
-    canvas = Image.new("RGB", (W, H), (255, 255, 255))
-    canvas.paste(img.crop((left, top, left + W, top + top_h)), (0, 0))
-    logo = Image.open(logo_png).convert("RGBA")
-    k = 92 / logo.height
-    logo = logo.resize((int(logo.width * k), 92), Image.LANCZOS)
-    canvas.paste(logo, (56, H - 172), logo)
-    d = ImageDraw.Draw(canvas)
-    try:
-        import matplotlib
-
-        font = ImageFont.truetype(os.path.join(matplotlib.get_data_path(), "fonts", "ttf", "DejaVuSans.ttf"), 30)
-    except (ImportError, OSError):
-        font = ImageFont.load_default()
-    tagline = "Standard hardware assets generator for Physical AI · OpenUSD · MuJoCo"
-    d.text((62, H - 66), tagline, fill=(22, 25, 29), font=font)
-    canvas.save(out)
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--samples", type=int, default=128)
     ap.add_argument("--out", default="docs/images")
-    ap.add_argument("--only", default="logo,fasteners,dowels,pegs,cells,variation,social")
+    ap.add_argument("--only", default="fasteners,dowels,pegs,cells,variation")
     args = ap.parse_args(argv)
     out = Path(args.out)
     only = args.only.split(",")
-    if "logo" in only:
-        subprocess.run([sys.executable, str(HERE / "make_logo.py"), str(out)], check=True)
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         generate(catalog_parts(), str(tmp), "catalog", scene=False, vary=())
@@ -488,13 +409,6 @@ def main(argv=None):
                 args.samples,
             )
             os.environ.pop("EXPOSURE")
-        if "social" in only:
-            sc = showcase_scene(assets, tmp / "catalog" / "showcase.usda")
-            blender(
-                sc, out / "showcase.png", (2560, 900), (0.012, -0.40, 0.17, 0.012, -0.008, 0.016), 38, 8, args.samples
-            )
-            social(out / "showcase.png", out / "logo.png", out / "social_preview.png")
-            (out / "showcase.png").unlink()
         slides = {  # the variation carousel: scene, camera (eye, target), lens
             "rust": (rust_scene, (0.0, -0.17, 0.20, 0.0, 0.0, 0.0), 42),
             "wear": (wear_scene, (0.005, -0.30, 0.20, 0.005, -0.012, 0.0), 44),
