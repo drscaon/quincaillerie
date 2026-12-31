@@ -35,9 +35,11 @@ nut, a tired spring really presses less, a rusty screw really has more
 friction.
 
 The assets are checked in **MuJoCo** and in **Blender**: dropped on a floor,
-assembled, screwed, inserted, without coming apart. A Blender add-on sets the
-rigid bodies and constraints up by itself when a file is imported, so that
-pressing Play just works.
+assembled, screwed, inserted, without coming apart. They also run in
+**Isaac Lab**, a different part in each environment, and in **PhysX**, the
+engine of Isaac Sim, where nuts turn on their screws and pegs enter their
+holes. A Blender add-on sets the rigid bodies and constraints up by itself
+when a file is imported, so that pressing Play just works.
 
 It is built for **Physical AI**: robots that assemble, sort, screw and swap
 batteries are trained and tested in simulation, and they need small parts with
