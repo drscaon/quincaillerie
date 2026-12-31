@@ -140,7 +140,7 @@ jam, and it is heavy for scenes with many parts. When parts only need to
 fall, pile up and be grasped, generate them with their envelope alone:
 
 ```bash
-quincaillerie generate screw M8 --with nut,washer --count 100 --collider simple   # a minute or two
+quincaillerie generate screw M8 --with nut,washer --count 50 --collider simple   # a minute or so
 quincaillerie sim-test output/ISO4017_M8x30 --scene      # the whole scene settles (MuJoCo)
 ```
 

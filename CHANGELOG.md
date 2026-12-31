@@ -18,7 +18,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - New logo, shared by the five projects of Primvaria: a graduated ring that holds what the project makes, in 3D in the README and flat for small sizes (`docs/images/`).
 - docs/physics.md: how to open Blender on a file without installing the add-on, `quincaillerie blender-addon --out quincaillerie_physics.py`, then `blender -P quincaillerie_physics.py -- FILE`. The page named a script that the command does not write by default. Run this way, the script also removes the default cube.
 - The examples of the pages run as they are, in the order of the page, from an empty folder: docs/openusd.md checked a catalogue it had not generated. CI runs them on every commit.
-- The README's examples are smaller: its set of 300 parts took four minutes to write.
+- The examples of the README and of docs/physics.md are smaller: their sets of 300 parts took up to four minutes to write.
 
 ## [0.11.0b1] - 2026-12-30 (beta)
 
