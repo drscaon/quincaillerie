@@ -10,6 +10,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 First stable version. From here on, the same version, preset, seed and options give the same drawn and measured values, and a release that changes them for an existing preset and seed raises the major version ([what 1.0 promises](https://github.com/drscaon/primvaria/blob/main/docs/stability.md)). Apart from the contract version they state and a thicker ground, the files are those of 0.11.0b1.
 
+### Added
+
+- `generate --simready`: each exported part carries its PhysX settings (solver iterations, contact offsets, the armature of a battery holder's spring) in the variant set `PhysX` that SimReady defines, `Disabled` by default as the profile asks (primvaria-contract 1.0.0).
+
 ### Changed
 
 - Files state `primvaria:contract = "1"`: the [contract](https://github.com/drscaon/primvaria/blob/main/docs/contract.md) is no longer a candidate, and its rules are the same. Requires primvaria-contract 1.x.
@@ -17,6 +21,7 @@ First stable version. From here on, the same version, preset, seed and options g
 
 ### Fixed
 
+- `generate --simready` writes hulls in millimetres under a scale of 0.001, the same shapes: in metres PhysX drops up to 0.7 mm of a hull. A second run in the same folder no longer fails on the files of the first (primvaria-contract 1.0.0).
 - Pillow 11.0 or later is required. 10.1 to 10.4 were accepted, but battery cells failed with them ("image has wrong mode"). The textures are the same with every version from 11.0 to 13.0.
 - `sim-test --defects` starts the nut where the thread is. Since every part stands on z = 0 of its file (0.4.0b1), the check placed the nut a head's height too low, 5.3 mm on an M8: inside the crushed part or past it, its thread out of phase, and 3 crushed screws of 6 let it through in the README's own example. All 6 stop it now. The parts were right, only the check was wrong. The measurement behind docs/jam-rate.md, made before that change, gives the same result again: 11 crushed threads of 11 jam, no other screw does. The check also compares a screw with a sound one of the same preset, and says so when a thread is too short to test.
 - A second `generate` in the same folder replaces the first set. With fewer instances, or other parts, the rest of the first set stayed among the new one and in its table.
