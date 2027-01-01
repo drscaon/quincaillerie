@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.0b2] - 2027-01-01 (beta)
+
 ### Fixed
 
 - `sim-test --defects` starts the nut where the thread is. Since every part stands on z = 0 of its file (0.4.0b1), the check placed the nut a head's height too low, 5.3 mm on an M8: inside the crushed part or past it, its thread out of phase, and 3 crushed screws of 6 let it through in the README's own example. All 6 stop it now. The parts were right, only the check was wrong. The measurement behind docs/jam-rate.md, made before that change, gives the same result again: 11 crushed threads of 11 jam, no other screw does. The check also compares a screw with a sound one of the same preset, and says so when a thread is too short to test.
